@@ -1,0 +1,777 @@
+/* ---------- Método: una página por estación ---------- */
+.estacion,
+.panorama {
+  height: calc(100dvh - var(--barra));
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 10px var(--lateral) 10px;
+  display: grid;
+  gap: 8px;
+}
+
+.estacion {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.estacion__cab {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 14px;
+  align-items: baseline;
+}
+
+.estacion__volver {
+  font-size: 13px;
+}
+
+.estacion__num {
+  margin: 0;
+  font: 500 12px var(--fuente-cifras);
+  color: var(--texto-2);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.estacion__cab h1 {
+  grid-column: 1 / -1;
+  font-size: 1.55rem;
+}
+
+.estacion__pregunta {
+  grid-column: 1 / -1;
+  margin: 2px 0 0;
+  color: var(--texto-2);
+  font-size: 0.95rem;
+}
+
+.estacion__cuerpo {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.78fr) minmax(0, 1.22fr);
+  gap: 18px;
+  min-height: 0;
+}
+
+.estacion__texto {
+  min-height: 0;
+  overflow: auto;
+  padding-right: 6px;
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+
+.estacion__texto p {
+  margin-bottom: 0.6em;
+}
+
+.estacion__visual {
+  min-height: 0;
+  overflow: auto;
+  background: var(--panel-solido);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 10px 14px;
+}
+
+.estacion__visual h2,
+.lab-hmc h2 {
+  font-size: 0.95rem;
+  margin: 2px 0 6px;
+}
+
+.estacion__pie {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--borde);
+  padding-top: 8px;
+}
+
+.hilo {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--texto-2);
+  line-height: 1.4;
+}
+
+.hilo b:first-child {
+  color: var(--texto);
+}
+
+.estacion__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.estacion__nav .btn {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.puntos-ruta {
+  list-style: none;
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+}
+
+.puntos-ruta a {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--borde);
+  border-radius: 50%;
+  font: 500 12px var(--fuente-cifras);
+  color: var(--texto-2);
+  text-decoration: none;
+}
+
+.puntos-ruta a:hover {
+  border-color: #4a525b;
+  color: var(--texto);
+}
+
+.puntos-ruta a[aria-current='step'] {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: #fff;
+}
+
+/* ---------- panorama ---------- */
+.panorama {
+  grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.2fr);
+  gap: 22px;
+}
+
+.panorama__texto {
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 6px;
+}
+
+.panorama__texto h1 {
+  font-size: 1.6rem;
+}
+
+.panorama__escena {
+  position: relative;
+  min-height: 0;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--panel-solido);
+  overflow: hidden;
+}
+
+.panorama__sin3d {
+  padding: 20px;
+  color: var(--texto-2);
+}
+
+.hilo-caja {
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 8px 10px;
+  display: grid;
+  gap: 4px;
+  font-size: 0.88rem;
+}
+
+.hilo-caja select {
+  width: 100%;
+  background: var(--fondo);
+  color: var(--texto);
+  border: 1px solid var(--borde);
+  border-radius: 4px;
+  padding: 4px 6px;
+  font: inherit;
+}
+
+.hilo-caja__valores {
+  margin: 0;
+  color: var(--texto-2);
+}
+
+.lista-estaciones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.lista-estaciones a {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  color: var(--texto);
+  text-decoration: none;
+  font-size: 0.93rem;
+}
+
+.lista-estaciones a:hover,
+.lista-estaciones a[aria-current='true'] {
+  border-color: var(--acento);
+}
+
+.lista-estaciones b {
+  color: var(--texto-2);
+}
+
+.lista-estaciones small {
+  display: block;
+  color: var(--texto-2);
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+.flujo__nodo {
+  background: rgb(17 19 21 / 0.88);
+  border: 1px solid var(--borde);
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--texto-2);
+}
+
+.flujo__nodo--act {
+  border-color: var(--acento);
+  color: var(--texto);
+  font-weight: 600;
+}
+
+/* ---------- piezas de las estaciones ---------- */
+.sim {
+  display: grid;
+  gap: 8px;
+}
+
+.sim__control {
+  display: grid;
+  gap: 2px;
+  font-size: 0.88rem;
+}
+
+.sim__dos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: start;
+}
+
+.sim figure,
+.modelo-der figure {
+  margin: 0;
+}
+
+.sim figcaption {
+  font-size: 0.82rem;
+  color: var(--texto-2);
+}
+
+input[type='range'] {
+  width: 100%;
+  accent-color: var(--texto);
+}
+
+.controles-fila {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px 14px;
+}
+
+.controles-fila label {
+  display: grid;
+  gap: 2px;
+  font-size: 0.85rem;
+}
+
+.acciones-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn--chico {
+  padding: 3px 9px;
+  font-size: 12px;
+}
+
+.conmutador {
+  display: inline-flex;
+  border: 1px solid var(--borde);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.conmutador button {
+  background: transparent;
+  border: 0;
+  padding: 3px 10px;
+  font: 500 12px var(--fuente-cifras);
+  color: var(--texto-2);
+  cursor: pointer;
+}
+
+.conmutador button + button {
+  border-left: 1px solid var(--borde);
+}
+
+.conmutador button[aria-pressed='true'] {
+  background: var(--texto);
+  color: #111315;
+  font-weight: 700;
+}
+
+.casilla {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.estado-calculo {
+  font-size: 0.8rem;
+  color: var(--texto-2);
+}
+
+.histo {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.leyenda-var {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--texto-2);
+  line-height: 1.35;
+}
+
+.leyenda-var i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin: 0 4px 0 8px;
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+
+.nota {
+  margin: 0.4em 0;
+  padding-left: 8px;
+  border-left: 2px solid var(--borde);
+  font-size: 0.82rem;
+  color: var(--texto-2);
+  line-height: 1.4;
+}
+
+.formula-linea {
+  margin: 0.3em 0;
+  overflow-x: auto;
+}
+
+.tabla--chica {
+  font-size: 0.78rem;
+  margin: 2px 0;
+}
+
+.tabla--chica td,
+.tabla--chica th {
+  padding: 3px 6px;
+}
+
+.tabla caption {
+  text-align: left;
+  color: var(--texto-2);
+  padding: 2px 6px;
+  font-size: 0.78rem;
+}
+
+.campo-prior {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  margin: 0;
+}
+
+.campo-prior figcaption {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--texto-2);
+}
+
+.lab-priors__cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+}
+
+.criterios {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  font-size: 0.8rem;
+  display: grid;
+  gap: 2px;
+}
+
+.criterios li b {
+  display: inline-block;
+  min-width: 5.2em;
+  color: var(--texto);
+}
+
+.criterios li[data-ok='false'] b {
+  color: var(--acento-claro);
+}
+
+.lista-priors,
+.lista-pasos,
+.niveles {
+  margin: 0 0 0.6em;
+  padding-left: 18px;
+  font-size: 0.9rem;
+}
+
+.lista-priors li,
+.lista-pasos li,
+.niveles li {
+  margin-bottom: 3px;
+}
+
+.lista-priors small {
+  color: var(--texto-2);
+}
+
+.modelo-der {
+  display: grid;
+  gap: 6px;
+}
+
+.cadena-niveles {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin: 0;
+  padding: 0;
+  font-size: 0.8rem;
+}
+
+.cadena-niveles li {
+  border: 1px solid var(--borde);
+  border-radius: 4px;
+  padding: 3px 8px;
+}
+
+.cadena-niveles li:not(:last-child)::after {
+  content: '→';
+  margin-left: 8px;
+  color: var(--texto-2);
+}
+
+.varbarra {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+
+.varbarra__pista {
+  display: flex;
+  height: 14px;
+  background: #1e2226;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.varbarra__pista i {
+  display: block;
+  height: 100%;
+}
+
+.varbarra__campo {
+  background: var(--prob-1);
+}
+
+.varbarra__ruido {
+  background: var(--prob-3);
+}
+
+.barras {
+  margin: 0;
+}
+
+.barras figcaption {
+  margin-bottom: 8px;
+  color: var(--texto-2);
+  font-size: 0.88rem;
+}
+
+.barras ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.barras__fila {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) 130px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+}
+
+.barras__nombre small,
+.barras__valor small {
+  color: var(--texto-2);
+}
+
+.barras__pista {
+  height: 12px;
+  background: #1e2226;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.barras__pista i {
+  display: block;
+  height: 100%;
+  background: #8a949e;
+}
+
+.barras__fila--modelado .barras__pista i {
+  background: var(--prob-1);
+}
+
+.mapas-tres {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.mapas-tres__der {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  font-size: 0.82rem;
+}
+
+.miniaturas {
+  display: grid;
+  grid-template-columns: repeat(30, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.miniatura {
+  padding: 1px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  line-height: 0;
+  cursor: pointer;
+}
+
+.miniatura[aria-pressed='true'] {
+  border-color: var(--texto);
+}
+
+.miniatura canvas {
+  width: 100% !important;
+  height: auto !important;
+}
+
+.ppc-rejilla {
+  display: grid;
+  gap: 8px 12px;
+}
+
+/* ---------- pestañas ---------- */
+.solapas__lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  border-bottom: 1px solid var(--borde);
+}
+
+.solapas__tab {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  color: var(--texto-2);
+  cursor: pointer;
+}
+
+.solapas__tab[aria-selected='true'] {
+  color: var(--texto);
+  border-bottom-color: var(--acento);
+}
+
+.solapas__panel {
+  padding-top: 8px;
+}
+
+/* ---------- móvil ---------- */
+@media (max-width: 899px) {
+  .estacion__cuerpo {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    gap: 12px;
+  }
+
+  .estacion__visual {
+    order: -1;
+    flex: none;
+    overflow: visible;
+  }
+
+  .estacion__texto {
+    flex: none;
+    overflow: visible;
+    padding-right: 0;
+  }
+
+  .panorama {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(190px, 30vh) minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .panorama__escena {
+    order: -1;
+  }
+
+  .estacion__cab h1 {
+    font-size: 1.25rem;
+  }
+
+  .estacion__nav .btn {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+
+  .sim__dos,
+  .lab-priors__cuerpo {
+    grid-template-columns: 1fr;
+  }
+
+  .puntos-ruta {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) and (min-width: 520px) {
+  .puntos-ruta {
+    display: flex;
+  }
+}
+
+@media (max-width: 519px) {
+  .flujo__nodo:not(.flujo__nodo--act) span {
+    display: none;
+  }
+
+  .flujo__nodo {
+    padding: 1px 6px;
+  }
+}
+
+/* ---------- diagrama 3D y retoques ---------- */
+.flujo {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.flujo__etiquetas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.flujo__nodo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+}
+
+.lab-cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 4px;
+}
+
+.lab-cab h2 {
+  margin: 0;
+}
+
+.lab-priors__pagina {
+  display: grid;
+  gap: 8px;
+}
+
+.controles-fila label {
+  display: block;
+}
+
+.controles-fila input[type='range'] {
+  display: block;
+  margin-top: 4px;
+}
+
+.lista-estaciones small {
+  display: none;
+}
+
+.lista-estaciones a[aria-current='true'] small {
+  display: block;
+}
+
+.tabla--chica td,
+.tabla--chica th {
+  padding: 2px 6px;
+}
+
+.tabla--chica td.cifra {
+  white-space: nowrap;
+}
+
+.sim,
+.estacion__visual,
+.modelo-der,
+.lab-priors,
+.lab-hmc {
+  min-width: 0;
+}
+
+.mapas-tres {
+  flex-wrap: wrap;
+}
+
+.mapas-tres__der {
+  flex: 1 1 200px;
+}

@@ -14,6 +14,9 @@ export const CAPAS: ReadonlyArray<{ id: Capa; nombre: string }> = [
   { id: 'certeza', nombre: 'Valor con certeza' },
 ];
 
+/** SB11B: mercurio 1178 mg/kg y cadmio menor que 0.5 mg/kg. */
+export const HILO_INICIAL = 'L046';
+
 export interface Seleccion {
   tipo: TipoPunto;
   id: string;
@@ -29,6 +32,8 @@ export interface Estado {
   seleccion: Seleccion | null;
   /** Laboratorio de Explorar abierto, si hay alguno. */
   lab: Laboratorio;
+  /** Muestra de suelo que se sigue a lo largo del método (id de punto). */
+  hilo: string;
   /** La entrada de 30 segundos ya se vio o se saltó. */
   introTerminada: boolean;
   setMetal: (m: Metal) => void;
@@ -38,9 +43,12 @@ export interface Estado {
   alternarVisible: (t: TipoPunto) => void;
   seleccionar: (s: Seleccion | null) => void;
   setLab: (l: Laboratorio) => void;
+  setHilo: (id: string) => void;
   terminarIntro: () => void;
   reiniciar: (
-    parcial: Partial<Pick<Estado, 'metal' | 'capa' | 'estandar' | 'seleccion' | 'lab' | 'relieveExagerado'>>,
+    parcial: Partial<
+      Pick<Estado, 'metal' | 'capa' | 'estandar' | 'seleccion' | 'lab' | 'relieveExagerado' | 'hilo'>
+    >,
   ) => void;
 }
 
@@ -52,6 +60,7 @@ export const useAlmacen = create<Estado>((set) => ({
   visibles: { suelo: true, labores: true, agua: true, sedimento: true },
   seleccion: null,
   lab: null,
+  hilo: HILO_INICIAL,
   introTerminada: false,
   setMetal: (metal) => set({ metal }),
   setCapa: (capa) => set({ capa }),
@@ -60,6 +69,7 @@ export const useAlmacen = create<Estado>((set) => ({
   alternarVisible: (t) => set((s) => ({ visibles: { ...s.visibles, [t]: !s.visibles[t] } })),
   seleccionar: (seleccion) => set({ seleccion }),
   setLab: (lab) => set({ lab }),
+  setHilo: (hilo) => set({ hilo }),
   terminarIntro: () => set({ introTerminada: true }),
   reiniciar: (parcial) => set(parcial),
 }));

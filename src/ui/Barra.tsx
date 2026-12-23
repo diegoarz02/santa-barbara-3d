@@ -67,8 +67,17 @@ export function Barra() {
             </button>
           ))}
         </div>
-        <button type="button" className="btn" onClick={compartir} aria-live="polite">
-          {copiado ? 'Enlace copiado' : 'Compartir'}
+        <button
+          type="button"
+          className="btn barra__compartir"
+          onClick={compartir}
+          aria-live="polite"
+          aria-label={copiado ? 'Enlace copiado' : 'Compartir esta vista'}
+        >
+          <span className="barra__txt">{copiado ? 'Enlace copiado' : 'Compartir'}</span>
+          <span className="barra__ico" aria-hidden="true">
+            {copiado ? '✓' : '↗'}
+          </span>
         </button>
       </div>
     </header>

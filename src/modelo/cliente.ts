@@ -1,6 +1,13 @@
 /** Cliente del Web Worker de los laboratorios: un pedido a la vez y, entre varios, solo el último. */
 import type { Metal } from '../datos/tipos.ts';
-import type { EstadoDiseno, Pedido, Respuesta, RespuestaOcultar, RespuestaVoraz } from './trabajador.ts';
+import type {
+  EstadoDiseno,
+  Pedido,
+  Respuesta,
+  RespuestaCadena,
+  RespuestaOcultar,
+  RespuestaVoraz,
+} from './trabajador.ts';
 
 type SinId = Pedido extends infer P ? (P extends { id: number } ? Omit<P, 'id'> : never) : never;
 type Resolver = { ok: (r: Respuesta) => void; mal: (e: Error) => void };
@@ -78,6 +85,18 @@ export class Calculador {
   }
   disenoVoraz(k: number) {
     return this.porCanal('voraz', { tipo: 'diseno-voraz', k }) as Promise<RespuestaVoraz | null>;
+  }
+
+  cadena(p: {
+    algoritmo: 'hmc' | 'metropolis';
+    eps: number;
+    pasos: number;
+    variar: boolean;
+    escala: number;
+    evaluaciones: number;
+    semilla: number;
+  }) {
+    return this.porCanal('cadena', { tipo: 'cadena', ...p }) as Promise<RespuestaCadena | null>;
   }
 
   cerrar() {

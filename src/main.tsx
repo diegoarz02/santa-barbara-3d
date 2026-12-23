@@ -8,6 +8,7 @@ import '@fontsource/jetbrains-mono/latin-700.css';
 import './estilos/global.css';
 import './estilos/explorar.css';
 import './estilos/laboratorios.css';
+import './estilos/metodo.css';
 import { App } from './App.tsx';
 
 createRoot(document.getElementById('raiz')!).render(

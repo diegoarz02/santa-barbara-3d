@@ -219,10 +219,36 @@ button {
   font-size: 14px;
 }
 
+.barra__ico {
+  display: none;
+}
+
 @media (max-width: 760px) {
   :root {
     --lateral: 12px;
     --barra: 84px;
+  }
+  .barra__marca {
+    font-size: 14px;
+  }
+  .barra__fin {
+    gap: 6px;
+  }
+  .selector-metal button {
+    min-width: 30px;
+    padding: 6px;
+    font-size: 12px;
+  }
+  .barra__txt {
+    display: none;
+  }
+  .barra__ico {
+    display: inline;
+    font-size: 15px;
+    line-height: 1;
+  }
+  .barra__fin .btn {
+    padding: 5px 9px;
   }
   .barra {
     flex-wrap: wrap;

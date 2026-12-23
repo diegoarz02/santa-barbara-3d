@@ -5,7 +5,7 @@
 import { useEffect } from 'react';
 import { METALES } from '../datos/tipos.ts';
 import type { Metal } from '../datos/tipos.ts';
-import { useAlmacen } from './almacen.ts';
+import { HILO_INICIAL, useAlmacen } from './almacen.ts';
 import type { Capa, Estandar, Laboratorio, Seleccion, TipoPunto } from './almacen.ts';
 
 const CAPAS_VALIDAS: Capa[] = ['satelite', 'concentracion', 'incertidumbre', 'probabilidad', 'certeza'];
@@ -29,6 +29,7 @@ export function parsearBusqueda(busqueda: string) {
     seleccion?: Seleccion | null;
     camara?: CamaraUrl;
     lab?: Laboratorio;
+    hilo?: string;
     relieveExagerado?: boolean;
   } = {};
   const metal = q.get('metal');
@@ -46,6 +47,8 @@ export function parsearBusqueda(busqueda: string) {
   const lab = q.get('lab');
   if (lab === 'invisibles' || lab === 'medir') out.lab = lab;
   if (q.get('rel') === 'real') out.relieveExagerado = false;
+  const hilo = q.get('m');
+  if (hilo && /^[A-Za-z0-9_-]{1,12}$/.test(hilo)) out.hilo = hilo;
   const cam = q.get('cam');
   if (cam) {
     const n = cam.split(',').map(Number);
@@ -67,6 +70,7 @@ export function construirBusqueda(): string {
   }
   if (!s.relieveExagerado) q.set('rel', 'real');
   if (s.lab) q.set('lab', s.lab);
+  if (s.hilo !== HILO_INICIAL) q.set('m', s.hilo);
   if (s.seleccion) q.set('punto', `${s.seleccion.tipo}:${s.seleccion.id}`);
   if (camaraActual) q.set('cam', camaraActual.map((v) => +v.toFixed(2)).join(','));
   return `?${q.toString()}`;
@@ -93,6 +97,7 @@ export function useSincronizarUrl() {
       estandar: p.estandar ?? 'agricola',
       seleccion: p.seleccion ?? null,
       lab: p.lab ?? null,
+      hilo: p.hilo ?? HILO_INICIAL,
       relieveExagerado: p.relieveExagerado ?? true,
     });
     if (p.camara) camaraActual = p.camara;

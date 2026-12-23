@@ -9,13 +9,27 @@ import { ajustarGP } from './gp.ts';
 import { DisenoMuestras } from './diseno.ts';
 import { celdasMalla, entradaMetal, hiperDe, sitiosDe } from './datosModelo.ts';
 import { mapaReferencia, ocultarDatos } from './experimento.ts';
+import { SuperficieTabulada } from './superficie.ts';
+import { autocorrelacion, hmc, metropolis, tamanoEfectivo } from './hmc.ts';
+import type { SuperficieHMC } from '../datos/tipos.ts';
 import type { MapaVivo } from './experimento.ts';
 
 export type Pedido =
   | { id: number; tipo: 'ocultar'; metal: Metal; nivel: number }
   | { id: number; tipo: 'diseno-iniciar'; metal: Metal }
   | { id: number; tipo: 'diseno-poner'; celdas: number[] }
-  | { id: number; tipo: 'diseno-voraz'; k: number };
+  | { id: number; tipo: 'diseno-voraz'; k: number }
+  | {
+      id: number;
+      tipo: 'cadena';
+      algoritmo: 'hmc' | 'metropolis';
+      eps: number;
+      pasos: number;
+      variar: boolean;
+      escala: number;
+      evaluaciones: number;
+      semilla: number;
+    };
 
 export interface MapaPlano {
   p: Float32Array;
@@ -55,8 +69,25 @@ export interface RespuestaVoraz {
   reduccionPct: number[];
   sd: Float32Array;
 }
+export interface RespuestaCadena {
+  tipo: 'cadena';
+  algoritmo: 'hmc' | 'metropolis';
+  /** Muestras después del calentamiento, reducidas para dibujar: pares (log σ_tot, log ℓ_E). */
+  muestras: Float32Array;
+  /** Primeros estados de la cadena, en orden, para unirlos con una línea. */
+  camino: Float32Array;
+  aceptacion: number;
+  evaluaciones: number;
+  iteraciones: number;
+  media: [number, number];
+  sd: [number, number];
+  ess: [number, number];
+  /** Autocorrelación de log ℓ_E en los primeros 40 rezagos. */
+  acf: Float32Array;
+  ms: number;
+}
 export type Respuesta =
-  | ({ id: number } & (RespuestaOcultar | EstadoDiseno | RespuestaVoraz))
+  | ({ id: number } & (RespuestaOcultar | EstadoDiseno | RespuestaVoraz | RespuestaCadena))
   | { id: number; tipo: 'error'; mensaje: string };
 
 const datos = new Datos(lectorWeb('/datos/'));
@@ -171,6 +202,68 @@ function disenoVoraz(id: number, k: number) {
   (self as unknown as DedicatedWorkerGlobalScope).postMessage({ id, ...salida }, [salida.sd.buffer]);
 }
 
+let superficie: SuperficieHMC | null = null;
+
+async function cadena(id: number, p: Extract<Pedido, { tipo: 'cadena' }>) {
+  superficie ??= await datos.superficieHMC();
+  const post = new SuperficieTabulada(superficie);
+  // arranque lejos de la moda, para que se vea cómo la cadena llega a la zona densa
+  const theta0: [number, number] = [
+    superficie.media[0] + 2.5 * superficie.sd[0],
+    superficie.media[1] - 2.2 * superficie.sd[1],
+  ];
+  const t0 = performance.now();
+  const c =
+    p.algoritmo === 'hmc'
+      ? hmc(post, {
+          N: Math.max(30, Math.floor(p.evaluaciones / (5 * p.pasos))),
+          eps: p.eps,
+          pasos: p.pasos,
+          theta0,
+          semilla: p.semilla,
+          variarPasos: p.variar,
+        })
+      : metropolis(post, { evaluaciones: p.evaluaciones, escala: p.escala, theta0, semilla: p.semilla });
+  const ms = performance.now() - t0;
+  const n = c.muestras.length / 2;
+  const desc = Math.min(Math.floor(n * 0.1), 500);
+  const a = new Float64Array(n - desc);
+  const b = new Float64Array(n - desc);
+  for (let i = desc; i < n; i++) {
+    a[i - desc] = c.muestras[2 * i]!;
+    b[i - desc] = c.muestras[2 * i + 1]!;
+  }
+  const m = (x: Float64Array) => x.reduce((s, v) => s + v, 0) / x.length;
+  const sd = (x: Float64Array) => {
+    const mu = m(x);
+    return Math.sqrt(x.reduce((s, v) => s + (v - mu) ** 2, 0) / (x.length - 1));
+  };
+  const paso = Math.max(1, Math.floor((n - desc) / 2500));
+  const mu: number[] = [];
+  for (let i = 0; i < n - desc; i += paso) mu.push(a[i]!, b[i]!);
+  const camino = new Float32Array(Math.min(n, 150) * 2);
+  for (let i = 0; i < camino.length; i++) camino[i] = c.muestras[i]!;
+  const salida: RespuestaCadena = {
+    tipo: 'cadena',
+    algoritmo: p.algoritmo,
+    muestras: Float32Array.from(mu),
+    camino,
+    aceptacion: c.aceptacion,
+    evaluaciones: c.evaluaciones,
+    iteraciones: n,
+    media: [m(a), m(b)],
+    sd: [sd(a), sd(b)],
+    ess: [tamanoEfectivo(a), tamanoEfectivo(b)],
+    acf: Float32Array.from(autocorrelacion(b, Math.min(40, b.length - 2))),
+    ms,
+  };
+  (self as unknown as DedicatedWorkerGlobalScope).postMessage({ id, ...salida }, [
+    salida.muestras.buffer,
+    salida.camino.buffer,
+    salida.acf.buffer,
+  ]);
+}
+
 self.onmessage = (ev: MessageEvent<Pedido>) => {
   const m = ev.data;
   const tarea =
@@ -180,7 +273,9 @@ self.onmessage = (ev: MessageEvent<Pedido>) => {
         ? disenoIniciar(m.id, m.metal)
         : m.tipo === 'diseno-poner'
           ? disenoPoner(m.id, m.celdas)
-          : Promise.resolve(disenoVoraz(m.id, m.k));
+          : m.tipo === 'cadena'
+            ? cadena(m.id, m)
+            : Promise.resolve(disenoVoraz(m.id, m.k));
   tarea.catch((e: unknown) =>
     (self as unknown as DedicatedWorkerGlobalScope).postMessage({
       id: m.id,
