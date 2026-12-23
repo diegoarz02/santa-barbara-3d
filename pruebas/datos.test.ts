@@ -48,7 +48,9 @@ describe('porcentajes de los mapas finales (tolerancia 0.1 puntos)', () => {
       const mapa = await datos.mapa(m);
       let n = 0;
       for (const p of mapa.pAgricola) if (p > 0.5) n++;
-      expect(Math.abs((100 * n) / MALLA.celdas - ctl['pct_celdas_P_mayor_0.5_agricola'][m])).toBeLessThanOrEqual(0.1);
+      expect(
+        Math.abs((100 * n) / MALLA.celdas - ctl['pct_celdas_P_mayor_0.5_agricola'][m]),
+      ).toBeLessThanOrEqual(0.1);
     });
   }
   it('el 38.2 % de cadmio es el valor final y no el 57 % viejo', async () => {
@@ -100,12 +102,20 @@ describe('geografía', () => {
     // log distancia a la ciudad (covariable 4) baja hacia el norte: correlación negativa con la fila
     const cov = await datos.covariablesMalla();
     const { nx, ny } = MALLA;
-    let sf = 0, sc = 0, sff = 0, scc = 0, sfc = 0;
+    let sf = 0,
+      sc = 0,
+      sff = 0,
+      scc = 0,
+      sfc = 0;
     const n = nx * ny;
     for (let i = 0; i < n; i++) {
       const f = Math.floor(i / nx);
       const c = cov[i * 4 + 3]!;
-      sf += f; sc += c; sff += f * f; scc += c * c; sfc += f * c;
+      sf += f;
+      sc += c;
+      sff += f * f;
+      scc += c * c;
+      sfc += f * c;
     }
     const r = (n * sfc - sf * sc) / Math.sqrt((n * sff - sf * sf) * (n * scc - sc * sc));
     expect(r).toBeLessThan(-0.9);
@@ -142,15 +152,26 @@ describe('geografía', () => {
 });
 
 describe('experimento de ocultar datos: coberturas de control', () => {
-  const nivelClave: [string, string][] = [['cobertura95_media_de_10_celdas_censura_80', '0.8'], ['cobertura95_media_de_10_celdas_censura_20', '0.2']];
+  const nivelClave: [string, string][] = [
+    ['cobertura95_media_de_10_celdas_censura_80', '0.8'],
+    ['cobertura95_media_de_10_celdas_censura_20', '0.2'],
+  ];
   for (const [clave, nivel] of nivelClave) {
     it(`censura ${Number(nivel) * 100} %`, async () => {
       const r = await datos.resultados();
       const { columnas, filas } = r.cobertura;
-      const iM = columnas.indexOf('metal'), iL = columnas.indexOf('level'), iMo = columnas.indexOf('model'), iP = columnas.indexOf('picp95');
+      const iM = columnas.indexOf('metal'),
+        iL = columnas.indexOf('level'),
+        iMo = columnas.indexOf('model'),
+        iP = columnas.indexOf('picp95');
       for (const [metal, porMetodo] of Object.entries(ctl[clave] as Record<string, Record<string, number>>)) {
         for (const [metodo, esperado] of Object.entries(porMetodo)) {
-          const f = filas.find((x) => x[iM] === metal && x[iL] === Number(nivel) && x[iMo] === metodo.replace('GP censurado', 'GP censurado'));
+          const f = filas.find(
+            (x) =>
+              x[iM] === metal &&
+              x[iL] === Number(nivel) &&
+              x[iMo] === metodo.replace('GP censurado', 'GP censurado'),
+          );
           expect(f, `${metal} ${metodo}`).toBeDefined();
           expect(Math.abs((f![iP] as number) - esperado)).toBeLessThan(0.0006);
         }
@@ -165,7 +186,8 @@ describe('mapas posibles y área excedida', () => {
     for (const m of ['Cd', 'As'] as const) {
       expect(mp[m].realizaciones).toHaveLength(30);
       expect(mp[m].columnas * mp[m].filas).toBe(1891);
-      for (const r of mp[m].realizaciones) for (let i = 0; i < r.length; i += 37) expect(Number.isFinite(r[i]!)).toBe(true);
+      for (const r of mp[m].realizaciones)
+        for (let i = 0; i < r.length; i += 37) expect(Number.isFinite(r[i]!)).toBe(true);
     }
     expect((await datos.manifiesto()).semilla_mapas_posibles).toBe(20261223);
   });
@@ -195,12 +217,16 @@ describe('calibración por simulación y pares', () => {
     const filas = r.sbc.parametros.filas;
     const beta0 = filas.find((f) => f[0] === 'beta0')!;
     expect(beta0[3] as number).toBeLessThan(0.001);
-    for (const p of ['eta', 'ell_0', 'ell_1', 'sigma_n']) expect(filas.find((f) => f[0] === p)![3] as number).toBeGreaterThan(0.05);
+    for (const p of ['eta', 'ell_0', 'ell_1', 'sigma_n'])
+      expect(filas.find((f) => f[0] === p)![3] as number).toBeGreaterThan(0.05);
   });
   it('con 80 % de censura los 15 pares favorecen al censurado', async () => {
     const r = await datos.resultados();
     const { columnas, filas } = r.pares;
-    const iN = columnas.indexOf('nivel'), iF = columnas.indexOf('favorecen_censurado'), iE = columnas.indexOf('empates'), iC = columnas.indexOf('favorecen_referencia');
+    const iN = columnas.indexOf('nivel'),
+      iF = columnas.indexOf('favorecen_censurado'),
+      iE = columnas.indexOf('empates'),
+      iC = columnas.indexOf('favorecen_referencia');
     for (const f of filas.filter((x) => x[iN] === 0.8)) {
       expect(f[iF]).toBe(15);
       expect(f[iE]).toBe(0);

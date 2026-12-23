@@ -107,8 +107,8 @@
    "sha256": "601f206e37c07e543c02f489205e202c18dcf2e11365554f6ed43e9645acb567",
    "rangos": [
     [
-     0.0,
-     2000.0
+     0,
+     2000
     ]
    ],
    "orden": "[fila 0 = sur][columna 0 = oeste]",
@@ -142,12 +142,12 @@
      1.67
     ],
     [
-     0.0,
-     1.0
+     0,
+     1
     ],
     [
-     0.0,
-     1.0
+     0,
+     1
     ]
    ],
    "orden": "[capa][fila 0 = sur][columna 0 = oeste]",
@@ -182,12 +182,12 @@
      1.62
     ],
     [
-     0.0,
-     1.0
+     0,
+     1
     ],
     [
-     0.0,
-     1.0
+     0,
+     1
     ]
    ],
    "orden": "[capa][fila 0 = sur][columna 0 = oeste]",
@@ -222,12 +222,12 @@
      4.17
     ],
     [
-     0.0,
-     1.0
+     0,
+     1
     ],
     [
-     0.0,
-     1.0
+     0,
+     1
     ]
    ],
    "orden": "[capa][fila 0 = sur][columna 0 = oeste]",
@@ -292,12 +292,12 @@
      2.13
     ],
     [
-     0.0,
-     1.0
+     0,
+     1
     ],
     [
-     0.0,
-     1.0
+     0,
+     1
     ]
    ],
    "orden": "[capa][fila 0 = sur][columna 0 = oeste]",
@@ -332,12 +332,12 @@
      1.97
     ],
     [
-     0.0,
-     1.0
+     0,
+     1
     ],
     [
-     0.0,
-     1.0
+     0,
+     1
     ]
    ],
    "orden": "[capa][fila 0 = sur][columna 0 = oeste]",
@@ -560,6 +560,15 @@
    "extension": null,
    "bytes": 1408,
    "sha256": "f9c9188a23be0b2bbe896848099c45ebd0aa030dafd70ab74b356bd886b7ceeb"
+  },
+  {
+   "archivo": "hmc_as.json",
+   "descripcion": "Superficie exacta (rejilla 96 x 80) de la log-posterior de dos parámetros del arsénico, para el laboratorio hamiltoniano",
+   "fuente": "calculado con src/modelo/hmc.ts a partir de modelo.json",
+   "unidades": "log densidad relativa al máximo",
+   "extension": null,
+   "bytes": 58488,
+   "sha256": "589eec1cbeeb586670471362c291cb931a1b1fe811b056e75b6193d0acea8e5c"
   }
  ]
 }

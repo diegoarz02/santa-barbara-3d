@@ -12,6 +12,7 @@
     "preview": "vite preview",
     "datos": "python scripts/exportar_datos.py && node scripts/validar_datos.mjs",
     "escena": "python scripts/preparar_escena.py",
+    "hmc": "tsx scripts/precalcular_hmc.ts && node scripts/validar_datos.mjs",
     "validar": "node scripts/validar_datos.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test",

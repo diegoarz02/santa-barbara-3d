@@ -8,7 +8,10 @@ const PATRONES = [
   ['coautoría', /co-auth[o]red/i],
   ['indicaciones', /pr[o]mpt/i],
   ['revista', /spring[e]r|\bE[M]A\b|SE[R]RA|stochastic[ ]env/],
-  ['credencial', /(api[_-]?key|secr[e]t|passw[o]rd|bearer\s+[A-Za-z0-9._-]{12,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|cfut_[A-Za-z0-9]+|CLOUDFLARE[_]API)/i],
+  [
+    'credencial',
+    /(api[_-]?key|secr[e]t|passw[o]rd|bearer\s+[A-Za-z0-9._-]{12,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|cfut_[A-Za-z0-9]+|CLOUDFLARE[_]API)/i,
+  ],
   ['ruta de mi equipo', /C:[\\/]+Users|\/Users\/[a-z]/i],
 ];
 
@@ -26,11 +29,15 @@ for (const f of archivos) {
     continue;
   }
   texto.split('\n').forEach((linea, i) => {
-    for (const [nombre, re] of PATRONES) if (re.test(linea)) hallazgos.push({ donde: `${f}:${i + 1}`, tipo: nombre, linea: linea.trim().slice(0, 160) });
+    for (const [nombre, re] of PATRONES)
+      if (re.test(linea))
+        hallazgos.push({ donde: `${f}:${i + 1}`, tipo: nombre, linea: linea.trim().slice(0, 160) });
   });
 }
 // nombres de archivo
-for (const f of archivos) for (const [nombre, re] of PATRONES) if (re.test(f)) hallazgos.push({ donde: f, tipo: `${nombre} (nombre de archivo)`, linea: '' });
+for (const f of archivos)
+  for (const [nombre, re] of PATRONES)
+    if (re.test(f)) hallazgos.push({ donde: f, tipo: `${nombre} (nombre de archivo)`, linea: '' });
 
 // 2. historial: mensajes y diferencias
 let historial = '';
@@ -45,8 +52,16 @@ for (const linea of historial.split('\n')) {
     commit = linea.slice(9, 16);
     continue;
   }
-  if (linea.startsWith('diff --git') || linea.startsWith('index ') || linea.startsWith('--- ') || linea.startsWith('+++ ')) continue;
-  for (const [nombre, re] of PATRONES) if (re.test(linea)) hallazgos.push({ donde: `historial ${commit}`, tipo: nombre, linea: linea.trim().slice(0, 160) });
+  if (
+    linea.startsWith('diff --git') ||
+    linea.startsWith('index ') ||
+    linea.startsWith('--- ') ||
+    linea.startsWith('+++ ')
+  )
+    continue;
+  for (const [nombre, re] of PATRONES)
+    if (re.test(linea))
+      hallazgos.push({ donde: `historial ${commit}`, tipo: nombre, linea: linea.trim().slice(0, 160) });
 }
 
 // 3. autores del historial
@@ -55,7 +70,8 @@ try {
   const filas = git('log', '--all', '--format=%an|%ae|%cn|%ce').trim().split('\n').filter(Boolean);
   const unicos = [...new Set(filas)];
   console.log('Autores y committers del historial:', unicos);
-  const esperado = 'Diego Araujo|164945843+diegoarz02@users.noreply.github.com|Diego Araujo|164945843+diegoarz02@users.noreply.github.com';
+  const esperado =
+    'Diego Araujo|164945843+diegoarz02@users.noreply.github.com|Diego Araujo|164945843+diegoarz02@users.noreply.github.com';
   autoresOk = unicos.every((u) => u === esperado);
 } catch {
   /* sin commits */

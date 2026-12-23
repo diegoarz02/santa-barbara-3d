@@ -264,6 +264,21 @@ export interface Cadenas {
   metales: Record<Metal, CadenasMetal>;
 }
 
+/** Superficie exacta de la posterior de dos parámetros del arsénico (laboratorio hamiltoniano). */
+export interface SuperficieHMC {
+  metal: Metal;
+  parametros: [string, string];
+  fijos: { ellN: number; rho: number; logTau: number };
+  n0: number;
+  n1: number;
+  rango0: [number, number];
+  rango1: [number, number];
+  /** log densidad menos su máximo; índice i * n1 + j. */
+  lp: Array<number | null>;
+  media: [number, number];
+  sd: [number, number];
+}
+
 /** Dimensiones de la malla del modelo. */
 export const MALLA = {
   nx: 61,

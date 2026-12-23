@@ -2,6 +2,7 @@ import type {
   Agua,
   ArchivoManifiesto,
   Cadenas,
+  SuperficieHMC,
   Labores,
   Manifiesto,
   MapaMetal,
@@ -85,6 +86,9 @@ export class Datos {
   cadenas() {
     return this.memo('cadenas', () => this.lector.json<Cadenas>('cadenas.json'));
   }
+  superficieHMC() {
+    return this.memo('hmc_as', () => this.lector.json<SuperficieHMC>('hmc_as.json'));
+  }
 
   mapa(metal: Metal): Promise<MapaMetal> {
     return this.memo(`mapa_${metal}`, async () => {
@@ -105,7 +109,10 @@ export class Datos {
       const buf = await this.lector.bin('mapas/mapa_Cd_sin4.bin');
       const q = new Uint16Array(buf);
       const n = MALLA.celdas;
-      return { pAgricola: descuantizar(q.subarray(0, n), 0, 1), pResidencial: descuantizar(q.subarray(n, 2 * n), 0, 1) };
+      return {
+        pAgricola: descuantizar(q.subarray(0, n), 0, 1),
+        pResidencial: descuantizar(q.subarray(n, 2 * n), 0, 1),
+      };
     });
   }
 
@@ -131,7 +138,7 @@ export class Datos {
       const out = {} as Record<Metal, { agricola: Float32Array; residencial: Float32Array }>;
       METALES.forEach((m, i) => {
         out[m] = {
-          agricola: descuantizar(q.subarray((2 * i) * n, (2 * i + 1) * n), 0, 1),
+          agricola: descuantizar(q.subarray(2 * i * n, (2 * i + 1) * n), 0, 1),
           residencial: descuantizar(q.subarray((2 * i + 1) * n, (2 * i + 2) * n), 0, 1),
         };
       });
@@ -140,13 +147,18 @@ export class Datos {
   }
 
   /** 30 realizaciones conjuntas por metal (Cd y As), malla de 100 m (31 x 61). */
-  mapasPosibles(): Promise<Record<'Cd' | 'As', { realizaciones: Float32Array[]; columnas: number; filas: number }>> {
+  mapasPosibles(): Promise<
+    Record<'Cd' | 'As', { realizaciones: Float32Array[]; columnas: number; filas: number }>
+  > {
     return this.memo('mapas_posibles', async () => {
       const man = await this.manifiesto();
       const ent = entradaManifiesto(man, 'mapas/mapas_posibles.bin');
       const q = new Uint16Array(await this.lector.bin('mapas/mapas_posibles.bin'));
       const [nm, nr, filas, columnas] = ent.forma!;
-      const out = {} as Record<'Cd' | 'As', { realizaciones: Float32Array[]; columnas: number; filas: number }>;
+      const out = {} as Record<
+        'Cd' | 'As',
+        { realizaciones: Float32Array[]; columnas: number; filas: number }
+      >;
       (['Cd', 'As'] as const).forEach((m, i) => {
         const [lo, hi] = ent.rangos![i]!;
         const reali: Float32Array[] = [];

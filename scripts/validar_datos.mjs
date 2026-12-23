@@ -10,28 +10,39 @@ const datos = join(raiz, 'public', 'datos');
 const errores = [];
 const falla = (m) => errores.push(m);
 const leer = (r) => JSON.parse(readFileSync(join(datos, r), 'utf8'));
-const sha = (r) => createHash('sha256').update(readFileSync(join(datos, r))).digest('hex');
+const sha = (r) =>
+  createHash('sha256')
+    .update(readFileSync(join(datos, r)))
+    .digest('hex');
 const BYTES = { uint16: 2, float32: 4, uint8: 1 };
 
 // --- manifiesto y huellas ---
 const man = leer('manifiesto.json');
 for (const a of man.archivos) {
   const ruta = join(datos, a.archivo);
-  if (!existsSync(ruta)) { falla(`falta ${a.archivo}`); continue; }
+  if (!existsSync(ruta)) {
+    falla(`falta ${a.archivo}`);
+    continue;
+  }
   if (statSync(ruta).size !== a.bytes) falla(`tamaño distinto en ${a.archivo}`);
   if (sha(a.archivo) !== a.sha256) falla(`huella distinta en ${a.archivo}`);
   if (a.forma && a.dtype && a.archivo.endsWith('.bin')) {
     const esperado = a.forma.reduce((x, y) => x * y, 1) * (BYTES[a.dtype] ?? NaN);
-    if (esperado !== a.bytes) falla(`la forma de ${a.archivo} no cuadra con su tamaño (${esperado} frente a ${a.bytes})`);
+    if (esperado !== a.bytes)
+      falla(`la forma de ${a.archivo} no cuadra con su tamaño (${esperado} frente a ${a.bytes})`);
   }
 }
-if (man.malla.columnas !== 61 || man.malla.filas !== 121 || man.malla.paso_m !== 50) falla('malla distinta de 61 x 121 con paso de 50 m');
+if (man.malla.columnas !== 61 || man.malla.filas !== 121 || man.malla.paso_m !== 50)
+  falla('malla distinta de 61 x 121 con paso de 50 m');
 
 // --- terreno ---
 const terr = JSON.parse(readFileSync(join(datos, 'terreno', 'terreno.json'), 'utf8'));
 for (const [nombre, info] of Object.entries(terr.archivos)) {
   const r = join('terreno', nombre);
-  if (!existsSync(join(datos, r))) { falla(`falta ${r}`); continue; }
+  if (!existsSync(join(datos, r))) {
+    falla(`falta ${r}`);
+    continue;
+  }
   if (sha(r) !== info.sha256) falla(`huella distinta en ${r}`);
 }
 
@@ -47,14 +58,16 @@ const suelo = leer('suelo.json');
 if (suelo.puntos.length !== 114) falla(`suelo: ${suelo.puntos.length} puntos en lugar de 114`);
 for (const p of suelo.puntos) {
   for (const a of suelo.analitos) if (!medidaOk(p.valores[a])) falla(`suelo ${p.id}: valor inválido de ${a}`);
-  if (!(p.e > 498000 && p.e < 509000 && p.n > 8576000 && p.n < 8589000)) falla(`suelo ${p.id}: coordenadas fuera de la zona`);
+  if (!(p.e > 498000 && p.e < 509000 && p.n > 8576000 && p.n < 8589000))
+    falla(`suelo ${p.id}: coordenadas fuera de la zona`);
   if (typeof p.dist_agua_m !== 'number') falla(`suelo ${p.id}: sin distancia al agua`);
 }
 if (suelo.analitos.length !== 10) falla('suelo: no hay 10 analitos');
 hayNoFinito(suelo, 'suelo');
 
 const modelo = leer('modelo.json');
-if (modelo.xy.length !== 114 || modelo.Z.length !== 114 || modelo.Z.some((f) => f.length !== 4)) falla('modelo: dimensiones de xy o Z');
+if (modelo.xy.length !== 114 || modelo.Z.length !== 114 || modelo.Z.some((f) => f.length !== 4))
+  falla('modelo: dimensiones de xy o Z');
 for (const [m, v] of Object.entries(modelo.metales)) {
   if (v.y.length !== 114) falla(`modelo ${m}: y no tiene 114 valores`);
   if (v.y.filter((x) => x === null).length !== v.n_censurados) falla(`modelo ${m}: censurados no cuadran`);
@@ -77,4 +90,6 @@ if (errores.length) {
   for (const e of errores) console.error(' -', e);
   process.exit(1);
 }
-console.log(`Validación de datos: ${man.archivos.length} archivos del manifiesto y ${Object.keys(terr.archivos).length} del terreno, sin problemas.`);
+console.log(
+  `Validación de datos: ${man.archivos.length} archivos del manifiesto y ${Object.keys(terr.archivos).length} del terreno, sin problemas.`,
+);
