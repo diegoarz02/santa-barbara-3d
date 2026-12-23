@@ -29,6 +29,8 @@ export interface ResultadoOcultar {
   nivel: number;
   limite: number;
   nOcultos: number;
+  /** 1 en los datos que quedaron «menores que el límite» por el experimento. */
+  mascara: Uint8Array;
   censurado: MapaVivo;
   l2: MapaVivo;
   kriging: MapaVivo & { variograma: { psill: number; rango: number; pepita: number } };
@@ -99,6 +101,7 @@ export function ocultarDatos(
     nivel,
     limite: Math.exp(limiteLog),
     nOcultos,
+    mascara: cen,
     censurado,
     l2,
     kriging: {

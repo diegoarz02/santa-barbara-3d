@@ -7,6 +7,21 @@ export default defineConfig({
     target: 'es2022',
     sourcemap: false,
     chunkSizeWarningLimit: 900,
+    // la escena 3D y sus bibliotecas viajan aparte del resto, para cargarse solo cuando se pide el 3D
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'tres', test: /node_modules[\\/]three[\\/]/, priority: 30 },
+            {
+              name: 'r3f',
+              test: /node_modules[\\/](@react-three|react-reconciler|scheduler|zustand|its-fine|suspend-react|react-use-measure|three-stdlib|meshline|camera-controls|maath|stats)/,
+              priority: 20,
+            },
+          ],
+        },
+      },
+    },
   },
   test: {
     environment: 'node',

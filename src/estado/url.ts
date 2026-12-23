@@ -1,0 +1,103 @@
+/**
+ * El estado que se comparte (metal, capa, estándar, punto y cámara) vive en la dirección.
+ * La cámara no pasa por el almacén para no redibujar la interfaz cada vez que se mueve.
+ */
+import { useEffect } from 'react';
+import { METALES } from '../datos/tipos.ts';
+import type { Metal } from '../datos/tipos.ts';
+import { useAlmacen } from './almacen.ts';
+import type { Capa, Estandar, Laboratorio, Seleccion, TipoPunto } from './almacen.ts';
+
+const CAPAS_VALIDAS: Capa[] = ['satelite', 'concentracion', 'incertidumbre', 'probabilidad', 'certeza'];
+const TIPOS: TipoPunto[] = ['suelo', 'labores', 'agua', 'sedimento'];
+
+/** Cámara compartible: acimut (°), elevación (°), distancia (km), objetivo E y N (km). */
+export type CamaraUrl = [number, number, number, number, number];
+let camaraActual: CamaraUrl | null = null;
+export const leerCamaraUrl = () => camaraActual;
+export function escribirCamaraUrl(c: CamaraUrl | null) {
+  camaraActual = c;
+  escribirUrl();
+}
+
+export function parsearBusqueda(busqueda: string) {
+  const q = new URLSearchParams(busqueda);
+  const out: {
+    metal?: Metal;
+    capa?: Capa;
+    estandar?: Estandar;
+    seleccion?: Seleccion | null;
+    camara?: CamaraUrl;
+    lab?: Laboratorio;
+    relieveExagerado?: boolean;
+  } = {};
+  const metal = q.get('metal');
+  if (metal && (METALES as readonly string[]).includes(metal)) out.metal = metal as Metal;
+  const capa = q.get('capa');
+  if (capa && (CAPAS_VALIDAS as string[]).includes(capa)) out.capa = capa as Capa;
+  const est = q.get('est');
+  if (est === 'agricola' || est === 'residencial') out.estandar = est;
+  const sel = q.get('punto');
+  if (sel) {
+    const [tipo, ...resto] = sel.split(':');
+    if (tipo && (TIPOS as string[]).includes(tipo) && resto.length)
+      out.seleccion = { tipo: tipo as TipoPunto, id: resto.join(':') };
+  }
+  const lab = q.get('lab');
+  if (lab === 'invisibles' || lab === 'medir') out.lab = lab;
+  if (q.get('rel') === 'real') out.relieveExagerado = false;
+  const cam = q.get('cam');
+  if (cam) {
+    const n = cam.split(',').map(Number);
+    if (n.length === 5 && n.every(Number.isFinite)) out.camara = n as CamaraUrl;
+  }
+  return out;
+}
+
+export function construirBusqueda(): string {
+  const s = useAlmacen.getState();
+  const q = new URLSearchParams();
+  q.set('metal', s.metal);
+  if (s.capa !== 'satelite') q.set('capa', s.capa);
+  if (s.estandar !== 'agricola') q.set('est', s.estandar);
+  // parámetros de la dirección que no pasan por el almacén pero se conservan
+  if (typeof window !== 'undefined') {
+    const actual = new URLSearchParams(window.location.search);
+    for (const k of ['intro', 'webgl']) if (actual.has(k)) q.set(k, actual.get(k)!);
+  }
+  if (!s.relieveExagerado) q.set('rel', 'real');
+  if (s.lab) q.set('lab', s.lab);
+  if (s.seleccion) q.set('punto', `${s.seleccion.tipo}:${s.seleccion.id}`);
+  if (camaraActual) q.set('cam', camaraActual.map((v) => +v.toFixed(2)).join(','));
+  return `?${q.toString()}`;
+}
+
+let pendiente = 0;
+export function escribirUrl() {
+  if (typeof window === 'undefined') return;
+  window.clearTimeout(pendiente);
+  pendiente = window.setTimeout(() => {
+    const nueva = `${window.location.pathname}${construirBusqueda()}`;
+    if (nueva !== `${window.location.pathname}${window.location.search}`)
+      window.history.replaceState(window.history.state, '', nueva);
+  }, 150);
+}
+
+/** Lee la dirección al abrir y la mantiene al día cuando cambia el almacén. */
+export function useSincronizarUrl() {
+  useEffect(() => {
+    const p = parsearBusqueda(window.location.search);
+    useAlmacen.getState().reiniciar({
+      metal: p.metal ?? 'Hg',
+      capa: p.capa ?? 'satelite',
+      estandar: p.estandar ?? 'agricola',
+      seleccion: p.seleccion ?? null,
+      lab: p.lab ?? null,
+      relieveExagerado: p.relieveExagerado ?? true,
+    });
+    if (p.camara) camaraActual = p.camara;
+    const baja = useAlmacen.subscribe(escribirUrl);
+    escribirUrl();
+    return baja;
+  }, []);
+}

@@ -14,6 +14,9 @@ import { NCOV, covLineal, matern52 } from './gp.ts';
 export class DisenoMuestras {
   readonly M: number;
   private C: Float32Array;
+  private C0: Float32Array;
+  /** Celdas agregadas hasta ahora, en orden. */
+  readonly agregadas: number[] = [];
   private readonly varRuido: number;
   private readonly sd0: Float64Array;
 
@@ -51,6 +54,7 @@ export class DisenoMuestras {
       }
     }
     this.C = C;
+    this.C0 = C.slice();
     this.sd0 = this.desviaciones();
   }
 
@@ -77,8 +81,29 @@ export class DisenoMuestras {
     return s / this.M;
   }
 
+  /** Vuelve al estado sin muestras nuevas. */
+  restaurar(): void {
+    this.C.set(this.C0);
+    this.agregadas.length = 0;
+  }
+
+  /** Copia independiente en el estado actual (para comparar con la búsqueda voraz sin tocar la tuya). */
+  clonar(): DisenoMuestras {
+    const copia = Object.create(DisenoMuestras.prototype) as DisenoMuestras;
+    Object.assign(copia, {
+      M: this.M,
+      varRuido: this.varRuido,
+      sd0: this.sd0,
+      C: this.C.slice(),
+      C0: this.C0,
+      agregadas: [...this.agregadas],
+    });
+    return copia;
+  }
+
   /** Agrega una muestra de concentración desconocida en la celda j. */
   agregar(j: number): void {
+    this.agregadas.push(j);
     const { M, C } = this;
     const sj = C[j * M + j]! + this.varRuido;
     const c = new Float32Array(M);
