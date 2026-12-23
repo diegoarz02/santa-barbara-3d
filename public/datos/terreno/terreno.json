@@ -1,0 +1,95 @@
+{
+ "fuentes": {
+  "relieve": {
+   "nombre": "Mapterhorn (Terrarium, 512 px, z=12)",
+   "url": "https://mapterhorn.com/attribution",
+   "atribucion": "© Mapterhorn"
+  },
+  "imagen": {
+   "nombre": "EOxCloudless 2016 (s2cloudless_3857, z=14)",
+   "licencia": "CC BY 4.0",
+   "url": "https://cloudless.eox.at",
+   "atribucion": "EOxCloudless https://cloudless.eox.at por EOX IT Services GmbH (contiene datos Copernicus Sentinel modificados 2016 y 2017)"
+  }
+ },
+ "archivos": {
+  "relieve_d.bin": {
+   "forma": [
+    301,
+    251
+   ],
+   "dtype": "uint16",
+   "rango_m": [
+    3542.0,
+    4800.0
+   ],
+   "bytes": 151102,
+   "sha256": "235121408dd4c764d723c67a2eb1b2d8422ae940516bb0f5e83c144bda1ed509"
+  },
+  "sombra_d.png": {
+   "forma": [
+    601,
+    501
+   ],
+   "dtype": "uint8",
+   "bytes": 31269,
+   "sha256": "749d9c9d9aa2816c635738ee13a09c6456af2f883436cbb354213aa2e89ca716"
+  },
+  "relieve_m.bin": {
+   "forma": [
+    151,
+    126
+   ],
+   "dtype": "uint16",
+   "rango_m": [
+    3542.0,
+    4800.0
+   ],
+   "bytes": 38052,
+   "sha256": "2f40f12cbc9fb12b3c063f16ef0c85cdbb2e9e81139774f02bbcfc6eff8c9ec2"
+  },
+  "sombra_m.png": {
+   "forma": [
+    301,
+    251
+   ],
+   "dtype": "uint8",
+   "bytes": 15675,
+   "sha256": "554f6c36918652dd8cf6b2b7cf4a94198d6682b132207071c1744ba7ac04ac83"
+  },
+  "sat_d.webp": {
+   "forma": [
+    1843,
+    1536
+   ],
+   "dtype": "webp",
+   "bytes": 157162,
+   "sha256": "540b1ad05433d0fea5620f9a279a2e289374b9f78379da16e588b0e3015eac5e"
+  },
+  "sat_m.webp": {
+   "forma": [
+    922,
+    768
+   ],
+   "dtype": "webp",
+   "bytes": 59472,
+   "sha256": "22b57468a6f1195e5d6c23f8aaf25c09077467c78901796c0b78f22ef9201d69"
+  }
+ },
+ "epsg": 32718,
+ "extension": {
+  "este": [
+   498500,
+   508500
+  ],
+  "norte": [
+   8576500,
+   8588500
+  ]
+ },
+ "orden": "fila 0 = borde norte, columna 0 = borde oeste",
+ "sol": {
+  "azimut_grados": 290.0,
+  "elevacion_grados": 24.0
+ }
+}

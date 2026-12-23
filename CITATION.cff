@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Si usas este trabajo, cítalo con estos datos."
+title: "Santa Bárbara 3D: geoestadística bayesiana con datos censurados"
+type: software
+authors:
+  - family-names: Araujo
+    given-names: Diego
+license: MIT
+repository-code: "https://github.com/diegoarz02/santa-barbara-3d"
+keywords:
+  - geoestadística bayesiana
+  - datos censurados
+  - proceso gaussiano
+  - Huancavelica
+  - visualización 3D

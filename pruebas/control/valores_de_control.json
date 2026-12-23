@@ -1,0 +1,28 @@
+{
+ "nota": "Valores verificados el 2026-12-23. Sirven de oráculo para las pruebas automáticas.",
+ "dominio_utm18s": {"este": [502103, 505103], "norte": [8579459, 8585459], "celdas": [61, 121], "total": 7381, "paso_m": 50},
+ "pct_celdas_P_mayor_0.5_agricola": {"Hg": 99.8, "Pb": 98.7, "As": 92.2, "Ba": 15.5, "Cd": 38.2},
+ "gp_js_hiperparametros_fijos": {
+  "pct_celdas_P_mayor_0.5": {"Hg": 99.7, "Pb": 98.3, "As": 89.2, "Cd": 38.0},
+  "coincidencia_de_clase_con_archivado_pct": {"Hg": 99.9, "Pb": 99.6, "As": 97.0, "Cd": 97.0},
+  "correlacion_log_mediana": {"Hg": 0.957, "Pb": 0.998, "As": 0.995, "Cd": 0.994}
+ },
+ "hmc_2d_arsenico": {
+  "parametros": ["log sigma_tot", "log ell_E"],
+  "fijos": {"ell_N_km": 0.72, "rho": 0.73, "log_tau": -0.32},
+  "rejilla_exacta": {"media": [0.230, -0.627], "sd": [0.068, 0.303]},
+  "hmc_3000_iter_eps_0.1_L_10": {"aceptacion": 0.73, "media": [0.229, -0.628], "sd": [0.067, 0.272]}
+ },
+ "cobertura95_media_de_10_celdas_censura_80": {
+  "As": {"GP censurado": 0.938, "GP con L/2": 0.678, "kriging con L/2": 0.530},
+  "Hg": {"GP censurado": 0.832, "GP con L/2": 0.470, "kriging con L/2": 0.497},
+  "Pb": {"GP censurado": 0.728, "GP con L/2": 0.361, "kriging con L/2": 0.357}
+ },
+ "cobertura95_media_de_10_celdas_censura_20": {
+  "As": {"GP censurado": 0.959, "GP con L/2": 0.969, "kriging con L/2": 0.953},
+  "Hg": {"GP censurado": 0.931, "GP con L/2": 0.934, "kriging con L/2": 0.890},
+  "Pb": {"GP censurado": 0.879, "GP con L/2": 0.889, "kriging con L/2": 0.903}
+ },
+ "agua": {"puntos": 35, "filas": 3567, "dentro_del_dominio": 28, "suelo_a_agua_m": {"mediana": 301, "min": 8, "max": 1006}, "suelo_con_agua_a": {"100m": 35, "250m": 46, "500m": 68}, "mercurio_total_bajo_limite": "46 de 49"},
+ "sedimento": {"puntos": 12, "filas": 678}
+}

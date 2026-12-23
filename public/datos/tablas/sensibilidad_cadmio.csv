@@ -1,0 +1,7 @@
+id,etiqueta,pct_celdas_p_gt_0_5,area_mediana_pct,fuente,area_ic95_bajo,area_ic95_alto
+principal,Ajuste principal (centro del prior en la media de las detecciones),38.17,40.09,sens_beta0_resultados.csv (sensibilidad al centro del prior),22.11,56.31
+centro_log_ld,Centro del prior en log(LD) = log 0.5,16.39,30.59,sens_beta0_resultados.csv (sensibilidad al centro del prior),14.93,48.42
+centro_media_114,Centro del prior en la media de log c de los 114 (censurados en log LD),20.4,32.69,sens_beta0_resultados.csv (sensibilidad al centro del prior),16.46,50.39
+pc,Prior de complejidad penalizada para la escala,32.41,36.39,figuras/TABLE_Q1_excedencia_por_prior.csv,19.56,52.69
+vague,Prior vago para la escala y ρ uniforme,33.11,36.53,figuras/TABLE_Q1_excedencia_por_prior.csv,20.47,52.53
+sin_cuatro,Sin los cuatro puntos influyentes,14.75,27.18,outputs/sens_r3/T2_sin_puntos_Cd.csv,9.39,47.46

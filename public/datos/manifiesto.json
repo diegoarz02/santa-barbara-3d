@@ -1,0 +1,565 @@
+{
+ "generado": "2026-12-23",
+ "malla": {
+  "columnas": 61,
+  "filas": 121,
+  "paso_m": 50,
+  "epsg": 32718,
+  "este_min": 502103,
+  "norte_min": 8579459,
+  "orden": "fila 0 = borde sur, columna 0 = borde oeste; índice = fila * 61 + columna",
+  "dominio_este": [
+   502103,
+   505103
+  ],
+  "dominio_norte": [
+   8579459,
+   8585459
+  ]
+ },
+ "semilla_mapas_posibles": 20261223,
+ "avisos": [
+  "Un valor de mercurio total en agua (punto AS-QHual-01) viene como «<0.0.00003» en el origen; se leyó como «<0.00003», igual que los demás no detectados de mercurio total."
+ ],
+ "archivos": [
+  {
+   "archivo": "agua.json",
+   "descripcion": "35 puntos de agua superficial, residual y de manantial; solo pH, conductividad y ocho metales (total y disuelto)",
+   "fuente": "data/fase1/oefa/agua__EAC-COMPO-AMBIE-AGUA.xlsx (informe 00341-2018)",
+   "unidades": "mg/L; µS/cm",
+   "extension": null,
+   "bytes": 26078,
+   "sha256": "75c90e4d8e3a34092580b0129c6fe73b81d3f0a3add6fb86e9f1a6dc0ef42596"
+  },
+  {
+   "archivo": "cadenas.json",
+   "descripcion": "Cadenas NUTS archivadas: 4 cadenas, hasta 250 iteraciones cada una, solo los hiperparámetros; con R-hat y tamaño efectivo del artículo",
+   "fuente": "outputs/idata/*.nc; tabla4_convergencia_articulo.csv",
+   "unidades": "",
+   "extension": null,
+   "bytes": 144091,
+   "sha256": "efbc790f555b8c47d2f811c4aa0d6e2f6ba0b16890f3941dabef5819545f2a2b"
+  },
+  {
+   "archivo": "labores.json",
+   "descripcion": "21 labores mineras (16 botaderos y 5 afloramientos o bocaminas)",
+   "fuente": "data/final/mine_workings.csv",
+   "unidades": "",
+   "extension": null,
+   "bytes": 3553,
+   "sha256": "fccbfdf3646436b969996b94f069cb5a56c0fb1410279368b2bef8b499db4cc8"
+  },
+  {
+   "archivo": "mapas/area_excedida.bin",
+   "descripcion": "Fracción del área que supera el estándar, una por muestra posterior (4000): [metal][estándar][muestra]",
+   "fuente": "Hg: posterior_maps_Hg_refuerzo.npz; Cd: outputs/flip_ld_cd/maps_50m.npz; Pb, As y Ba: outputs/area_excedida_posterior_arrays.npz",
+   "unidades": "fracción del área",
+   "extension": null,
+   "bytes": 80000,
+   "sha256": "3da834d617fbea20d45df93d58885bf3baa44aab78d2ffe5df40bfd246c0440c",
+   "metales": [
+    "Hg",
+    "Pb",
+    "As",
+    "Ba",
+    "Cd"
+   ],
+   "estandares": [
+    "agricola",
+    "residencial"
+   ],
+   "rangos": [
+    [
+     0,
+     1
+    ]
+   ],
+   "dtype": "uint16",
+   "forma": [
+    5,
+    2,
+    4000
+   ]
+  },
+  {
+   "archivo": "mapas/cov_malla.bin",
+   "descripcion": "Covariables estandarizadas por celda (elevación, pendiente, log distancia a botaderos, log distancia a la ciudad)",
+   "fuente": "outputs/flip_ld_cd/context_grid.npz (cov_grid)",
+   "unidades": "desviaciones estándar",
+   "extension": null,
+   "bytes": 118096,
+   "sha256": "3e032c82b5853b29ac4e4e50296dc664db2cbe0bda7ea42231e4e8e5c3a951a4",
+   "orden": "[fila 0 = sur][columna 0 = oeste][covariable]",
+   "dtype": "float32",
+   "forma": [
+    121,
+    61,
+    4
+   ]
+  },
+  {
+   "archivo": "mapas/dist_dato.bin",
+   "descripcion": "Distancia de cada celda al dato de suelo más cercano",
+   "fuente": "outputs/area_excedida_posterior_arrays.npz (d_to_obs, km, pasada a m)",
+   "unidades": "m",
+   "extension": null,
+   "bytes": 14762,
+   "sha256": "601f206e37c07e543c02f489205e202c18dcf2e11365554f6ed43e9645acb567",
+   "rangos": [
+    [
+     0.0,
+     2000.0
+    ]
+   ],
+   "orden": "[fila 0 = sur][columna 0 = oeste]",
+   "dtype": "uint16",
+   "forma": [
+    121,
+    61
+   ]
+  },
+  {
+   "archivo": "mapas/mapa_As.bin",
+   "descripcion": "Mapa posterior de As: log de la mediana, desviación estándar de log(y), P(superar agrícola) y P(superar residencial)",
+   "fuente": "outputs/posterior_maps.npz",
+   "unidades": "log(mg/kg); adimensional",
+   "extension": null,
+   "bytes": 59048,
+   "sha256": "784c1fab01410e30a8131b2e03e0a5a53bf28549e0319b87d8b4938096741d5f",
+   "capas": [
+    "log_mediana",
+    "sd_log",
+    "p_agricola",
+    "p_residencial"
+   ],
+   "rangos": [
+    [
+     3.17,
+     6.54
+    ],
+    [
+     0.68,
+     1.67
+    ],
+    [
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ],
+   "orden": "[capa][fila 0 = sur][columna 0 = oeste]",
+   "dtype": "uint16",
+   "forma": [
+    4,
+    121,
+    61
+   ]
+  },
+  {
+   "archivo": "mapas/mapa_Ba.bin",
+   "descripcion": "Mapa posterior de Ba: log de la mediana, desviación estándar de log(y), P(superar agrícola) y P(superar residencial)",
+   "fuente": "outputs/posterior_maps.npz",
+   "unidades": "log(mg/kg); adimensional",
+   "extension": null,
+   "bytes": 59048,
+   "sha256": "9a9e806dfc1c197f6b209f90492300df3d5a66ca9b7c9f160ea08271c588e1c6",
+   "capas": [
+    "log_mediana",
+    "sd_log",
+    "p_agricola",
+    "p_residencial"
+   ],
+   "rangos": [
+    [
+     3.19,
+     8.23
+    ],
+    [
+     0.59,
+     1.62
+    ],
+    [
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ],
+   "orden": "[capa][fila 0 = sur][columna 0 = oeste]",
+   "dtype": "uint16",
+   "forma": [
+    4,
+    121,
+    61
+   ]
+  },
+  {
+   "archivo": "mapas/mapa_Cd.bin",
+   "descripcion": "Mapa posterior de Cd: log de la mediana, desviación estándar de log(y), P(superar agrícola) y P(superar residencial)",
+   "fuente": "outputs/flip_ld_cd/maps_50m.npz",
+   "unidades": "log(mg/kg); adimensional",
+   "extension": null,
+   "bytes": 59048,
+   "sha256": "bd4e62efd4f4971d2773d4402ff1a5738ab5571082f6e37082c3adb4f27c9afd",
+   "capas": [
+    "log_mediana",
+    "sd_log",
+    "p_agricola",
+    "p_residencial"
+   ],
+   "rangos": [
+    [
+     -5.13,
+     4.49
+    ],
+    [
+     2.05,
+     4.17
+    ],
+    [
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ],
+   "orden": "[capa][fila 0 = sur][columna 0 = oeste]",
+   "dtype": "uint16",
+   "forma": [
+    4,
+    121,
+    61
+   ]
+  },
+  {
+   "archivo": "mapas/mapa_Cd_sin4.bin",
+   "descripcion": "Cadmio sin los cuatro puntos influyentes: P(superar agrícola) y P(superar residencial)",
+   "fuente": "outputs/sens_r3/t2_fits/Cd_sin4_regla_mapa.npz",
+   "unidades": "adimensional",
+   "extension": null,
+   "bytes": 29524,
+   "sha256": "108216a8719447619f2b80aa735b5952173ad8364c6fc5ff1104beca2ff1fc76",
+   "capas": [
+    "p_agricola",
+    "p_residencial"
+   ],
+   "rangos": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "orden": "[capa][fila 0 = sur][columna 0 = oeste]",
+   "dtype": "uint16",
+   "forma": [
+    2,
+    121,
+    61
+   ]
+  },
+  {
+   "archivo": "mapas/mapa_Hg.bin",
+   "descripcion": "Mapa posterior de Hg: log de la mediana, desviación estándar de log(y), P(superar agrícola) y P(superar residencial)",
+   "fuente": "posterior_maps_Hg_refuerzo.npz (ajuste final de mercurio)",
+   "unidades": "log(mg/kg); adimensional",
+   "extension": null,
+   "bytes": 59048,
+   "sha256": "eaf50bc99205d381c35c72919b0ed94483da53ce22029c715d102c028d46c0c1",
+   "capas": [
+    "log_mediana",
+    "sd_log",
+    "p_agricola",
+    "p_residencial"
+   ],
+   "rangos": [
+    [
+     0.98,
+     7.31
+    ],
+    [
+     1.04,
+     2.13
+    ],
+    [
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ],
+   "orden": "[capa][fila 0 = sur][columna 0 = oeste]",
+   "dtype": "uint16",
+   "forma": [
+    4,
+    121,
+    61
+   ]
+  },
+  {
+   "archivo": "mapas/mapa_Pb.bin",
+   "descripcion": "Mapa posterior de Pb: log de la mediana, desviación estándar de log(y), P(superar agrícola) y P(superar residencial)",
+   "fuente": "outputs/posterior_maps.npz",
+   "unidades": "log(mg/kg); adimensional",
+   "extension": null,
+   "bytes": 59048,
+   "sha256": "25b778704663662018d6cff42cfd470a3e120760c757c3c69a7b92aa12ff2db7",
+   "capas": [
+    "log_mediana",
+    "sd_log",
+    "p_agricola",
+    "p_residencial"
+   ],
+   "rangos": [
+    [
+     3.15,
+     9.05
+    ],
+    [
+     0.85,
+     1.97
+    ],
+    [
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ],
+   "orden": "[capa][fila 0 = sur][columna 0 = oeste]",
+   "dtype": "uint16",
+   "forma": [
+    4,
+    121,
+    61
+   ]
+  },
+  {
+   "archivo": "mapas/mapas_posibles.bin",
+   "descripcion": "30 realizaciones conjuntas por metal (cadmio y arsénico) del campo latente de log-concentración, malla de 100 m: [metal][realización][fila 0 = sur][columna 0 = oeste]",
+   "fuente": "Muestras archivadas outputs/idata/flip_LD_Cd.nc y outputs/idata/main_As.nc; condicional normal del campo con el núcleo Matérn 5/2",
+   "unidades": "log(mg/kg)",
+   "extension": null,
+   "bytes": 226920,
+   "sha256": "c1002737aaef24573fdee245e71d858f9888f255e6843f55b12fb26b34192d3a",
+   "metales": [
+    "Cd",
+    "As"
+   ],
+   "semilla": 20261223,
+   "rangos": [
+    [
+     -11.4,
+     11.85
+    ],
+    [
+     -0.75,
+     9.15
+    ]
+   ],
+   "malla": {
+    "columnas": 31,
+    "filas": 61,
+    "paso_m": 100,
+    "e0": 502103,
+    "n0": 8579459
+   },
+   "nota": "Campo latente (media más campo espacial); no incluye el ruido de medición.",
+   "muestras_usadas": {
+    "Cd": [
+     63,
+     244,
+     297,
+     428,
+     451,
+     485,
+     547,
+     704,
+     727,
+     1347,
+     2005,
+     2029,
+     2061,
+     2146,
+     2258,
+     2559,
+     2876,
+     2889,
+     2894,
+     3040,
+     3115,
+     3254,
+     3299,
+     3326,
+     3379,
+     3407,
+     3600,
+     3620,
+     3733,
+     3860
+    ],
+    "As": [
+     261,
+     515,
+     530,
+     705,
+     835,
+     867,
+     908,
+     1293,
+     1327,
+     1542,
+     1572,
+     1786,
+     1995,
+     2100,
+     2318,
+     2321,
+     2324,
+     2390,
+     2569,
+     2649,
+     3158,
+     3243,
+     3299,
+     3401,
+     3552,
+     3634,
+     3635,
+     3734,
+     3790,
+     3992
+    ]
+   },
+   "dtype": "uint16",
+   "forma": [
+    2,
+    30,
+    61,
+    31
+   ]
+  },
+  {
+   "archivo": "modelo.json",
+   "descripcion": "Entradas del modelo: coordenadas en km centradas, covariables estandarizadas, log-concentración (null si no se detectó) e hiperparámetros posteriores",
+   "fuente": "data/final/santa_barbara_soil.csv; outputs/v16_ppc/TABLE_posterior_final.csv",
+   "unidades": "km; log(mg/kg)",
+   "extension": null,
+   "bytes": 17096,
+   "sha256": "f6f4b46c22626cd0d7664c73809e881c799298c4bc457c5fe1c6056700c9b56d"
+  },
+  {
+   "archivo": "resultados.json",
+   "descripcion": "Tablas de resultados del estudio (cobertura del experimento de ocultar datos, pares, validación cruzada, posterior, chequeo predictivo, convergencia, calibración por simulación, sensibilidad, correlaciones y diseño)",
+   "fuente": "figuras/TABLE_H6_MAIN_con_kriging.csv y otras tablas del estudio",
+   "unidades": "",
+   "extension": null,
+   "bytes": 17150,
+   "sha256": "9caeaf7c96f451e2d711a58ed3b6ce45f39829f4ee6ee5ddd040ed97bddf294e"
+  },
+  {
+   "archivo": "sedimento.json",
+   "descripcion": "12 puntos de sedimento; solo pH de pasta y ocho metales totales",
+   "fuente": "data/fase1/oefa/sedimento__EAC-SEDIM.xlsx (informe 00341-2018)",
+   "unidades": "mg/kg",
+   "extension": null,
+   "bytes": 4030,
+   "sha256": "bb1e262d1a7d11202323a61898cc7a2572002aea63993271525d35f9c6fdd102"
+  },
+  {
+   "archivo": "suelo.json",
+   "descripcion": "114 ubicaciones de suelo por 10 analitos; {lt: x} es «menor que x»; incluye la distancia en línea recta al punto de agua más cercano",
+   "fuente": "data/final/santa_barbara_soil.csv; data/fase1/oefa/agua__EAC-COMPO-AMBIE-AGUA.xlsx",
+   "unidades": "mg/kg; m",
+   "extension": null,
+   "bytes": 62147,
+   "sha256": "f620b482e2097f86c003fae104a91245962871047caf8b83092b26740014d9eb"
+  },
+  {
+   "archivo": "tablas/calibracion_simulacion.csv",
+   "descripcion": "Tabla para descarga",
+   "fuente": "ver resultados.json",
+   "unidades": "",
+   "extension": null,
+   "bytes": 382,
+   "sha256": "d2b6e49dabf59e1c684b365a0eaa1bc21f88837b08b3bd61c9e4d15ae8d2279a"
+  },
+  {
+   "archivo": "tablas/chequeo_predictivo.csv",
+   "descripcion": "Tabla para descarga",
+   "fuente": "ver resultados.json",
+   "unidades": "",
+   "extension": null,
+   "bytes": 1190,
+   "sha256": "41e3e14594d847c3b46df135ac63f7eb694e640f1c74804c3c498d7d949fd684"
+  },
+  {
+   "archivo": "tablas/cobertura_experimento_ocultar_datos.csv",
+   "descripcion": "Tabla para descarga",
+   "fuente": "ver resultados.json",
+   "unidades": "",
+   "extension": null,
+   "bytes": 4263,
+   "sha256": "d054932872780ba662da7c0ead258a318ca5841b342b206f2ea88582150db935"
+  },
+  {
+   "archivo": "tablas/convergencia.csv",
+   "descripcion": "Tabla para descarga",
+   "fuente": "ver resultados.json",
+   "unidades": "",
+   "extension": null,
+   "bytes": 635,
+   "sha256": "0d1669e616b801833f1589eeee0d99eabd85cd67b0493915f9b7122ed1a33c6d"
+  },
+  {
+   "archivo": "tablas/correlacion_cd_sb_ag.csv",
+   "descripcion": "Tabla para descarga",
+   "fuente": "ver resultados.json",
+   "unidades": "",
+   "extension": null,
+   "bytes": 278,
+   "sha256": "82c6ebc3b737af419e26c2ddbba0ee6411e1aae5a276fe53e0cb96d02bf4875b"
+  },
+  {
+   "archivo": "tablas/pares_a_favor_empates_en_contra.csv",
+   "descripcion": "Tabla para descarga",
+   "fuente": "ver resultados.json",
+   "unidades": "",
+   "extension": null,
+   "bytes": 783,
+   "sha256": "82397e4e2cb9ccdc3f3d3b43d9207e695ed13da71824ef5727ce34e69aede778"
+  },
+  {
+   "archivo": "tablas/sensibilidad_cadmio.csv",
+   "descripcion": "Tabla para descarga",
+   "fuente": "ver resultados.json",
+   "unidades": "",
+   "extension": null,
+   "bytes": 891,
+   "sha256": "43958f818c3d96dac37491d9fda47180841fe7f524e9293e57f9e45d99358c03"
+  },
+  {
+   "archivo": "tablas/validacion_cruzada.csv",
+   "descripcion": "Tabla para descarga",
+   "fuente": "ver resultados.json",
+   "unidades": "",
+   "extension": null,
+   "bytes": 1408,
+   "sha256": "f9c9188a23be0b2bbe896848099c45ebd0aa030dafd70ab74b356bd886b7ceeb"
+  }
+ ]
+}
