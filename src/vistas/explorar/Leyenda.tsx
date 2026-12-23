@@ -17,6 +17,8 @@ interface Props {
   valorEstandar: number;
   concRango: [number, number];
   sdRango: [number, number];
+  /** Fracción de celdas con probabilidad mayor que 0.5; es la misma cifra que muestra Resultados. */
+  fraccionClasificada?: number | null;
 }
 
 /** Marcas «redondas» (1, 2, 5, 10...) dentro de un rango de logaritmos. */
@@ -34,7 +36,15 @@ export function marcasLog(lo: number, hi: number, max = 4): Array<{ v: number; t
 const num = (v: number) =>
   v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(0) : v >= 1 ? v.toFixed(1) : v.toFixed(2).replace(/0$/, '');
 
-export function Leyenda({ capa, metal, estandar, valorEstandar, concRango, sdRango }: Props) {
+export function Leyenda({
+  capa,
+  metal,
+  estandar,
+  valorEstandar,
+  concRango,
+  sdRango,
+  fraccionClasificada,
+}: Props) {
   const nombre = NOMBRES_METAL[metal].toLowerCase();
   const nombreEstandar = estandar === 'agricola' ? 'agrícola' : 'residencial';
   return (
@@ -85,6 +95,12 @@ export function Leyenda({ capa, metal, estandar, valorEstandar, concRango, sdRan
               </span>
             ))}
           </div>
+          {fraccionClasificada != null && (
+            <p className="leyenda__nota">
+              <span className="cifra">{(100 * fraccionClasificada).toFixed(1)} %</span> de las celdas tiene
+              probabilidad mayor que 0.5.
+            </p>
+          )}
           {capa === 'certeza' && <p className="leyenda__nota">Donde el modelo duda, el color se apaga.</p>}
         </>
       )}

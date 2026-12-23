@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Cargando } from '../ui/Cargando.tsx';
 import { datos, useCarga } from '../datos/instancia.ts';
+import { fraccionSobre, probabilidadDe } from '../datos/resumen.ts';
 import { construirPuntos } from '../datos/puntos.ts';
 import { ANALITOS, NOMBRES_METAL } from '../datos/tipos.ts';
 import { escenaApi } from '../escena/api.ts';
@@ -154,6 +155,10 @@ export default function Explorar() {
     return () => window.clearTimeout(t);
   }, [hayWebGL, base.valor, modelo.valor, iniciarIntro]);
 
+  const fraccion05 = useMemo(
+    () => (mapa.valor ? fraccionSobre(probabilidadDe(mapa.valor, estandar), 0.5) : null),
+    [mapa.valor, estandar],
+  );
   const rangos = useMemo(() => {
     if (!mapa.valor) return null;
     return {
@@ -382,6 +387,7 @@ export default function Explorar() {
             valorEstandar={estandares[estandar]}
             concRango={rangos.conc}
             sdRango={vivo ? vivo.rango : rangos.sd}
+            fraccionClasificada={fraccion05}
           />
         )}
       </div>

@@ -34,6 +34,10 @@ export interface Estado {
   lab: Laboratorio;
   /** Muestra de suelo que se sigue a lo largo del método (id de punto). */
   hilo: string;
+  /** Sección de Resultados que se muestra (1 a 9). */
+  seccion: number;
+  /** Pestaña abierta en Contexto. */
+  pagina: string;
   /** La entrada de 30 segundos ya se vio o se saltó. */
   introTerminada: boolean;
   setMetal: (m: Metal) => void;
@@ -44,10 +48,23 @@ export interface Estado {
   seleccionar: (s: Seleccion | null) => void;
   setLab: (l: Laboratorio) => void;
   setHilo: (id: string) => void;
+  setSeccion: (n: number) => void;
+  setPagina: (id: string) => void;
   terminarIntro: () => void;
   reiniciar: (
     parcial: Partial<
-      Pick<Estado, 'metal' | 'capa' | 'estandar' | 'seleccion' | 'lab' | 'relieveExagerado' | 'hilo'>
+      Pick<
+        Estado,
+        | 'metal'
+        | 'capa'
+        | 'estandar'
+        | 'seleccion'
+        | 'lab'
+        | 'relieveExagerado'
+        | 'hilo'
+        | 'seccion'
+        | 'pagina'
+      >
     >,
   ) => void;
 }
@@ -61,6 +78,8 @@ export const useAlmacen = create<Estado>((set) => ({
   seleccion: null,
   lab: null,
   hilo: HILO_INICIAL,
+  seccion: 1,
+  pagina: 'lugar',
   introTerminada: false,
   setMetal: (metal) => set({ metal }),
   setCapa: (capa) => set({ capa }),
@@ -70,6 +89,8 @@ export const useAlmacen = create<Estado>((set) => ({
   seleccionar: (seleccion) => set({ seleccion }),
   setLab: (lab) => set({ lab }),
   setHilo: (hilo) => set({ hilo }),
+  setSeccion: (seccion) => set({ seccion }),
+  setPagina: (pagina) => set({ pagina }),
   terminarIntro: () => set({ introTerminada: true }),
   reiniciar: (parcial) => set(parcial),
 }));

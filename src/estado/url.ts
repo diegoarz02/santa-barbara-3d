@@ -30,6 +30,8 @@ export function parsearBusqueda(busqueda: string) {
     camara?: CamaraUrl;
     lab?: Laboratorio;
     hilo?: string;
+    seccion?: number;
+    pagina?: string;
     relieveExagerado?: boolean;
   } = {};
   const metal = q.get('metal');
@@ -49,6 +51,10 @@ export function parsearBusqueda(busqueda: string) {
   if (q.get('rel') === 'real') out.relieveExagerado = false;
   const hilo = q.get('m');
   if (hilo && /^[A-Za-z0-9_-]{1,12}$/.test(hilo)) out.hilo = hilo;
+  const sec = Number(q.get('s'));
+  if (Number.isInteger(sec) && sec >= 1 && sec <= 9) out.seccion = sec;
+  const pag = q.get('t');
+  if (pag && /^[a-z]{1,12}$/.test(pag)) out.pagina = pag;
   const cam = q.get('cam');
   if (cam) {
     const n = cam.split(',').map(Number);
@@ -71,6 +77,8 @@ export function construirBusqueda(): string {
   if (!s.relieveExagerado) q.set('rel', 'real');
   if (s.lab) q.set('lab', s.lab);
   if (s.hilo !== HILO_INICIAL) q.set('m', s.hilo);
+  if (s.seccion !== 1) q.set('s', String(s.seccion));
+  if (s.pagina !== 'lugar') q.set('t', s.pagina);
   if (s.seleccion) q.set('punto', `${s.seleccion.tipo}:${s.seleccion.id}`);
   if (camaraActual) q.set('cam', camaraActual.map((v) => +v.toFixed(2)).join(','));
   return `?${q.toString()}`;
@@ -98,6 +106,8 @@ export function useSincronizarUrl() {
       seleccion: p.seleccion ?? null,
       lab: p.lab ?? null,
       hilo: p.hilo ?? HILO_INICIAL,
+      seccion: p.seccion ?? 1,
+      pagina: p.pagina ?? 'lugar',
       relieveExagerado: p.relieveExagerado ?? true,
     });
     if (p.camara) camaraActual = p.camara;

@@ -9,6 +9,7 @@ import './estilos/global.css';
 import './estilos/explorar.css';
 import './estilos/laboratorios.css';
 import './estilos/metodo.css';
+import './estilos/resultados.css';
 import { App } from './App.tsx';
 
 createRoot(document.getElementById('raiz')!).render(
