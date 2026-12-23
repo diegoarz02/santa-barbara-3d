@@ -30,3 +30,10 @@ export function camaraDesdeUrl(c: CamaraUrl, yObjetivo: number): { posicion: Vec
     .add(objetivo);
   return { posicion, objetivo };
 }
+
+/** Vistas fijas que la guía puede pedir. Las elevaciones respetan los límites de los controles. */
+export const PRESETS_CAMARA = {
+  inicial: CAMARA_INICIAL,
+  cenital: camaraDesdeUrl([0, 78, 9, 0, 0.35], 0.45),
+  lateral: camaraDesdeUrl([150, 12, 8.5, 0, 0.35], 0.45),
+} as const;

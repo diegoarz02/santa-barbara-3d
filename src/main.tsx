@@ -10,6 +10,7 @@ import './estilos/explorar.css';
 import './estilos/laboratorios.css';
 import './estilos/metodo.css';
 import './estilos/resultados.css';
+import './estilos/contexto.css';
 import { App } from './App.tsx';
 
 createRoot(document.getElementById('raiz')!).render(

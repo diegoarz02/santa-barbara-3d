@@ -1,0 +1,107 @@
+{
+  "descripcion": "Panel de conexiones. 'viva' son fuentes que consulta el Worker cada día (su estado viene de /api/contexto). 'copia' son archivos que ya vienen incluidos en la web.",
+  "conexiones": [
+    {
+      "id": "bcrp",
+      "nombre": "BCRP, cotizaciones de metales",
+      "aporta": "Precio mensual del cobre, el oro y la plata, de los últimos 24 meses.",
+      "tipo": "viva",
+      "licencia": "Datos públicos del BCRP. Se cita la serie y la fuente.",
+      "enlace": "https://estadisticas.bcrp.gob.pe/estadisticas/series/"
+    },
+    {
+      "id": "rumbominero",
+      "nombre": "Rumbo Minero (RSS)",
+      "aporta": "Titulares sobre minería y ambiente. Solo titular, fecha y enlace.",
+      "tipo": "viva",
+      "licencia": "No se copia texto de las notas. Ver condiciones revisadas en la pestaña Noticias.",
+      "enlace": "https://www.rumbominero.com/"
+    },
+    {
+      "id": "energiminas",
+      "nombre": "Energiminas (RSS)",
+      "aporta": "Titulares sobre minería y energía. Solo titular, fecha y enlace.",
+      "tipo": "viva",
+      "licencia": "No se copia texto de las notas. No se encontraron condiciones de uso.",
+      "enlace": "https://energiminas.com/"
+    },
+    {
+      "id": "mineriaenergia",
+      "nombre": "Minería y Energía (RSS)",
+      "aporta": "Titulares sobre minería y energía. Solo titular, fecha y enlace.",
+      "tipo": "viva",
+      "licencia": "No se copia texto de las notas. No se encontraron condiciones de uso.",
+      "enlace": "https://mineriaenergia.com/"
+    },
+    {
+      "id": "actualidadambiental",
+      "nombre": "Actualidad Ambiental (RSS)",
+      "aporta": "Titulares sobre ambiente y minería. Solo titular, fecha y enlace.",
+      "tipo": "viva",
+      "licencia": "No se copia texto de las notas. El sitio indica derechos reservados.",
+      "enlace": "https://www.actualidadambiental.pe/"
+    },
+    {
+      "id": "mongabay",
+      "nombre": "Mongabay Latam (RSS)",
+      "aporta": "Titulares sobre ambiente. Solo titular, fecha y enlace.",
+      "tipo": "viva",
+      "licencia": "Sus condiciones limitan copiar el contenido; aquí solo se enlaza el titular.",
+      "enlace": "https://es.mongabay.com/"
+    },
+    {
+      "id": "relieve",
+      "nombre": "Mapterhorn, relieve",
+      "aporta": "Altura del terreno para el mapa 3D. No es una API: se incluye una copia reducida.",
+      "tipo": "copia",
+      "actualizado": "Copia hecha en diciembre de 2026",
+      "licencia": "Atribución visible: © Mapterhorn.",
+      "enlace": "https://mapterhorn.com/attribution"
+    },
+    {
+      "id": "satelite",
+      "nombre": "EOxCloudless 2016, imagen satelital",
+      "aporta": "Foto del terreno (Sentinel-2, año 2016). No es una API: se incluye una copia reducida.",
+      "tipo": "copia",
+      "actualizado": "Imagen de 2016; copia hecha en diciembre de 2026",
+      "licencia": "CC BY 4.0. Contiene datos Copernicus Sentinel modificados 2016 y 2017.",
+      "enlace": "https://cloudless.eox.at"
+    },
+    {
+      "id": "inei",
+      "nombre": "INEI, límites político-administrativos 2023",
+      "aporta": "Contornos de Perú, Huancavelica y su provincia para el mapa de ubicación. Simplificados.",
+      "tipo": "copia",
+      "actualizado": "Límites 2023; copia hecha en diciembre de 2026",
+      "licencia": "Datos públicos del INEI. Se cita la fuente.",
+      "enlace": "https://www.inei.gob.pe/"
+    },
+    {
+      "id": "commons",
+      "nombre": "Wikimedia Commons, fotos",
+      "aporta": "Seis fotos del complejo minero. Se incluyen reducidas, con autor y licencia.",
+      "tipo": "copia",
+      "actualizado": "Fotos de 2024; copia hecha en diciembre de 2026",
+      "licencia": "CC BY 4.0 o CC BY-SA 4.0, según cada foto (ver su crédito).",
+      "enlace": "https://commons.wikimedia.org/"
+    },
+    {
+      "id": "oefa",
+      "nombre": "OEFA, informe 00341-2018",
+      "aporta": "Las 114 muestras de suelo, y los datos de agua y sedimento.",
+      "tipo": "copia",
+      "actualizado": "Muestreo de 2018",
+      "licencia": "Informe público del OEFA. Se cita la fuente.",
+      "enlace": "https://doi.org/10.5281/zenodo.25404042"
+    },
+    {
+      "id": "estudio",
+      "nombre": "Repositorio del estudio y registro en Zenodo",
+      "aporta": "Código, resultados y tablas del estudio. Las cifras de esta web salen de ahí, sin recalcular.",
+      "tipo": "copia",
+      "actualizado": "Versión archivada del estudio",
+      "licencia": "Ver el repositorio.",
+      "enlace": "https://github.com/diegoarz02/censored-gp-santa-barbara"
+    }
+  ]
+}

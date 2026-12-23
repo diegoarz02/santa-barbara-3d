@@ -280,3 +280,156 @@ button {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- guía con botones ---------- */
+.barra__guia {
+  margin-left: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--borde);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--texto-2);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.barra__guia:hover,
+.barra__guia[aria-expanded='true'] {
+  color: var(--texto);
+  border-color: var(--texto-2);
+}
+
+.guia__sitio {
+  position: fixed;
+  top: calc(var(--barra) + 8px);
+  right: var(--lateral);
+  z-index: 40;
+  width: min(360px, calc(100vw - 2 * var(--lateral)));
+}
+
+.guia {
+  background: var(--panel-solido);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 10px 12px 12px;
+  max-height: calc(100dvh - var(--barra) - 24px);
+  overflow: auto;
+  box-shadow: 0 8px 28px #000a;
+}
+
+.guia__cab {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.guia__marca {
+  font: 600 11px var(--fuente-cifras);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--texto-2);
+}
+
+.guia__cerrar {
+  border: 0;
+  background: transparent;
+  color: var(--texto-2);
+  font-size: 15px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.guia__cerrar:hover {
+  color: var(--texto);
+}
+
+.guia__pregunta {
+  font-size: 1rem;
+  line-height: 1.35;
+  margin: 2px 0 8px;
+  outline: none;
+}
+
+.guia__texto {
+  margin: 0 0 8px;
+  color: var(--texto-2);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.guia__resp {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.guia__resp button {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border: 1px solid var(--borde);
+  border-radius: 4px;
+  background: #14171a;
+  color: var(--texto);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.guia__resp button:hover {
+  border-color: var(--texto-2);
+}
+
+.guia__pie {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--borde);
+}
+
+.guia__pie button {
+  border: 0;
+  background: transparent;
+  color: var(--texto-2);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.guia__pie button:disabled {
+  opacity: 0.4;
+  cursor: default;
+  text-decoration: none;
+}
+
+@media (max-width: 760px) {
+  .barra__guia {
+    margin-left: 0;
+    flex: 0 0 auto;
+    padding: 6px 12px;
+  }
+  .barra__guia-txt {
+    display: none;
+  }
+  .guia__sitio {
+    top: auto;
+    bottom: 8px;
+    right: var(--lateral);
+    left: var(--lateral);
+    width: auto;
+  }
+  .guia {
+    max-height: 62dvh;
+  }
+  .barra nav a {
+    font-size: 13px;
+    padding: 6px 6px;
+  }
+}

@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "descripcion": "Árbol de decisiones de la guía con botones. Cada nodo tiene una pregunta o un texto y una lista de respuestas. Una respuesta puede ejecutar acciones (ir, capa, metal, estandar, camara, seccion, pestana, laboratorio) y llevar a otro nodo con 'siguiente'. Sin 'siguiente', la guía vuelve al inicio.",
+  "inicio": "inicio",
+  "nodos": {
+    "inicio": {
+      "pregunta": "¿Qué quieres hacer?",
+      "respuestas": [
+        { "texto": "Ver el mapa", "siguiente": "mapa" },
+        { "texto": "Entender el método", "siguiente": "metodo" },
+        { "texto": "Ver qué encontró el estudio", "siguiente": "resultados" },
+        { "texto": "Conocer el lugar y las fuentes", "siguiente": "contexto" },
+        { "texto": "Revisar los límites de esta web", "siguiente": "limites" }
+      ]
+    },
+    "mapa": {
+      "pregunta": "¿Qué quieres ver en el mapa?",
+      "respuestas": [
+        {
+          "texto": "Dónde se tomaron las muestras",
+          "acciones": [
+            { "tipo": "ir", "ruta": "/" },
+            { "tipo": "capa", "capa": "satelite" },
+            { "tipo": "camara", "vista": "inicial" }
+          ],
+          "siguiente": "listo_mapa"
+        },
+        {
+          "texto": "Cuánto metal hay",
+          "acciones": [
+            { "tipo": "ir", "ruta": "/" },
+            { "tipo": "capa", "capa": "concentracion" }
+          ],
+          "siguiente": "metal"
+        },
+        {
+          "texto": "Qué tan seguro es el modelo",
+          "acciones": [
+            { "tipo": "ir", "ruta": "/" },
+            { "tipo": "capa", "capa": "incertidumbre" }
+          ],
+          "siguiente": "metal"
+        },
+        {
+          "texto": "Dónde es probable superar el estándar",
+          "acciones": [
+            { "tipo": "ir", "ruta": "/" },
+            { "tipo": "capa", "capa": "probabilidad" }
+          ],
+          "siguiente": "estandar"
+        },
+        {
+          "texto": "Verlo desde arriba",
+          "acciones": [
+            { "tipo": "ir", "ruta": "/" },
+            { "tipo": "camara", "vista": "cenital" }
+          ],
+          "siguiente": "listo_mapa"
+        },
+        {
+          "texto": "Verlo de lado",
+          "acciones": [
+            { "tipo": "ir", "ruta": "/" },
+            { "tipo": "camara", "vista": "lateral" }
+          ],
+          "siguiente": "listo_mapa"
+        },
+        { "texto": "Probar un experimento con los datos", "siguiente": "laboratorios" },
+        { "texto": "Volver al inicio", "siguiente": "inicio" }
+      ]
+    },
+    "metal": {
+      "pregunta": "¿De qué metal?",
+      "respuestas": [
+        { "texto": "Mercurio", "acciones": [{ "tipo": "metal", "metal": "Hg" }], "siguiente": "listo_mapa" },
+        { "texto": "Plomo", "acciones": [{ "tipo": "metal", "metal": "Pb" }], "siguiente": "listo_mapa" },
+        { "texto": "Arsénico", "acciones": [{ "tipo": "metal", "metal": "As" }], "siguiente": "listo_mapa" },
+        { "texto": "Bario", "acciones": [{ "tipo": "metal", "metal": "Ba" }], "siguiente": "listo_mapa" },
+        { "texto": "Cadmio", "acciones": [{ "tipo": "metal", "metal": "Cd" }], "siguiente": "listo_mapa" }
+      ]
+    },
+    "estandar": {
+      "pregunta": "¿Con qué estándar?",
+      "respuestas": [
+        { "texto": "Agrícola", "acciones": [{ "tipo": "estandar", "estandar": "agricola" }], "siguiente": "metal" },
+        { "texto": "Residencial", "acciones": [{ "tipo": "estandar", "estandar": "residencial" }], "siguiente": "metal" }
+      ]
+    },
+    "listo_mapa": {
+      "texto": "Listo. Arrastra para girar el mapa y toca un punto para ver su ficha. Superar un estándar no equivale a un daño a la salud.",
+      "respuestas": [
+        { "texto": "Ver otra cosa del mapa", "siguiente": "mapa" },
+        { "texto": "Volver al inicio", "siguiente": "inicio" }
+      ]
+    },
+    "laboratorios": {
+      "pregunta": "¿Qué experimento?",
+      "respuestas": [
+        {
+          "texto": "Datos invisibles: oculta datos y mira qué cambia",
+          "acciones": [
+            { "tipo": "ir", "ruta": "/" },
+            { "tipo": "laboratorio", "laboratorio": "invisibles" }
+          ],
+          "siguiente": "listo_mapa"
+        },
+        {
+          "texto": "Dónde medirías: elige un sitio nuevo",
+          "acciones": [
+            { "tipo": "ir", "ruta": "/" },
+            { "tipo": "laboratorio", "laboratorio": "medir" }
+          ],
+          "siguiente": "listo_mapa"
+        },
+        { "texto": "Volver", "siguiente": "mapa" }
+      ]
+    },
+    "metodo": {
+      "pregunta": "¿Por dónde quieres empezar?",
+      "respuestas": [
+        { "texto": "Ver el recorrido completo", "acciones": [{ "tipo": "ir", "ruta": "/metodo" }] },
+        { "texto": "Qué significa «menor que»", "acciones": [{ "tipo": "ir", "ruta": "/metodo/2" }] },
+        { "texto": "Qué cree el modelo antes de ver los datos", "acciones": [{ "tipo": "ir", "ruta": "/metodo/4" }] },
+        { "texto": "Cómo se explora la posterior", "acciones": [{ "tipo": "ir", "ruta": "/metodo/6" }] },
+        { "texto": "Cómo pasa sus pruebas", "acciones": [{ "tipo": "ir", "ruta": "/metodo/8" }] },
+        { "texto": "Volver al inicio", "siguiente": "inicio" }
+      ]
+    },
+    "resultados": {
+      "pregunta": "¿Qué pregunta tienes?",
+      "respuestas": [
+        {
+          "texto": "¿Sirve más que reemplazar por la mitad del límite?",
+          "acciones": [{ "tipo": "seccion", "n": 2 }]
+        },
+        { "texto": "¿Qué supone cada método?", "acciones": [{ "tipo": "seccion", "n": 3 }] },
+        { "texto": "¿Cuánta área supera el estándar?", "acciones": [{ "tipo": "seccion", "n": 4 }] },
+        { "texto": "¿Y si equivocarse cuesta distinto?", "acciones": [{ "tipo": "seccion", "n": 5 }] },
+        { "texto": "¿Qué tan firme es la cifra del cadmio?", "acciones": [{ "tipo": "seccion", "n": 6 }] },
+        { "texto": "¿Pasó las pruebas?", "acciones": [{ "tipo": "seccion", "n": 8 }] },
+        { "texto": "¿Qué no se puede concluir?", "acciones": [{ "tipo": "seccion", "n": 9 }] },
+        { "texto": "Volver al inicio", "siguiente": "inicio" }
+      ]
+    },
+    "contexto": {
+      "pregunta": "¿Qué quieres saber?",
+      "respuestas": [
+        { "texto": "Dónde queda y qué historia tiene", "acciones": [{ "tipo": "pestana", "id": "lugar" }] },
+        { "texto": "Noticias y precios de los metales", "acciones": [{ "tipo": "pestana", "id": "noticias" }] },
+        { "texto": "De dónde salen los datos", "acciones": [{ "tipo": "pestana", "id": "fuentes" }] },
+        { "texto": "Qué fuentes están conectadas", "acciones": [{ "tipo": "pestana", "id": "conexiones" }] },
+        { "texto": "Volver al inicio", "siguiente": "inicio" }
+      ]
+    },
+    "limites": {
+      "pregunta": "¿Qué quieres revisar?",
+      "respuestas": [
+        { "texto": "¿Es un mapa oficial?", "siguiente": "no_oficial" },
+        { "texto": "¿Superar un estándar es un daño a la salud?", "siguiente": "no_dano" },
+        { "texto": "¿Se puede usar para decidir una remediación?", "siguiente": "no_remediacion" },
+        { "texto": "¿Qué tan firme es el cadmio?", "acciones": [{ "tipo": "seccion", "n": 6 }] },
+        { "texto": "Volver al inicio", "siguiente": "inicio" }
+      ]
+    },
+    "no_oficial": {
+      "texto": "No. Son 114 muestras de suelo de 2018 y un modelo estadístico. No es un mapa oficial ni un diagnóstico actual.",
+      "respuestas": [
+        { "texto": "Ver otros límites", "siguiente": "limites" },
+        { "texto": "Volver al inicio", "siguiente": "inicio" }
+      ]
+    },
+    "no_dano": {
+      "texto": "No. Superar un estándar de suelo no equivale a un daño a la salud. Esta web no da consejos médicos.",
+      "respuestas": [
+        { "texto": "Ver otros límites", "siguiente": "limites" },
+        { "texto": "Volver al inicio", "siguiente": "inicio" }
+      ]
+    },
+    "no_remediacion": {
+      "texto": "No. Esta web no da recomendaciones de remediación ni estima costos reales. El control de costos es un ejercicio.",
+      "respuestas": [
+        { "texto": "Ver otros límites", "siguiente": "limites" },
+        { "texto": "Volver al inicio", "siguiente": "inicio" }
+      ]
+    }
+  }
+}

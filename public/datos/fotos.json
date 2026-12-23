@@ -1,0 +1,82 @@
+{
+ "fotos": [
+  {
+   "archivo": "/imagenes/contexto/complejo-minero.webp",
+   "ancho": 960,
+   "alto": 448,
+   "titulo": "Estructura de madera y galpones del complejo minero",
+   "alt": "Estructura de madera inclinada junto a un galpón, sobre una ladera de pasto seco con cerros al fondo.",
+   "autor": "LizbetCortez",
+   "licencia": "CC BY 4.0",
+   "licencia_url": "https://creativecommons.org/licenses/by/4.0",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Complejo_Minero_de_Santa_B%C3%A1rbara,_Huancavelica.jpg",
+   "fecha": "2024-06-29",
+   "nota": "Reducida de tamaño y convertida a WebP."
+  },
+  {
+   "archivo": "/imagenes/contexto/planta-concentradora.webp",
+   "ancho": 960,
+   "alto": 723,
+   "titulo": "Edificios de la planta concentradora de mercurio",
+   "alt": "Edificios de una antigua planta en una ladera de pasto, con un valle y cerros al fondo.",
+   "autor": "GRIMANESA CCANTO CABALLON",
+   "licencia": "CC BY-SA 4.0",
+   "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Planta_Concentradora_de_mercurio_Santa_Barbara_Huancavelica_03.jpg",
+   "fecha": "2024-06-29",
+   "nota": "Reducida de tamaño y convertida a WebP."
+  },
+  {
+   "archivo": "/imagenes/contexto/mina-botija.webp",
+   "ancho": 960,
+   "alto": 723,
+   "titulo": "Mina Botija, a tajo abierto",
+   "alt": "Corte de roca de un tajo abierto con un camino y terrazas, y una cordillera al fondo.",
+   "autor": "GRIMANESA CCANTO CABALLON",
+   "licencia": "CC BY-SA 4.0",
+   "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "pagina": "https://commons.wikimedia.org/wiki/File:MINA_BOTIJA_A_TAJO_ABIERTO-SANTA_BARBARA-HUANCAVELICA_01.jpg",
+   "fecha": "2024-06-29",
+   "nota": "Reducida de tamaño y convertida a WebP."
+  },
+  {
+   "archivo": "/imagenes/contexto/campamento.webp",
+   "ancho": 960,
+   "alto": 640,
+   "titulo": "Campamento de procesamiento de minerales",
+   "alt": "Edificios de calamina y una torre de madera en una ladera de pasto, con montañas al fondo.",
+   "autor": "Aimarcito",
+   "licencia": "CC BY-SA 4.0",
+   "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Campamento_de_procesamiento_de_minerales,_mina_de_Santa_Barbara,_Huancavelica,_Per%C3%BA.jpg",
+   "fecha": "2024-06-29",
+   "nota": "Reducida de tamaño y convertida a WebP."
+  },
+  {
+   "archivo": "/imagenes/contexto/secuelas.webp",
+   "ancho": 960,
+   "alto": 443,
+   "titulo": "Ladera removida de la mina a tajo abierto",
+   "alt": "Ladera de tierra rojiza removida, con maquinaria en la parte alta y cerros al fondo.",
+   "autor": "Stefani Luna",
+   "licencia": "CC BY-SA 4.0",
+   "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "pagina": "https://commons.wikimedia.org/wiki/File:LAS_SECUELAS_DE_LA_MINA_A_TAJO_ABIERTO_SANTA_BARBARA_-_HUANCAVELICA._04.jpg",
+   "fecha": "2024-06-29",
+   "nota": "Reducida de tamaño y convertida a WebP."
+  },
+  {
+   "archivo": "/imagenes/contexto/vista-ciudad.webp",
+   "ancho": 960,
+   "alto": 448,
+   "titulo": "Huancavelica desde el mirador de Santa Bárbara",
+   "alt": "Vista panorámica de la ciudad de Huancavelica en un valle entre cerros, tomada desde un mirador.",
+   "autor": "LizbetCortez",
+   "licencia": "CC BY 4.0",
+   "licencia_url": "https://creativecommons.org/licenses/by/4.0",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Vista_panor%C3%A1mica_de_la_ciudad_de_Huancavelica,_desde_el_mirador_de_Santa_B%C3%A1rbara.jpg",
+   "fecha": "2024-06-29",
+   "nota": "Reducida de tamaño y convertida a WebP."
+  }
+ ]
+}
