@@ -1,6 +1,10 @@
 import { defineConfig } from '@playwright/test';
 
-/** Pruebas de navegador sobre la versión construida (vite preview). Corre antes: npm run build. */
+/**
+ * Pruebas de navegador sobre la versión construida (vite preview). Corre antes: npm run build.
+ * Con la variable URL_WEB apuntan a una web ya publicada y no levantan servidor local.
+ */
+const URL_WEB = process.env['URL_WEB'];
 const ARGS_WEBGL = [
   '--use-angle=swiftshader',
   '--enable-unsafe-swiftshader',
@@ -16,7 +20,7 @@ export default defineConfig({
   workers: 2,
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: URL_WEB ?? 'http://localhost:4173',
     launchOptions: { args: ARGS_WEBGL },
     locale: 'es-PE',
   },
@@ -27,10 +31,12 @@ export default defineConfig({
       use: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
     },
   ],
-  webServer: {
-    command: 'npx vite preview --port 4173 --strictPort',
-    url: 'http://localhost:4173',
-    reuseExistingServer: true,
-    timeout: 60_000,
-  },
+  webServer: URL_WEB
+    ? undefined
+    : {
+        command: 'npx vite preview --port 4173 --strictPort',
+        url: 'http://localhost:4173',
+        reuseExistingServer: true,
+        timeout: 60_000,
+      },
 });

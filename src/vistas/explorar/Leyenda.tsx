@@ -7,7 +7,7 @@ import {
   PALETA_PROBABILIDAD,
   gradienteCss,
 } from '../../ui/paletas.ts';
-import { VELO_INICIO_KM } from '../../escena/materialTerreno.ts';
+import { VELO_INICIO_KM } from '../../escena/velo.ts';
 import { AVISO_NO_OFICIAL } from '../../textos/capas.ts';
 
 interface Props {

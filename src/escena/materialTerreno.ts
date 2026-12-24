@@ -28,10 +28,7 @@ import {
 } from '../ui/paletas.ts';
 import type { DatosTerreno } from './terreno.ts';
 import { KM } from './geografia.ts';
-
-/** El velo empieza a 600 m de toda muestra y es completo a 1200 m (la escala de correlación del modelo es de 0.5 a 1 km). */
-export const VELO_INICIO_KM = 0.6;
-export const VELO_FIN_KM = 1.2;
+import { VELO_FIN_KM, VELO_INICIO_KM } from './velo.ts';
 
 const VERTICE = /* glsl */ `
   uniform float uExag;

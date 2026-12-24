@@ -41,6 +41,18 @@ const PUNTO_INICIAL: Seleccion = { tipo: 'suelo', id: 'L046' };
 let preseleccionado = false;
 const introIniciada = { current: false };
 
+/** La introducción se ofrece una vez por sesión, salvo que la dirección ya traiga un estado compartido. */
+function introSeOfrece(): boolean {
+  const q = new URLSearchParams(window.location.search);
+  const compartido = ['capa', 'punto', 'cam', 'lab', 'est'].some((k) => q.has(k)) || q.get('intro') === '0';
+  if (compartido) return false;
+  try {
+    return window.sessionStorage.getItem('sb3d-intro') !== '1';
+  } catch {
+    return true;
+  }
+}
+
 function WebGLDisponible(): boolean {
   if (new URLSearchParams(window.location.search).get('webgl') === '0') return false; // prueba del mapa plano
   try {
@@ -89,11 +101,25 @@ export default function Explorar() {
   }, []);
   // La escena 3D (la parte más pesada) se pide cuando la página ya pintó el marco y el texto.
   const [escenaLista, setEscenaLista] = useState(false);
+  // El relieve y la imagen satelital (y Three.js con ellos) se piden recién cuando la escena puede montarse.
+  const terreno = useCarga(
+    () =>
+      escenaLista
+        ? import('../escena/terreno.ts').then((m) => m.cargarTerreno(movil))
+        : Promise.resolve(null),
+    [movil, escenaLista],
+  );
+  const mapa = useCarga(() => datos.mapa(metal), [metal]);
+  const modelo = useCarga(() => datos.modelo(), []);
+  const resultadosIntro = useCarga(() => datos.resultados(), []);
+  const contenidoListo = Boolean(base.valor && modelo.valor);
   useEffect(() => {
+    if (escenaLista || !contenidoListo || !hayWebGL) return;
+    // Si se ofrece la introducción, su texto se pinta antes de pedir la escena pesada.
+    if (introSeOfrece() && !introIniciada.current && introPaso === null) return;
     let vivo = true;
     let primero = 0;
     let segundo = 0;
-    // Primero el texto de la introducción, después la escena pesada.
     void cargarIntro()
       .catch(() => undefined)
       .then(() => {
@@ -107,11 +133,7 @@ export default function Explorar() {
       cancelAnimationFrame(primero);
       cancelAnimationFrame(segundo);
     };
-  }, []);
-  const terreno = useCarga(() => import('../escena/terreno.ts').then((m) => m.cargarTerreno(movil)), [movil]);
-  const mapa = useCarga(() => datos.mapa(metal), [metal]);
-  const modelo = useCarga(() => datos.modelo(), []);
-  const resultadosIntro = useCarga(() => datos.resultados(), []);
+  }, [escenaLista, contenidoListo, hayWebGL, introPaso]);
 
   useEffect(() => {
     if (!base.valor || preseleccionado) return;
@@ -162,16 +184,7 @@ export default function Explorar() {
   // La introducción se ofrece una vez por sesión, salvo que la dirección ya traiga un estado compartido.
   useEffect(() => {
     if (!hayWebGL || !base.valor || !modelo.valor) return;
-    const q = new URLSearchParams(window.location.search);
-    const compartido = ['capa', 'punto', 'cam', 'lab', 'est'].some((k) => q.has(k)) || q.get('intro') === '0';
-    const vista = (() => {
-      try {
-        return window.sessionStorage.getItem('sb3d-intro') === '1';
-      } catch {
-        return false;
-      }
-    })();
-    if (compartido || vista) return;
+    if (!introSeOfrece()) return;
     const t = window.setTimeout(() => {
       if (introIniciada.current) return;
       introIniciada.current = true;
@@ -212,8 +225,8 @@ export default function Explorar() {
     [seleccionar, base.valor, terreno.valor, exag],
   );
 
-  if (!base.valor || !terreno.valor || !rangos || !modelo.valor || !resultadosIntro.valor)
-    return <Cargando texto="Cargando el terreno y los datos…" />;
+  if (!base.valor || !rangos || !modelo.valor || !resultadosIntro.valor)
+    return <Cargando texto="Cargando los datos…" />;
 
   if (!hayWebGL) {
     return (
@@ -250,7 +263,7 @@ export default function Explorar() {
         aria-label="Mapa 3D del terreno. Arrastra para girar, rueda o pellizca para acercar. Con el teclado, usa las flechas."
       >
         <Suspense fallback={<Cargando texto="Preparando la escena 3D…" />}>
-          {escenaLista ? (
+          {escenaLista && terreno.valor ? (
             <Escena
               terreno={terreno.valor}
               mapa={mapa.valor}

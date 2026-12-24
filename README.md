@@ -39,7 +39,7 @@ npm run dev
 npm test
 ```
 
-La web queda en http://localhost:5173. `npm run build` construye la versión final en `dist/` y `npm run test:e2e` corre las pruebas de navegador sobre ella (hay que construir antes).
+La web queda en http://localhost:5173. `npm run build` construye la versión final en `dist/` y `npm run test:e2e` corre las pruebas de navegador sobre ella (hay que construir antes). Con `URL_WEB=https://tu-web npm run test:e2e` las mismas pruebas corren contra una web ya publicada.
 
 ## Despliegue
 
