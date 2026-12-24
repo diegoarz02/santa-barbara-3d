@@ -1,0 +1,405 @@
+/*
+  Controles de toda la web. Un solo sistema: botón, conmutador, deslizador, selector, casilla y pestañas.
+  Mismo aspecto en Chrome, Safari y Firefox: se quita la apariencia nativa y se dibuja aquí.
+  Alto de toque: 34 px con ratón y 44 px con pantalla táctil.
+*/
+:root {
+  --alto-ctl: 34px;
+  --radio-ctl: 6px;
+  --borde-ctl: #3a4048;
+  --apagado: #8b867d;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --alto-ctl: 44px;
+  }
+}
+
+html {
+  color-scheme: dark;
+  accent-color: var(--acento);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.boton,
+.conmutador__op,
+.pestanas__tab,
+.selector select,
+.deslizador input {
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- botón ---------- */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--alto-ctl);
+  padding: 0 14px;
+  border: 1px solid var(--borde-ctl);
+  border-radius: var(--radio-ctl);
+  background: transparent;
+  color: var(--texto);
+  font: 500 14px/1.2 var(--fuente-texto);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.boton:hover:not(:disabled) {
+  border-color: #6a727b;
+  background: #ffffff0a;
+}
+
+.boton--primario {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: #fff;
+  font-weight: 600;
+}
+
+.boton--primario:hover:not(:disabled) {
+  background: #d04f3a;
+  border-color: #d04f3a;
+}
+
+.boton--discreto {
+  border-color: transparent;
+  color: var(--texto-2);
+}
+
+.boton--discreto:hover:not(:disabled) {
+  border-color: transparent;
+  background: #ffffff0d;
+  color: var(--texto);
+}
+
+.boton[aria-pressed='true'] {
+  background: var(--texto);
+  border-color: var(--texto);
+  color: #111315;
+  font-weight: 600;
+}
+
+.boton:disabled {
+  border-color: #2f343a;
+  background: transparent;
+  color: var(--apagado);
+  cursor: not-allowed;
+}
+
+/* un botón que ocupa todo el ancho y deja pasar el texto largo a otra línea */
+.boton--bloque {
+  justify-content: flex-start;
+  width: 100%;
+  padding-block: 8px;
+  text-align: left;
+  white-space: normal;
+}
+
+/* ---------- conmutador: elegir una opción de varias ---------- */
+.conmutador {
+  display: inline-flex;
+  max-width: 100%;
+  border: 1px solid var(--borde-ctl);
+  border-radius: var(--radio-ctl);
+  overflow: hidden;
+}
+
+.conmutador--ancho {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  width: 100%;
+}
+
+.conmutador--columna {
+  display: grid;
+  width: 100%;
+}
+
+.conmutador__op {
+  min-height: var(--alto-ctl);
+  min-width: var(--alto-ctl);
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--texto-2);
+  font: 500 14px/1.2 var(--fuente-texto);
+  text-align: center;
+  cursor: pointer;
+}
+
+.conmutador--columna .conmutador__op {
+  text-align: left;
+}
+
+.conmutador__op + .conmutador__op {
+  border-left: 1px solid var(--borde-ctl);
+}
+
+.conmutador--columna .conmutador__op + .conmutador__op {
+  border-left: 0;
+  border-top: 1px solid var(--borde-ctl);
+}
+
+.conmutador__op:hover:not(:disabled):not([aria-pressed='true']) {
+  background: #ffffff0d;
+  color: var(--texto);
+}
+
+.conmutador__op[aria-pressed='true'] {
+  background: var(--texto);
+  color: #111315;
+  font-weight: 700;
+}
+
+.conmutador__op:disabled {
+  color: var(--apagado);
+  cursor: not-allowed;
+}
+
+/* ---------- deslizador ---------- */
+.deslizador {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+
+.deslizador__fila {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--texto-2);
+  font-size: 13.5px;
+}
+
+.deslizador__valor {
+  color: var(--texto);
+  font-size: 13px;
+}
+
+.deslizador input[type='range'] {
+  --pista: 4px;
+  --pulgar: 20px;
+  width: 100%;
+  height: var(--alto-ctl);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+@media (pointer: coarse) {
+  .deslizador input[type='range'] {
+    --pulgar: 26px;
+  }
+}
+
+.deslizador input[type='range']::-webkit-slider-runnable-track {
+  height: var(--pista);
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--texto) var(--avance, 0%), var(--borde-ctl) var(--avance, 0%));
+}
+
+.deslizador input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--pulgar);
+  height: var(--pulgar);
+  margin-top: calc((var(--pista) - var(--pulgar)) / 2);
+  border: 3px solid #111315;
+  border-radius: 50%;
+  background: var(--texto);
+  box-shadow: 0 0 0 1px #6a727b;
+}
+
+.deslizador input[type='range']::-moz-range-track {
+  height: var(--pista);
+  border-radius: 2px;
+  background: var(--borde-ctl);
+}
+
+.deslizador input[type='range']::-moz-range-progress {
+  height: var(--pista);
+  border-radius: 2px;
+  background: var(--texto);
+}
+
+.deslizador input[type='range']::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--pulgar);
+  height: var(--pulgar);
+  border: 3px solid #111315;
+  border-radius: 50%;
+  background: var(--texto);
+  box-shadow: 0 0 0 1px #6a727b;
+}
+
+.deslizador input[type='range']:focus-visible {
+  outline: none;
+}
+
+.deslizador input[type='range']:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid #f3e3c8;
+  outline-offset: 2px;
+}
+
+.deslizador input[type='range']:focus-visible::-moz-range-thumb {
+  outline: 2px solid #f3e3c8;
+  outline-offset: 2px;
+}
+
+.deslizador input[type='range']:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- selector (lista desplegable) ---------- */
+.selector {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.selector__etiqueta {
+  color: var(--texto-2);
+  font-size: 13.5px;
+}
+
+.selector select {
+  width: 100%;
+  min-height: var(--alto-ctl);
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--borde-ctl);
+  border-radius: var(--radio-ctl);
+  background-color: transparent;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--texto-2) 50%),
+    linear-gradient(135deg, var(--texto-2) 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) 55%,
+    calc(100% - 12px) 55%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  color: var(--texto);
+  font: 500 14px/1.2 var(--fuente-texto);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .selector select {
+    font-size: 16px;
+  }
+}
+
+.selector select option {
+  background: var(--panel-solido);
+  color: var(--texto);
+}
+
+.selector select:hover {
+  border-color: #6a727b;
+}
+
+/* ---------- casilla ---------- */
+.casilla {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--alto-ctl);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.casilla input {
+  -webkit-appearance: none;
+  appearance: none;
+  display: grid;
+  place-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 2px solid #6a727b;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.casilla input::after {
+  content: '';
+  width: 10px;
+  height: 5px;
+  margin-top: -2px;
+  border-bottom: 2.5px solid #111315;
+  border-left: 2.5px solid #111315;
+  opacity: 0;
+  transform: rotate(-45deg);
+}
+
+.casilla input:checked {
+  border-color: var(--texto);
+  background: var(--texto);
+}
+
+.casilla input:checked::after {
+  opacity: 1;
+}
+
+.casilla__detalle {
+  margin-left: auto;
+  color: var(--texto-2);
+  font-size: 12.5px;
+}
+
+/* ---------- pestañas: una sola fila que se desliza ---------- */
+.pestanas__lista {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--borde);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pestanas__lista::-webkit-scrollbar {
+  display: none;
+}
+
+.pestanas__tab {
+  flex: none;
+  min-height: var(--alto-ctl);
+  padding: 0 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--texto-2);
+  font: 500 14px/1.2 var(--fuente-texto);
+  white-space: nowrap;
+  scroll-snap-align: start;
+  cursor: pointer;
+}
+
+.pestanas__tab:hover {
+  color: var(--texto);
+}
+
+.pestanas__tab[aria-selected='true'] {
+  border-bottom-color: var(--acento);
+  color: var(--texto);
+  font-weight: 600;
+}
+
+.pestanas__panel {
+  padding-top: 8px;
+}

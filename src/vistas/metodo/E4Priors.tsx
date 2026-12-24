@@ -22,6 +22,7 @@ import { MapaPlano } from '../../laboratorios/MapaPlano.tsx';
 import { Marco } from './Marco.tsx';
 import { Pestanas } from '../../ui/Pestanas.tsx';
 import { textoMedida } from './hilo.ts';
+import { Boton, Deslizador } from '../../ui/controles.tsx';
 
 const N_SORTEOS = 20000;
 const fmtMg = (v: number) => (v >= 1000 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2));
@@ -257,47 +258,49 @@ export default function E4Priors() {
             {pestana === 'lab' ? (
               <div className="lab-priors__pagina">
                 <div className="controles-fila">
-                  <label>
-                    Escala de <Formula tex="\beta_0" /> <b className="cifra">{sB0.toFixed(1)}</b>
-                    <input
-                      type="range"
-                      min={0.2}
-                      max={1.5}
-                      step={0.1}
-                      value={sB0}
-                      onChange={(e) => setSB0(+e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Escala de <Formula tex="\beta_j" /> <b className="cifra">{sB.toFixed(1)}</b>
-                    <input
-                      type="range"
-                      min={0.2}
-                      max={1.5}
-                      step={0.1}
-                      value={sB}
-                      onChange={(e) => setSB(+e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Escala de <Formula tex="\sigma_{tot}" /> <b className="cifra">{sS.toFixed(1)}</b>
-                    <input
-                      type="range"
-                      min={0.2}
-                      max={1.5}
-                      step={0.1}
-                      value={sS}
-                      onChange={(e) => setSS(+e.target.value)}
-                    />
-                  </label>
+                  <Deslizador
+                    etiqueta={
+                      <>
+                        Escala de <Formula tex="\beta_0" />
+                      </>
+                    }
+                    valor={sB0}
+                    min={0.2}
+                    max={1.5}
+                    paso={0.1}
+                    alCambiar={setSB0}
+                    formato={(v) => v.toFixed(1)}
+                  />
+                  <Deslizador
+                    etiqueta={
+                      <>
+                        Escala de <Formula tex="\beta_j" />
+                      </>
+                    }
+                    valor={sB}
+                    min={0.2}
+                    max={1.5}
+                    paso={0.1}
+                    alCambiar={setSB}
+                    formato={(v) => v.toFixed(1)}
+                  />
+                  <Deslizador
+                    etiqueta={
+                      <>
+                        Escala de <Formula tex="\sigma_{tot}" />
+                      </>
+                    }
+                    valor={sS}
+                    min={0.2}
+                    max={1.5}
+                    paso={0.1}
+                    alCambiar={setSS}
+                    formato={(v) => v.toFixed(1)}
+                  />
                 </div>
                 <div className="acciones-fila">
-                  <button type="button" className="btn btn--chico" onClick={() => preset(1, 1, 1)}>
-                    Primer intento: todo en 1.0
-                  </button>
-                  <button type="button" className="btn btn--chico" onClick={() => preset(0.7, 0.5, 0.7)}>
-                    Calibrado: 0.7, 0.5, 0.7
-                  </button>
+                  <Boton onClick={() => preset(1, 1, 1)}>Primer intento: todo en 1.0</Boton>
+                  <Boton onClick={() => preset(0.7, 0.5, 0.7)}>Calibrado: 0.7, 0.5, 0.7</Boton>
                 </div>
                 <div className="lab-priors__cuerpo">
                   <div>
@@ -325,9 +328,7 @@ export default function E4Priors() {
                       <b className="cifra">{hiper.ellN.toFixed(1)}</b> km, σf{' '}
                       <b className="cifra">{(hiper.sigmaTot * Math.sqrt(hiper.rho)).toFixed(2)}</b>
                     </figcaption>
-                    <button type="button" className="btn btn--chico" onClick={() => setSemilla((s) => s + 1)}>
-                      Sortear otro
-                    </button>
+                    <Boton onClick={() => setSemilla((s) => s + 1)}>Sortear otro</Boton>
                   </figure>
                 </div>
               </div>

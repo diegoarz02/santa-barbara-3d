@@ -10,6 +10,8 @@ import { BarraLeyenda } from './BarraLeyenda.tsx';
 import { MapaPlano, RELACION } from './MapaPlano.tsx';
 import { PALETA_INCERTIDUMBRE } from '../ui/paletas.ts';
 import type { PuntoMapa } from './MapaPlano.tsx';
+import { Boton, Conmutador } from '../ui/controles.tsx';
+import { opcionesMetal } from '../ui/opcionesMetal.ts';
 
 const MAX = 5;
 
@@ -144,19 +146,18 @@ export function DondeMedirias({ metalInicial, alCerrar }: { metalInicial: Metal;
         concentración desconocida: el modelo no inventa ningún valor y solo cambia la incertidumbre.
       </p>
       <div className="lab__controles">
-        <div className="selector-metal" role="group" aria-label="Metal del ejercicio">
-          {METALES.map((m) => (
-            <button key={m} type="button" aria-pressed={metal === m} onClick={() => setMetal(m)}>
-              {m}
-            </button>
-          ))}
-        </div>
-        <button type="button" className="btn" onClick={buscar} disabled={!estado}>
+        <Conmutador
+          etiqueta="Metal del ejercicio"
+          valor={metal}
+          alCambiar={setMetal}
+          opciones={opcionesMetal(METALES)}
+        />
+        <Boton onClick={buscar} disabled={!estado}>
           Comparar con la búsqueda voraz
-        </button>
-        <button type="button" className="btn" onClick={limpiar} disabled={!colocadas.length && !voraz}>
+        </Boton>
+        <Boton onClick={limpiar} disabled={!colocadas.length && !voraz}>
           Empezar de nuevo
-        </button>
+        </Boton>
         <span className="lab__etiqueta">Demostración en vivo con parámetros fijos</span>
       </div>
       {error && <p role="alert">No se pudo calcular: {error}</p>}

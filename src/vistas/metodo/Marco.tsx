@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, useLocation } from '../../ui/enrutador.tsx';
 import { ESTACIONES } from './estaciones.ts';
 import { useHilo } from './hilo.ts';
+import { BotonEnlace } from '../../ui/controles.tsx';
 
 interface Props {
   n: number;
@@ -44,9 +45,9 @@ export function Marco({ n, hilo, izquierda, derecha }: Props) {
         </p>
         <nav aria-label="Estaciones" className="estacion__nav">
           {ant ? (
-            <Link className="btn" to={`/metodo/${ant.n}${search}`} rel="prev">
+            <BotonEnlace to={`/metodo/${ant.n}${search}`} rel="prev">
               ← {ant.titulo}
-            </Link>
+            </BotonEnlace>
           ) : (
             <span />
           )}
@@ -65,13 +66,13 @@ export function Marco({ n, hilo, izquierda, derecha }: Props) {
             ))}
           </ol>
           {sig ? (
-            <Link className="btn btn--acento" to={`/metodo/${sig.n}${search}`} rel="next">
+            <BotonEnlace variante="primario" to={`/metodo/${sig.n}${search}`} rel="next">
               {sig.titulo} →
-            </Link>
+            </BotonEnlace>
           ) : (
-            <Link className="btn btn--acento" to={`/resultados${search}`}>
+            <BotonEnlace variante="primario" to={`/resultados${search}`}>
               Ver los resultados →
-            </Link>
+            </BotonEnlace>
           )}
         </nav>
       </footer>

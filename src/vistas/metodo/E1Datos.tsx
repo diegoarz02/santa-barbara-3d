@@ -2,10 +2,12 @@ import { useMemo } from 'react';
 import { datos, useCarga } from '../../datos/instancia.ts';
 import { ANALITOS, METALES, NOMBRES_METAL, esNoDetectado } from '../../datos/tipos.ts';
 import { Cargando } from '../../ui/Cargando.tsx';
+import { useAlmacen } from '../../estado/almacen.ts';
 import { Marco } from './Marco.tsx';
 import { textoMedida } from './hilo.ts';
 
 export default function E1Datos() {
+  const metal = useAlmacen((a) => a.metal);
   const suelo = useCarga(() => datos.suelo(), []);
   const labores = useCarga(() => datos.labores(), []);
   const agua = useCarga(() => datos.agua(), []);
@@ -66,7 +68,11 @@ export default function E1Datos() {
           <figcaption>Porcentaje de los {n} puntos con «menor que el límite», por elemento</figcaption>
           <ul>
             {filas.map((f) => (
-              <li key={f.a} className={f.modelado ? 'barras__fila barras__fila--modelado' : 'barras__fila'}>
+              <li
+                key={f.a}
+                className={`barras__fila${f.modelado ? ' barras__fila--modelado' : ''}${f.a === metal ? ' barras__fila--elegido' : ''}`}
+                aria-current={f.a === metal ? 'true' : undefined}
+              >
                 <span className="barras__nombre">
                   {NOMBRES_METAL[f.a]} <small>{f.modelado ? 'modelado' : 'solo datos'}</small>
                 </span>

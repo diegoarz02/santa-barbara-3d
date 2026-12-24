@@ -3,6 +3,7 @@ import { useNavigate } from '../ui/enrutador.tsx';
 import { ejecutarAcciones } from './acciones.ts';
 import { problemasDeGuia } from './arbol.ts';
 import type { Guia as DatosGuia, Respuesta } from './arbol.ts';
+import { Boton } from '../ui/controles.tsx';
 
 /** Guía con botones: un árbol de decisiones editable en public/datos/guia.json. Sin campo de texto. */
 export default function Guia({ alCerrar }: { alCerrar: () => void }) {
@@ -57,9 +58,9 @@ export default function Guia({ alCerrar }: { alCerrar: () => void }) {
     <div className="guia" role="dialog" aria-modal="false" aria-labelledby="guia-titulo">
       <div className="guia__cab">
         <span className="guia__marca">Guía</span>
-        <button type="button" className="guia__cerrar" onClick={alCerrar} aria-label="Cerrar la guía">
+        <Boton variante="discreto" onClick={alCerrar} aria-label="Cerrar la guía">
           ✕
-        </button>
+        </Boton>
       </div>
       {fallo && (
         <p role="alert" className="guia__texto">
@@ -76,23 +77,23 @@ export default function Guia({ alCerrar }: { alCerrar: () => void }) {
           <ul className="guia__resp">
             {actual.respuestas.map((r, i) => (
               <li key={`${nodo}-${i}`}>
-                <button type="button" onClick={() => elegir(r)}>
+                <Boton className="boton--bloque" onClick={() => elegir(r)}>
                   {r.texto}
-                </button>
+                </Boton>
               </li>
             ))}
           </ul>
           <div className="guia__pie">
-            <button type="button" onClick={volver} disabled={camino.length === 0}>
+            <Boton variante="discreto" onClick={volver} disabled={camino.length === 0}>
               Atrás
-            </button>
-            <button
-              type="button"
+            </Boton>
+            <Boton
+              variante="discreto"
               onClick={() => (setCamino([]), setNodo(guia?.inicio ?? null))}
               disabled={nodo === guia?.inicio}
             >
               Reiniciar
-            </button>
+            </Boton>
           </div>
         </>
       )}

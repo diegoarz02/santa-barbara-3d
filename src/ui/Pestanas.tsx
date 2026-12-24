@@ -37,8 +37,8 @@ export function Pestanas({ items, activa, alCambiar, etiqueta, prefijo, children
     lista.current?.querySelectorAll<HTMLButtonElement>('[role=tab]')[j]?.focus();
   };
   return (
-    <div className="solapas">
-      <div className="solapas__lista" role="tablist" aria-label={etiqueta} ref={lista}>
+    <div className="pestanas">
+      <div className="pestanas__lista" role="tablist" aria-label={etiqueta} ref={lista}>
         {items.map((it, i) => (
           <button
             key={it.id}
@@ -48,7 +48,7 @@ export function Pestanas({ items, activa, alCambiar, etiqueta, prefijo, children
             aria-selected={it.id === activa}
             aria-controls={`${prefijo}-p-${it.id}`}
             tabIndex={it.id === activa ? 0 : -1}
-            className="solapas__tab"
+            className="pestanas__tab"
             onClick={() => alCambiar(it.id)}
             onKeyDown={(e) => alTeclear(e, i)}
           >
@@ -60,7 +60,7 @@ export function Pestanas({ items, activa, alCambiar, etiqueta, prefijo, children
         role="tabpanel"
         id={`${prefijo}-p-${activa}`}
         aria-labelledby={`${prefijo}-t-${activa}`}
-        className="solapas__panel"
+        className="pestanas__panel"
       >
         {children}
       </div>

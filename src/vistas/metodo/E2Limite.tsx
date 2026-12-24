@@ -5,6 +5,7 @@ import { Formula } from '../../ui/Formula.tsx';
 import { Marco } from './Marco.tsx';
 import { textoMedida } from './hilo.ts';
 import { useAncho } from '../../ui/medidas.ts';
+import { Deslizador } from '../../ui/controles.tsx';
 
 const N = 300;
 const X0 = -1;
@@ -178,20 +179,16 @@ export default function E2Limite() {
       }
       derecha={
         <div ref={ref} className="sim">
-          <label className="sim__control">
-            <span>
-              Porcentaje bajo el límite: <b className="cifra">{pct} %</b>
-            </span>
-            <input
-              type="range"
-              min={0}
-              max={90}
-              step={5}
-              value={pct}
-              onChange={(e) => setPct(+e.target.value)}
-              aria-valuetext={`${pct} por ciento`}
-            />
-          </label>
+          <Deslizador
+            etiqueta="Porcentaje bajo el límite"
+            valor={pct}
+            min={0}
+            max={90}
+            paso={5}
+            alCambiar={setPct}
+            formato={(v) => `${v} %`}
+            textoValor={(v) => `${v} por ciento`}
+          />
           <figure>
             <figcaption>
               La verdad: 300 log-concentraciones sintéticas <small>(ilustrativo)</small>

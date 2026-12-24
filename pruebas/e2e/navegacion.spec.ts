@@ -99,12 +99,59 @@ test('las rutas se abren directo, también al recargar', async ({ page }) => {
   }
 });
 
-test('la barra superior marca la vista activa y el metal elegido viaja entre vistas', async ({ page }) => {
-  await page.goto('/resultados');
-  await page.getByRole('group', { name: 'Metal' }).getByRole('button', { name: 'Cd' }).click();
-  await page.getByRole('navigation', { name: 'Vistas' }).getByRole('link', { name: 'Contexto' }).click();
+test('la barra marca la vista activa y el metal elegido viaja entre vistas', async ({ page }, info) => {
+  const movil = info.project.name === 'movil';
+  const vistas = page.getByRole('navigation', { name: movil ? 'Vistas, barra inferior' : 'Vistas' });
+  await page.goto('/?intro=0');
+  if (movil) {
+    await page.getByRole('button', { name: /^Metal: / }).click();
+    await page
+      .getByRole('dialog', { name: 'Elegir el metal' })
+      .getByRole('button', { name: /Cadmio/ })
+      .click();
+  } else {
+    await page.getByRole('group', { name: 'Metal' }).getByRole('button', { name: 'Cd, cadmio' }).click();
+  }
+  await vistas.getByRole('link', { name: 'Contexto' }).click();
   await expect(page).toHaveURL(/\/contexto\?.*metal=Cd/);
-  await expect(
-    page.getByRole('navigation', { name: 'Vistas' }).getByRole('link', { name: 'Contexto' }),
-  ).toHaveAttribute('aria-current', 'page');
+  await expect(vistas.getByRole('link', { name: 'Contexto' })).toHaveAttribute('aria-current', 'page');
+});
+
+test('el selector de metal aparece solo donde cambia algo', async ({ page }, info) => {
+  const movil = info.project.name === 'movil';
+  const selector = movil
+    ? page.getByRole('button', { name: /^Metal: / })
+    : page.getByRole('group', { name: 'Metal' });
+  const con = [
+    '/?intro=0',
+    '/metodo/1',
+    '/metodo/3',
+    '/metodo/4',
+    '/metodo/8',
+    '/resultados?s=4',
+    '/resultados?s=5',
+    '/resultados?s=8',
+  ];
+  const sin = [
+    '/metodo',
+    '/metodo/2',
+    '/metodo/5',
+    '/metodo/6',
+    '/metodo/7',
+    '/resultados',
+    '/resultados?s=2',
+    '/resultados?s=3',
+    '/resultados?s=6',
+    '/resultados?s=7',
+    '/resultados?s=9',
+    '/contexto',
+  ];
+  for (const ruta of con) {
+    await page.goto(ruta);
+    await expect(selector, ruta).toBeVisible();
+  }
+  for (const ruta of sin) {
+    await page.goto(ruta);
+    await expect(selector, ruta).toHaveCount(0);
+  }
 });

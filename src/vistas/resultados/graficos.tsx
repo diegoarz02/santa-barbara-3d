@@ -4,6 +4,7 @@ import { scaleLinear } from 'd3-scale';
 import { line as d3line } from 'd3-shape';
 import type { Metal, Resultados } from '../../datos/tipos.ts';
 import { NOMBRES_METAL } from '../../datos/tipos.ts';
+import { Conmutador } from '../../ui/controles.tsx';
 
 export const MODELOS_COB = [
   { id: 'GP censurado', color: '#F5E599', trazo: '', forma: 'c' },
@@ -395,14 +396,15 @@ export function FiguraConTabla({
     <figure className="figura">
       <figcaption className="figura__cab">
         <span>{titulo}</span>
-        <span className="conmutador" role="group" aria-label="Cómo ver la figura">
-          <button type="button" aria-pressed={ver === 'grafico'} onClick={() => setVer('grafico')}>
-            Gráfico
-          </button>
-          <button type="button" aria-pressed={ver === 'tabla'} onClick={() => setVer('tabla')}>
-            Tabla
-          </button>
-        </span>
+        <Conmutador
+          etiqueta="Cómo ver la figura"
+          valor={ver}
+          alCambiar={setVer}
+          opciones={[
+            { id: 'grafico', texto: 'Gráfico' },
+            { id: 'tabla', texto: 'Tabla' },
+          ]}
+        />
       </figcaption>
       {ver === 'grafico' && <div className="figura__grafico">{grafico}</div>}
       <div

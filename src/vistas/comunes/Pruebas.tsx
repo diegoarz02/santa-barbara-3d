@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { scaleLinear } from 'd3-scale';
 import { NOMBRES_METAL } from '../../datos/tipos.ts';
 import type { Metal, Resultados } from '../../datos/tipos.ts';
+import { useAlmacen } from '../../estado/almacen.ts';
 import { useAncho } from '../../ui/medidas.ts';
 
 const ESTAD: Record<string, string> = {
@@ -24,6 +25,7 @@ interface FilaPPC {
 }
 
 export function Chequeo({ r }: { r: Resultados }) {
+  const metal = useAlmacen((a) => a.metal);
   const [ref, anchoCaja] = useAncho<HTMLDivElement>(520);
   const ancho = Math.max(280, anchoCaja);
   const filas = useMemo<FilaPPC[]>(
@@ -74,7 +76,17 @@ export function Chequeo({ r }: { r: Resultados }) {
                 const y = 24 + i * fila;
                 return (
                   <g key={d.metal}>
-                    <text x={30} y={y + 3} textAnchor="end" fill="#b5b0a6" fontSize="10.5">
+                    {d.metal === metal && (
+                      <rect x={0} y={y - fila / 2} width={w} height={fila} fill="#ffffff" opacity="0.1" />
+                    )}
+                    <text
+                      x={30}
+                      y={y + 3}
+                      textAnchor="end"
+                      fill={d.metal === metal ? '#eae6df' : '#b5b0a6'}
+                      fontSize="10.5"
+                      fontWeight={d.metal === metal ? 700 : 400}
+                    >
                       {d.metal}
                     </text>
                     <line
@@ -125,7 +137,7 @@ export function Chequeo({ r }: { r: Resultados }) {
           {filas
             .filter((f) => !f.ok)
             .map((f) => (
-              <tr key={f.metal + f.estad}>
+              <tr key={f.metal + f.estad} aria-current={f.metal === metal ? 'true' : undefined}>
                 <td>
                   {NOMBRES_METAL[f.metal as Metal]}: {ESTAD[f.estad]?.toLowerCase()}
                 </td>
@@ -146,6 +158,7 @@ export function Chequeo({ r }: { r: Resultados }) {
 }
 
 export function Calibracion({ r }: { r: Resultados }) {
+  const metal = useAlmacen((a) => a.metal);
   const [ref, anchoCaja] = useAncho<HTMLDivElement>(520);
   const ancho = Math.max(280, anchoCaja);
   const filas = r.sbc.parametros.filas.map((f) => ({
@@ -214,6 +227,10 @@ export function Calibracion({ r }: { r: Resultados }) {
         })}
       </div>
       <p className="leyenda-var">
+        Esta prueba usa datos simulados, no los del {NOMBRES_METAL[metal].toLowerCase()}: no cambia con el
+        metal.
+      </p>
+      <p className="leyenda-var">
         Cada barra cuenta en cuántas de las 200 réplicas la verdad cayó en ese décimo de la posterior. Línea
         de puntos: lo esperado si todo calza (20 por barra).
       </p>
@@ -227,6 +244,7 @@ export function Calibracion({ r }: { r: Resultados }) {
 }
 
 export function Convergencia({ r }: { r: Resultados }) {
+  const metal = useAlmacen((a) => a.metal);
   return (
     <div className="sim">
       <table className="tabla tabla--chica">
@@ -242,7 +260,7 @@ export function Convergencia({ r }: { r: Resultados }) {
         </thead>
         <tbody>
           {r.convergencia.filas.map((f) => (
-            <tr key={String(f[0])}>
+            <tr key={String(f[0])} aria-current={f[0] === metal ? 'true' : undefined}>
               <td>{NOMBRES_METAL[f[0] as Metal]}</td>
               <td className="cifra">{Number(f[1]).toFixed(4)}</td>
               <td className="cifra">{String(f[2])}</td>

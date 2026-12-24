@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { scaleLinear } from 'd3-scale';
 import { datos, useCarga } from '../../datos/instancia.ts';
 import { NOMBRES_METAL } from '../../datos/tipos.ts';
-import { useAlmacen } from '../../estado/almacen.ts';
+import { ESTANDARES, useAlmacen } from '../../estado/almacen.ts';
+import { Conmutador, Deslizador } from '../../ui/controles.tsx';
 import { cuantil, ordenar } from '../../modelo/matematica.ts';
 import { Cargando } from '../../ui/Cargando.tsx';
 import { pct } from '../../ui/formato.ts';
@@ -118,20 +119,13 @@ export default function E7Prediccion() {
       derecha={
         <div ref={ref} className="sim">
           <div className="acciones-fila">
-            <span className="conmutador" role="group" aria-label="Metal">
-              {(['Cd', 'As'] as const).map((m) => (
-                <button key={m} type="button" aria-pressed={metal === m} onClick={() => setMetal(m)}>
-                  {NOMBRES_METAL[m]}
-                </button>
-              ))}
-            </span>
-            <span className="conmutador" role="group" aria-label="Estándar">
-              {(['agricola', 'residencial'] as const).map((e) => (
-                <button key={e} type="button" aria-pressed={estandar === e} onClick={() => setEstandar(e)}>
-                  {e === 'agricola' ? 'Agrícola' : 'Residencial'}
-                </button>
-              ))}
-            </span>
+            <Conmutador
+              etiqueta="Metal de esta estación"
+              valor={metal}
+              alCambiar={setMetal}
+              opciones={(['Cd', 'As'] as const).map((m) => ({ id: m, texto: NOMBRES_METAL[m] }))}
+            />
+            <Conmutador etiqueta="Estándar" valor={estandar} alCambiar={setEstandar} opciones={ESTANDARES} />
             <span className="cifra">estándar: {calc.E} mg/kg</span>
           </div>
           <div className="mapas-tres">
@@ -166,17 +160,15 @@ export default function E7Prediccion() {
               </figcaption>
             </figure>
             <div className="mapas-tres__der">
-              <label>
-                Elegir mapa <b className="cifra">{sel + 1}</b>
-                <input
-                  type="range"
-                  min={1}
-                  max={30}
-                  step={1}
-                  value={sel + 1}
-                  onChange={(e) => setK(+e.target.value - 1)}
-                />
-              </label>
+              <Deslizador
+                etiqueta="Elegir mapa"
+                valor={sel + 1}
+                min={1}
+                max={30}
+                paso={1}
+                alCambiar={(v) => setK(v - 1)}
+                formato={(v) => `${v} de 30`}
+              />
               <table className="tabla tabla--chica">
                 <caption>Dos cantidades distintas</caption>
                 <tbody>

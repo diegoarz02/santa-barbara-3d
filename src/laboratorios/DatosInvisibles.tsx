@@ -9,6 +9,8 @@ import { Modal } from './Modal.tsx';
 import { BarraLeyenda } from './BarraLeyenda.tsx';
 import { MapaPlano, RELACION, valorEn } from './MapaPlano.tsx';
 import { PALETA_PROBABILIDAD } from '../ui/paletas.ts';
+import { Conmutador, Deslizador } from '../ui/controles.tsx';
+import { opcionesMetal } from '../ui/opcionesMetal.ts';
 import { cambioPuntos, conc, dec, pct, pctDe } from '../ui/formato.ts';
 import type { PuntoMapa } from './MapaPlano.tsx';
 
@@ -114,27 +116,24 @@ export function DatosInvisibles({ metalInicial, alCerrar }: { metalInicial: Meta
         supere el estándar agrícola.
       </p>
       <div className="lab__controles">
-        <div className="selector-metal" role="group" aria-label="Metal del experimento">
-          {METALES_LAB.map((m) => (
-            <button key={m} type="button" aria-pressed={metal === m} onClick={() => setMetal(m)}>
-              {m}
-            </button>
-          ))}
-        </div>
-        <label className="lab__deslizador">
-          <span>
-            Datos ocultos: <b className="cifra">{nivel} %</b>
-          </span>
-          <input
-            type="range"
+        <Conmutador
+          etiqueta="Metal del experimento"
+          valor={metal}
+          alCambiar={setMetal}
+          opciones={opcionesMetal(METALES_LAB)}
+        />
+        <div className="lab__deslizador">
+          <Deslizador
+            etiqueta="Datos ocultos"
+            valor={nivel}
             min={0}
             max={80}
-            step={5}
-            value={nivel}
-            onChange={(e) => setNivel(+e.target.value)}
-            aria-valuetext={`${nivel} por ciento de los datos ocultos`}
+            paso={5}
+            alCambiar={setNivel}
+            formato={(v) => `${v} %`}
+            textoValor={(v) => `${v} por ciento de los datos ocultos`}
           />
-        </label>
+        </div>
         <span className="lab__etiqueta">
           Demostración en vivo con parámetros fijos. Los mapas incluyen el ruido de medición, como los
           archivados.

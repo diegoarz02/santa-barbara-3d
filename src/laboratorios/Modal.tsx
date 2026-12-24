@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { Boton } from '../ui/controles.tsx';
 
 /** Ventana de laboratorio: se cierra con Esc, devuelve el foco y no deja salir el tabulador. */
 export function Modal({
@@ -60,9 +61,7 @@ export function Modal({
       >
         <header className="modal__cab">
           <h2>{titulo}</h2>
-          <button type="button" className="btn" onClick={alCerrar}>
-            Cerrar
-          </button>
+          <Boton onClick={alCerrar}>Cerrar</Boton>
         </header>
         <div className="modal__cuerpo">{children}</div>
       </div>

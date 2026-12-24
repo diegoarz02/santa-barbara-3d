@@ -13,3 +13,58 @@ export function IconoPunto({ tipo, tam = 14 }: { tipo: TipoPunto; tam?: number }
     </svg>
   );
 }
+
+export type VistaIcono = 'explorar' | 'metodo' | 'resultados' | 'contexto' | 'guia' | 'compartir';
+
+/** Iconos de línea de la barra inferior. Siempre van acompañados de su texto. */
+export function IconoVista({ vista }: { vista: VistaIcono }) {
+  const trazo = {
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.7,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+  } as const;
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false" {...trazo}>
+      {vista === 'explorar' && (
+        <>
+          <path d="M3 18 9 6l4 7 3-4 5 9z" />
+          <circle cx="17" cy="6" r="1.6" />
+        </>
+      )}
+      {vista === 'metodo' && (
+        <>
+          <circle cx="5" cy="6" r="2" />
+          <circle cx="19" cy="12" r="2" />
+          <circle cx="7" cy="18" r="2" />
+          <path d="M7 6.6c6 0 6 5.4 10 5.4M17 12.4c-5 0-5 5.6-8 5.6" />
+        </>
+      )}
+      {vista === 'resultados' && (
+        <>
+          <path d="M4 20V4M4 20h16" />
+          <path d="M8 16v-5M12 16V8M16 16v-3" />
+        </>
+      )}
+      {vista === 'contexto' && (
+        <>
+          <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" />
+          <path d="M8 9h8M8 13h6" />
+        </>
+      )}
+      {vista === 'guia' && (
+        <>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.5-1.2 1-1.2 1.9M12 17h.01" />
+        </>
+      )}
+      {vista === 'compartir' && (
+        <>
+          <path d="M12 15V4M8 8l4-4 4 4" />
+          <path d="M5 12v7h14v-7" />
+        </>
+      )}
+    </svg>
+  );
+}

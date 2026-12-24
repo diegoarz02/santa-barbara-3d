@@ -1,11 +1,12 @@
 /* ---------- Método: una página por estación ---------- */
 .estacion,
 .panorama {
-  height: calc(100dvh - var(--barra));
+  height: calc(100dvh - var(--barra) - var(--barra-inf));
   max-width: 1480px;
   margin: 0 auto;
   padding: 10px var(--lateral) 10px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 
@@ -105,8 +106,7 @@
   gap: 10px;
 }
 
-.estacion__nav .btn {
-  text-decoration: none;
+.estacion__nav .boton {
   white-space: nowrap;
 }
 
@@ -279,21 +279,10 @@
   color: var(--texto-2);
 }
 
-input[type='range'] {
-  width: 100%;
-  accent-color: var(--texto);
-}
-
 .controles-fila {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 6px 14px;
-}
-
-.controles-fila label {
-  display: grid;
-  gap: 2px;
-  font-size: 0.85rem;
 }
 
 .acciones-fila {
@@ -301,44 +290,6 @@ input[type='range'] {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-}
-
-.btn--chico {
-  padding: 3px 9px;
-  font-size: 12px;
-}
-
-.conmutador {
-  display: inline-flex;
-  border: 1px solid var(--borde);
-  border-radius: 5px;
-  overflow: hidden;
-}
-
-.conmutador button {
-  background: transparent;
-  border: 0;
-  padding: 3px 10px;
-  font: 500 12px var(--fuente-cifras);
-  color: var(--texto-2);
-  cursor: pointer;
-}
-
-.conmutador button + button {
-  border-left: 1px solid var(--borde);
-}
-
-.conmutador button[aria-pressed='true'] {
-  background: var(--texto);
-  color: #111315;
-  font-weight: 700;
-}
-
-.casilla {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.85rem;
 }
 
 .estado-calculo {
@@ -539,6 +490,15 @@ input[type='range'] {
   font-size: 0.88rem;
 }
 
+.barras__fila--elegido {
+  margin-inline: -8px;
+  padding: 3px 8px;
+  border-left: 3px solid var(--acento);
+  border-radius: 3px;
+  background: #ffffff0f;
+  font-weight: 600;
+}
+
 .barras__nombre small,
 .barras__valor small {
   color: var(--texto-2);
@@ -605,32 +565,6 @@ input[type='range'] {
 }
 
 /* ---------- pestañas ---------- */
-.solapas__lista {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  border-bottom: 1px solid var(--borde);
-}
-
-.solapas__tab {
-  background: transparent;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  padding: 6px 10px;
-  font-size: 0.85rem;
-  color: var(--texto-2);
-  cursor: pointer;
-}
-
-.solapas__tab[aria-selected='true'] {
-  color: var(--texto);
-  border-bottom-color: var(--acento);
-}
-
-.solapas__panel {
-  padding-top: 8px;
-}
-
 /* ---------- móvil ---------- */
 @media (max-width: 899px) {
   .estacion__cuerpo {
@@ -664,11 +598,6 @@ input[type='range'] {
 
   .estacion__cab h1 {
     font-size: 1.25rem;
-  }
-
-  .estacion__nav .btn {
-    padding: 5px 8px;
-    font-size: 12px;
   }
 
   .sim__dos,
@@ -734,15 +663,6 @@ input[type='range'] {
 .lab-priors__pagina {
   display: grid;
   gap: 8px;
-}
-
-.controles-fila label {
-  display: block;
-}
-
-.controles-fila input[type='range'] {
-  display: block;
-  margin-top: 4px;
 }
 
 .lista-estaciones small {

@@ -8,6 +8,7 @@ import { SECCIONES } from './resultados/secciones.ts';
 import { Comparacion, Resumen, Supuestos } from './resultados/p1a3.tsx';
 import { AreaSobre, CostoError, SupuestosCd } from './resultados/p4a6.tsx';
 import { Conclusiones, Juntos, Pruebas } from './resultados/p7a9.tsx';
+import { Boton } from '../ui/controles.tsx';
 
 function Contenido({ n, r }: { n: number; r: TipoResultados }): ReactNode {
   switch (n) {
@@ -70,9 +71,9 @@ export default function Resultados() {
       <footer className="estacion__pie">
         <nav aria-label="Secciones de resultados" className="estacion__nav">
           {ant ? (
-            <button type="button" className="btn" onClick={() => setSeccion(n - 1)} rel="prev">
+            <Boton onClick={() => setSeccion(n - 1)} rel="prev">
               ← {ant.corto}
-            </button>
+            </Boton>
           ) : (
             <span />
           )}
@@ -92,9 +93,9 @@ export default function Resultados() {
             ))}
           </ol>
           {sig ? (
-            <button type="button" className="btn btn--acento" onClick={() => setSeccion(n + 1)} rel="next">
+            <Boton variante="primario" onClick={() => setSeccion(n + 1)} rel="next">
               {sig.corto} →
-            </button>
+            </Boton>
           ) : (
             <span />
           )}

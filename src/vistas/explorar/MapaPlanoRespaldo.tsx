@@ -12,7 +12,8 @@ import {
   PALETA_PROBABILIDAD,
 } from '../../ui/paletas.ts';
 import { fraccionSobre } from '../../datos/resumen.ts';
-import { useAlmacen } from '../../estado/almacen.ts';
+import { ESTANDARES, useAlmacen } from '../../estado/almacen.ts';
+import { Conmutador } from '../../ui/controles.tsx';
 import type { Capa, Seleccion } from '../../estado/almacen.ts';
 import { AVISO_NO_OFICIAL } from '../../textos/capas.ts';
 import { FichaPunto } from './FichaPunto.tsx';
@@ -71,29 +72,20 @@ export function MapaPlanoRespaldo(p: Props) {
           Este navegador no puede dibujar el relieve en 3D. Aquí está el mismo mapa en plano, con los mismos
           puntos.
         </p>
-        <div className="selector-metal" role="group" aria-label="Capa del mapa">
-          {CAPAS_PLANAS.map((c) => (
-            <button key={c.id} type="button" aria-pressed={capaPlana === c.id} onClick={() => setCapa(c.id)}>
-              {c.nombre}
-            </button>
-          ))}
-        </div>
-        <div className="segmento" role="group" aria-label="Estándar de comparación">
-          <button
-            type="button"
-            aria-pressed={p.estandar === 'agricola'}
-            onClick={() => setEstandar('agricola')}
-          >
-            Agrícola
-          </button>
-          <button
-            type="button"
-            aria-pressed={p.estandar === 'residencial'}
-            onClick={() => setEstandar('residencial')}
-          >
-            Residencial
-          </button>
-        </div>
+        <Conmutador
+          forma="ancho"
+          etiqueta="Capa del mapa"
+          valor={capaPlana}
+          alCambiar={setCapa}
+          opciones={CAPAS_PLANAS.map((c) => ({ id: c.id, texto: c.nombre }))}
+        />
+        <Conmutador
+          forma="ancho"
+          etiqueta="Estándar de comparación"
+          valor={p.estandar}
+          alCambiar={setEstandar}
+          opciones={ESTANDARES}
+        />
         <p className="estandar-valor">
           {p.estandar === 'agricola' ? 'Agrícola' : 'Residencial'}, {nombre.toLowerCase()}:{' '}
           <b className="cifra">{p.valorEstandar} mg/kg</b>

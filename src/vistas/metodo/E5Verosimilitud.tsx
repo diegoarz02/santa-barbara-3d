@@ -9,6 +9,7 @@ import { Formula } from '../../ui/Formula.tsx';
 import { useAncho } from '../../ui/medidas.ts';
 import { Marco } from './Marco.tsx';
 import { textoMedida, useHilo } from './hilo.ts';
+import { Boton, Deslizador } from '../../ui/controles.tsx';
 
 type Caso = { tipo: 'nd'; L: number } | { tipo: 'det'; v: number; delta: number };
 
@@ -115,54 +116,43 @@ export default function E5Verosimilitud() {
       derecha={
         <div ref={ref} className="sim">
           <div className="acciones-fila">
-            <button
-              type="button"
-              className="btn btn--chico"
-              aria-pressed={escenario === 'cd'}
-              onClick={() => setEscenario('cd')}
-            >
+            <Boton aria-pressed={escenario === 'cd'} onClick={() => setEscenario('cd')}>
               Cadmio de la muestra
-            </button>
-            <button
-              type="button"
-              className="btn btn--chico"
-              aria-pressed={escenario === 'hg'}
-              onClick={() => setEscenario('hg')}
-            >
+            </Boton>
+            <Boton aria-pressed={escenario === 'hg'} onClick={() => setEscenario('hg')}>
               Mercurio de la muestra
-            </button>
-            <button
-              type="button"
-              className="btn btn--chico"
-              aria-pressed={escenario === 'bajo'}
-              onClick={() => setEscenario('bajo')}
-            >
+            </Boton>
+            <Boton aria-pressed={escenario === 'bajo'} onClick={() => setEscenario('bajo')}>
               Un valor bajo medido (3 mg/kg)
-            </button>
+            </Boton>
           </div>
           <div className="controles-fila">
-            <label>
-              <Formula tex="\mu_i" /> (log) <b className="cifra">{mu.toFixed(1)}</b>
-              <input
-                type="range"
-                min={-1}
-                max={9}
-                step={0.1}
-                value={mu}
-                onChange={(e) => setMu(+e.target.value)}
-              />
-            </label>
-            <label>
-              <Formula tex="\sigma_i" /> <b className="cifra">{sigma.toFixed(1)}</b>
-              <input
-                type="range"
-                min={0.3}
-                max={2.5}
-                step={0.1}
-                value={sigma}
-                onChange={(e) => setSigma(+e.target.value)}
-              />
-            </label>
+            <Deslizador
+              etiqueta={
+                <>
+                  <Formula tex="\mu_i" /> (log)
+                </>
+              }
+              valor={mu}
+              min={-1}
+              max={9}
+              paso={0.1}
+              alCambiar={setMu}
+              formato={(v) => v.toFixed(1)}
+            />
+            <Deslizador
+              etiqueta={
+                <>
+                  <Formula tex="\sigma_i" />
+                </>
+              }
+              valor={sigma}
+              min={0.3}
+              max={2.5}
+              paso={0.1}
+              alCambiar={setSigma}
+              formato={(v) => v.toFixed(1)}
+            />
           </div>
           <svg
             viewBox={`0 0 ${ancho} ${alto}`}

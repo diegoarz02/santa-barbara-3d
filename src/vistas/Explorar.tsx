@@ -6,7 +6,7 @@ import { construirPuntos } from '../datos/puntos.ts';
 import { ANALITOS, NOMBRES_METAL } from '../datos/tipos.ts';
 import { escenaApi } from '../escena/api.ts';
 import { esMovil } from '../escena/dispositivo.ts';
-import { CAPAS, useAlmacen } from '../estado/almacen.ts';
+import { CAPAS, ESTANDARES, useAlmacen } from '../estado/almacen.ts';
 import type { Capa, Seleccion, TipoPunto } from '../estado/almacen.ts';
 import { IconoPunto } from '../ui/Iconos.tsx';
 import { QUE_ESTOY_VIENDO } from '../textos/capas.ts';
@@ -17,6 +17,7 @@ import { MAX_MUESTRAS } from './explorar/introTipos.ts';
 import { celdaAUtm, celdaMasCercana } from '../datos/malla100.ts';
 import type { PasoIntro, SdVivo } from './explorar/introTipos.ts';
 import { ROTULO_TIPO } from '../datos/puntos.ts';
+import { Boton, Casilla, Conmutador } from '../ui/controles.tsx';
 
 const Escena = lazy(() => import('../escena/Escena.tsx'));
 const MapaPlanoRespaldo = lazy(() =>
@@ -293,17 +294,13 @@ export default function Explorar() {
 
       <div className="aviso-relieve" role="status">
         {relieveExagerado ? 'Relieve exagerado 1.5 veces' : 'Relieve real'}
-        <button
-          type="button"
-          className="btn btn--chico"
-          onClick={() => setRelieveExagerado(!relieveExagerado)}
-        >
+        <Boton onClick={() => setRelieveExagerado(!relieveExagerado)}>
           {relieveExagerado ? 'Ver relieve real' : 'Exagerar 1.5 veces'}
-        </button>
+        </Boton>
       </div>
 
       <div className="explorar__ui" data-hoja={hoja}>
-        <div className="pestanas">
+        <div className="hoja__pestanas">
           <button
             type="button"
             className="asa"
@@ -311,9 +308,7 @@ export default function Explorar() {
             aria-expanded={hoja === 'abierta'}
             onClick={() => setHoja(hoja === 'abierta' ? 'cerrada' : 'abierta')}
           />
-          <button
-            type="button"
-            className="btn"
+          <Boton
             aria-pressed={pestana === 'capas'}
             onClick={() => {
               setPestana('capas');
@@ -321,10 +316,8 @@ export default function Explorar() {
             }}
           >
             Capas
-          </button>
-          <button
-            type="button"
-            className="btn"
+          </Boton>
+          <Boton
             aria-pressed={pestana === 'punto'}
             onClick={() => {
               setPestana('punto');
@@ -332,51 +325,32 @@ export default function Explorar() {
             }}
           >
             Punto
-          </button>
+          </Boton>
         </div>
 
         <aside className="panel panel--izq" data-activa={pestana === 'capas'} aria-label="Controles del mapa">
           <div className="panel__cab">
             <h2>Explorar</h2>
-            <button
-              type="button"
-              className="btn btn--chico"
-              onClick={iniciarIntro}
-              disabled={introPaso !== null}
-            >
+            <Boton onClick={iniciarIntro} disabled={introPaso !== null}>
               Introducción
-            </button>
+            </Boton>
           </div>
           <h3>Capa</h3>
-          <div className="capas" role="group" aria-label="Capa del mapa">
-            {CAPAS.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                aria-pressed={capa === c.id}
-                onClick={() => setCapa(c.id as Capa)}
-              >
-                {c.nombre}
-              </button>
-            ))}
-          </div>
+          <Conmutador
+            forma="columna"
+            etiqueta="Capa del mapa"
+            valor={capa}
+            alCambiar={(c) => setCapa(c)}
+            opciones={CAPAS.map((c) => ({ id: c.id, texto: c.nombre }))}
+          />
           <h3>Estándar</h3>
-          <div className="segmento" role="group" aria-label="Estándar de comparación">
-            <button
-              type="button"
-              aria-pressed={estandar === 'agricola'}
-              onClick={() => setEstandar('agricola')}
-            >
-              Agrícola
-            </button>
-            <button
-              type="button"
-              aria-pressed={estandar === 'residencial'}
-              onClick={() => setEstandar('residencial')}
-            >
-              Residencial
-            </button>
-          </div>
+          <Conmutador
+            forma="ancho"
+            etiqueta="Estándar de comparación"
+            valor={estandar}
+            alCambiar={setEstandar}
+            opciones={ESTANDARES}
+          />
           <p className="estandar-valor">
             {estandar === 'agricola' ? 'Agrícola' : 'Residencial'}, {nombreMetal.toLowerCase()}:{' '}
             <b className="cifra">{estandares[estandar]} mg/kg</b>
@@ -384,27 +358,26 @@ export default function Explorar() {
           <h3>Puntos</h3>
           <div className="tipos">
             {(['suelo', 'labores', 'agua', 'sedimento'] as TipoPunto[]).map((t) => (
-              <label key={t}>
-                <input type="checkbox" checked={visibles[t]} onChange={() => alternarVisible(t)} />
-                <IconoPunto tipo={t} />
-                {ROTULO_TIPO[t]}
-                <small>{conteo(t)}</small>
-              </label>
+              <Casilla
+                key={t}
+                marcada={visibles[t]}
+                alCambiar={() => alternarVisible(t)}
+                texto={
+                  <>
+                    <IconoPunto tipo={t} /> {ROTULO_TIPO[t]}
+                  </>
+                }
+                detalle={conteo(t)}
+              />
             ))}
           </div>
           <h3>Laboratorios</h3>
           <div className="acciones acciones--fila">
-            <button type="button" className="btn" onClick={() => setLab('invisibles')}>
-              Datos invisibles
-            </button>
-            <button type="button" className="btn" onClick={() => setLab('medir')}>
-              ¿Dónde medirías?
-            </button>
+            <Boton onClick={() => setLab('invisibles')}>Datos invisibles</Boton>
+            <Boton onClick={() => setLab('medir')}>¿Dónde medirías?</Boton>
           </div>
           <div className="acciones">
-            <button type="button" className="btn" onClick={() => escenaApi.reiniciarCamara?.()}>
-              Volver a la vista inicial
-            </button>
+            <Boton onClick={() => escenaApi.reiniciarCamara?.()}>Volver a la vista inicial</Boton>
           </div>
           <QueEstoyViendo simple={QUE_ESTOY_VIENDO[capa].simple} tecnica={QUE_ESTOY_VIENDO[capa].tecnica} />
         </aside>

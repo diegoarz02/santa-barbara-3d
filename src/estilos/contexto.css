@@ -3,14 +3,14 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.contexto .solapas {
+.contexto .pestanas {
   display: flex;
   flex-direction: column;
   min-height: 0;
   height: 100%;
 }
 
-.contexto .solapas__panel {
+.contexto .pestanas__panel {
   flex: 1;
   min-height: 0;
   display: flex;

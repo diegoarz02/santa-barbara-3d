@@ -15,6 +15,7 @@ import { Pestanas } from '../../ui/Pestanas.tsx';
 import { useAncho } from '../../ui/medidas.ts';
 import { Contorno } from './Contorno.tsx';
 import { Marco } from './Marco.tsx';
+import { Boton, Casilla, Conmutador, Deslizador } from '../../ui/controles.tsx';
 
 const fmtE = (v: number) =>
   !Number.isFinite(v)
@@ -71,50 +72,47 @@ function UnaTrayectoria({ sup }: { sup: SuperficieHMC }) {
   return (
     <div ref={ref} className="sim">
       <div className="acciones-fila">
-        <button type="button" className="btn btn--chico" onClick={() => preset(0.1, 10)}>
-          Paso bueno
-        </button>
-        <button type="button" className="btn btn--chico" onClick={() => preset(0.2, 10)}>
-          Paso muy grande
-        </button>
-        <button type="button" className="btn btn--chico" onClick={() => preset(0.01, 10)}>
-          Paso muy chico
-        </button>
-        <button type="button" className="btn btn--chico" onClick={() => setSemilla((s) => s + 1)}>
-          Lanzar con otro momento
-        </button>
-        <span className="conmutador" role="group" aria-label="Cómo mirar la superficie">
-          <button type="button" aria-pressed={modo === 'montana'} onClick={() => setModo('montana')}>
-            Montaña
-          </button>
-          <button type="button" aria-pressed={modo === 'valle'} onClick={() => setModo('valle')}>
-            Valle
-          </button>
-        </span>
+        <Boton onClick={() => preset(0.1, 10)}>Paso bueno</Boton>
+        <Boton onClick={() => preset(0.2, 10)}>Paso muy grande</Boton>
+        <Boton onClick={() => preset(0.01, 10)}>Paso muy chico</Boton>
+        <Boton onClick={() => setSemilla((s) => s + 1)}>Lanzar con otro momento</Boton>
+        <Conmutador
+          etiqueta="Cómo mirar la superficie"
+          valor={modo}
+          alCambiar={setModo}
+          opciones={[
+            { id: 'montana', texto: 'Montaña' },
+            { id: 'valle', texto: 'Valle' },
+          ]}
+        />
       </div>
       <div className="controles-fila">
-        <label>
-          Tamaño de paso <Formula tex="\varepsilon" /> <b className="cifra">{eps.toFixed(2)}</b>
-          <input
-            type="range"
-            min={0.01}
-            max={0.3}
-            step={0.01}
-            value={eps}
-            onChange={(e) => setEps(+e.target.value)}
-          />
-        </label>
-        <label>
-          Número de pasos <Formula tex="L" /> <b className="cifra">{pasos}</b>
-          <input
-            type="range"
-            min={1}
-            max={60}
-            step={1}
-            value={pasos}
-            onChange={(e) => setPasos(+e.target.value)}
-          />
-        </label>
+        <Deslizador
+          etiqueta={
+            <>
+              Tamaño de paso <Formula tex="\varepsilon" />
+            </>
+          }
+          valor={eps}
+          min={0.01}
+          max={0.3}
+          paso={0.01}
+          alCambiar={setEps}
+          formato={(v) => v.toFixed(2)}
+        />
+        <Deslizador
+          etiqueta={
+            <>
+              Número de pasos <Formula tex="L" />
+            </>
+          }
+          valor={pasos}
+          min={1}
+          max={60}
+          paso={1}
+          alCambiar={setPasos}
+          formato={(v) => String(v)}
+        />
       </div>
       <Contorno
         sup={sup}
@@ -316,59 +314,54 @@ function Comparacion({ sup }: { sup: SuperficieHMC }) {
   return (
     <div ref={ref} className="sim" aria-busy={ocupado}>
       <div className="controles-fila">
-        <label>
-          Evaluaciones <b className="cifra">{presupuesto.toLocaleString('es-PE')}</b>
-          <input
-            type="range"
-            min={4000}
-            max={40000}
-            step={2000}
-            value={presupuesto}
-            onChange={(e) => setPresupuesto(+e.target.value)}
-          />
-        </label>
-        <label>
-          HMC: <Formula tex="\varepsilon" /> <b className="cifra">{eps.toFixed(2)}</b>
-          <input
-            type="range"
-            min={0.02}
-            max={0.2}
-            step={0.01}
-            value={eps}
-            onChange={(e) => setEps(+e.target.value)}
-          />
-        </label>
-        <label>
-          HMC: <Formula tex="L" /> <b className="cifra">{pasos}</b>
-          <input
-            type="range"
-            min={3}
-            max={30}
-            step={1}
-            value={pasos}
-            onChange={(e) => setPasos(+e.target.value)}
-          />
-        </label>
-        <label>
-          Metropolis: salto <b className="cifra">{escala.toFixed(2)}</b>
-          <input
-            type="range"
-            min={0.02}
-            max={0.4}
-            step={0.02}
-            value={escala}
-            onChange={(e) => setEscala(+e.target.value)}
-          />
-        </label>
+        <Deslizador
+          etiqueta={<>Evaluaciones</>}
+          valor={presupuesto}
+          min={4000}
+          max={40000}
+          paso={2000}
+          alCambiar={setPresupuesto}
+          formato={(v) => v.toLocaleString('es-PE')}
+        />
+        <Deslizador
+          etiqueta={
+            <>
+              HMC: <Formula tex="\varepsilon" />
+            </>
+          }
+          valor={eps}
+          min={0.02}
+          max={0.2}
+          paso={0.01}
+          alCambiar={setEps}
+          formato={(v) => v.toFixed(2)}
+        />
+        <Deslizador
+          etiqueta={
+            <>
+              HMC: <Formula tex="L" />
+            </>
+          }
+          valor={pasos}
+          min={3}
+          max={30}
+          paso={1}
+          alCambiar={setPasos}
+          formato={(v) => String(v)}
+        />
+        <Deslizador
+          etiqueta={<>Metropolis: salto</>}
+          valor={escala}
+          min={0.02}
+          max={0.4}
+          paso={0.02}
+          alCambiar={setEscala}
+          formato={(v) => v.toFixed(2)}
+        />
       </div>
       <div className="acciones-fila">
-        <label className="casilla">
-          <input type="checkbox" checked={variar} onChange={(e) => setVariar(e.target.checked)} /> Variar el
-          número de pasos
-        </label>
-        <button type="button" className="btn btn--chico" onClick={() => setSemilla((s) => s + 1)}>
-          Otra semilla
-        </button>
+        <Casilla texto="Variar el número de pasos" marcada={variar} alCambiar={setVariar} />
+        <Boton onClick={() => setSemilla((s) => s + 1)}>Otra semilla</Boton>
         {ocupado && <span className="estado-calculo">Calculando…</span>}
       </div>
       {error && (

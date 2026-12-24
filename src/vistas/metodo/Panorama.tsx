@@ -5,6 +5,7 @@ import { Cargando } from '../../ui/Cargando.tsx';
 import { useAlmacen } from '../../estado/almacen.ts';
 import { ESTACIONES } from './estaciones.ts';
 import { textoMedida, useHilo } from './hilo.ts';
+import { BotonEnlace, Selector } from '../../ui/controles.tsx';
 
 const Flujo3D = lazy(() => import('./Flujo3D.tsx'));
 
@@ -40,16 +41,13 @@ export default function Panorama() {
           principio a fin.
         </p>
         <div className="hilo-caja">
-          <label>
-            <span className="solo-lector">Muestra que se sigue</span>
-            <select value={idHilo} onChange={(e) => setHilo(e.target.value)}>
-              {(suelo.valor?.puntos ?? []).map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nombre}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Selector
+            etiqueta="Muestra que se sigue"
+            etiquetaOculta
+            valor={idHilo}
+            alCambiar={setHilo}
+            opciones={(suelo.valor?.puntos ?? []).map((p) => ({ id: p.id, texto: p.nombre }))}
+          />
           {hilo && (
             <p className="hilo-caja__valores">
               {hilo.punto.nombre}: mercurio <b className="cifra">{textoMedida(hilo.hg)}</b>, cadmio{' '}
@@ -57,9 +55,9 @@ export default function Panorama() {
             </p>
           )}
         </div>
-        <Link className="btn btn--acento" to={`/metodo/1${search}`}>
+        <BotonEnlace variante="primario" to={`/metodo/1${search}`}>
           Empezar por la estación 1
-        </Link>
+        </BotonEnlace>
         <ol className="lista-estaciones">
           {ESTACIONES.map((e) => (
             <li key={e.n}>

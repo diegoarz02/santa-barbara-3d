@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
 import { datos, useCarga } from '../../datos/instancia.ts';
 import { NOMBRES_METAL } from '../../datos/tipos.ts';
+import type { Metal } from '../../datos/tipos.ts';
 import { useAlmacen } from '../../estado/almacen.ts';
 import { Cargando } from '../../ui/Cargando.tsx';
 import { Formula } from '../../ui/Formula.tsx';
 import { Marco } from './Marco.tsx';
 import { Pestanas } from '../../ui/Pestanas.tsx';
 import { textoMedida } from './hilo.ts';
+import { Boton, Deslizador } from '../../ui/controles.tsx';
 
 const NOMBRE_PARAM: Record<string, string> = {
   sigma_tot: 'Desviación total σtot',
@@ -41,9 +43,9 @@ function Barra({ titulo, campo, ruido }: { titulo: string; campo: number; ruido:
 export default function E3Modelo() {
   const metal = useAlmacen((a) => a.metal);
   const res = useCarga(() => datos.resultados(), []);
-  const [sTot, setSTot] = useState(1.2);
-  const [rho, setRho] = useState(0.5);
-  const [logK, setLogK] = useState(0);
+  const [ajuste, setAjuste] = useState<{ metal: Metal; sTot: number; rho: number; logK: number } | null>(
+    null,
+  );
   const [pestana, setPestana] = useState('varianza');
 
   const filas = useMemo(() => {
@@ -66,6 +68,23 @@ export default function E3Modelo() {
         : [];
     });
   }, [res.valor, metal]);
+
+  // los controles parten de las medias posteriores del metal elegido y se pueden mover desde ahí
+  const inicial = useMemo(() => {
+    const media = (p: string) => filas.find((f) => f.p === p)?.media;
+    const redondea = (v: number | undefined, paso: number, min: number, max: number, defecto: number) =>
+      v === undefined ? defecto : Math.min(max, Math.max(min, Math.round(v / paso) * paso));
+    return {
+      sTot: redondea(media('sigma_tot'), 0.1, 0.2, 1.8, 1.2),
+      rho: redondea(media('rho'), 0.05, 0.05, 0.95, 0.5),
+      logK: redondea(media('log_tau'), 0.1, -0.7, 0.7, 0),
+    };
+  }, [filas]);
+  const actual = ajuste && ajuste.metal === metal ? ajuste : { metal, ...inicial };
+  const { sTot, rho, logK } = actual;
+  const setSTot = (v: number) => setAjuste({ ...actual, sTot: v });
+  const setRho = (v: number) => setAjuste({ ...actual, rho: v });
+  const setLogK = (v: number) => setAjuste({ ...actual, logK: v });
 
   if (!res.valor) return <Cargando texto="Cargando el modelo…" />;
   const sf2 = sTot * sTot * rho;
@@ -144,40 +163,54 @@ export default function E3Modelo() {
             {pestana === 'varianza' ? (
               <div className="modelo-der">
                 <div className="controles-fila">
-                  <label>
-                    <Formula tex="\sigma_{tot}" /> <b className="cifra">{sTot.toFixed(1)}</b>
-                    <input
-                      type="range"
-                      min={0.2}
-                      max={1.8}
-                      step={0.1}
-                      value={sTot}
-                      onChange={(e) => setSTot(+e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    <Formula tex="\rho" /> <b className="cifra">{rho.toFixed(2)}</b>
-                    <input
-                      type="range"
-                      min={0.05}
-                      max={0.95}
-                      step={0.05}
-                      value={rho}
-                      onChange={(e) => setRho(+e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    <Formula tex="\log\kappa" /> <b className="cifra">{logK.toFixed(1)}</b>
-                    <input
-                      type="range"
-                      min={-0.7}
-                      max={0.7}
-                      step={0.1}
-                      value={logK}
-                      onChange={(e) => setLogK(+e.target.value)}
-                    />
-                  </label>
+                  <Deslizador
+                    etiqueta={
+                      <>
+                        <Formula tex="\sigma_{tot}" />
+                      </>
+                    }
+                    valor={sTot}
+                    min={0.2}
+                    max={1.8}
+                    paso={0.1}
+                    alCambiar={setSTot}
+                    formato={(v) => v.toFixed(1)}
+                  />
+                  <Deslizador
+                    etiqueta={
+                      <>
+                        <Formula tex="\rho" />
+                      </>
+                    }
+                    valor={rho}
+                    min={0.05}
+                    max={0.95}
+                    paso={0.05}
+                    alCambiar={setRho}
+                    formato={(v) => v.toFixed(2)}
+                  />
+                  <Deslizador
+                    etiqueta={
+                      <>
+                        <Formula tex="\log\kappa" />
+                      </>
+                    }
+                    valor={logK}
+                    min={-0.7}
+                    max={0.7}
+                    paso={0.1}
+                    alCambiar={setLogK}
+                    formato={(v) => v.toFixed(1)}
+                  />
                 </div>
+                <p className="leyenda-var">
+                  Los controles parten de las medias posteriores del {NOMBRES_METAL[metal].toLowerCase()}.{' '}
+                  {ajuste && ajuste.metal === metal && (
+                    <Boton variante="discreto" onClick={() => setAjuste(null)}>
+                      Volver a esos valores
+                    </Boton>
+                  )}
+                </p>
                 <Barra titulo="Muestra simple" campo={sf2} ruido={sn2} />
                 <Barra titulo="Muestra compuesta" campo={sf2} ruido={compuesto} />
                 <p className="leyenda-var">

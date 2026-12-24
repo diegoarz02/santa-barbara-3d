@@ -60,11 +60,6 @@
   font-size: 0.92rem;
 }
 
-.lab__deslizador input {
-  width: min(260px, 40vw);
-  accent-color: var(--acento);
-}
-
 .lab__etiqueta {
   padding: 3px 8px;
   border: 1px solid var(--borde);
@@ -156,6 +151,15 @@
   padding: 4px 8px;
   border-bottom: 1px solid var(--borde);
   text-align: left;
+}
+
+.tabla tr[aria-current='true'] > * {
+  background: #ffffff12;
+  font-weight: 700;
+}
+
+.tabla tr[aria-current='true'] > :first-child {
+  box-shadow: inset 3px 0 0 var(--acento);
 }
 
 .tabla th {

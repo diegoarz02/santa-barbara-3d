@@ -10,7 +10,7 @@ import {
   probabilidadDe,
   umbralDeRazon,
 } from '../../datos/resumen.ts';
-import { useAlmacen } from '../../estado/almacen.ts';
+import { ESTANDARES, useAlmacen } from '../../estado/almacen.ts';
 import { cuantil, ordenar } from '../../modelo/matematica.ts';
 import { Cargando } from '../../ui/Cargando.tsx';
 import { Formula } from '../../ui/Formula.tsx';
@@ -18,6 +18,7 @@ import { useAncho } from '../../ui/medidas.ts';
 import { MapaPlano } from '../../laboratorios/MapaPlano.tsx';
 import { Pagina, dec, pct } from './comun.tsx';
 import { FiguraConTabla, Intervalos } from './graficos.tsx';
+import { Boton, Conmutador, Deslizador } from '../../ui/controles.tsx';
 
 const nombreEstandar = (e: 'agricola' | 'residencial') => (e === 'agricola' ? 'agrícola' : 'residencial');
 
@@ -34,7 +35,7 @@ interface FilaArea {
   esperada: number;
 }
 
-function Crestas({ filas, ancho }: { filas: FilaArea[]; ancho: number }) {
+function Crestas({ filas, ancho, metal }: { filas: FilaArea[]; ancho: number; metal: Metal }) {
   const w = Math.max(300, ancho);
   const h = 46;
   const m = { l: 74, r: 18, t: 4, b: 28 };
@@ -74,7 +75,15 @@ function Crestas({ filas, ancho }: { filas: FilaArea[]; ancho: number }) {
         const alt = h - 20;
         return (
           <g key={f.metal}>
-            <text x={m.l - 8} y={base - 6} textAnchor="end" fill="#eae6df" fontSize="11">
+            {f.metal === metal && <rect x={0} y={y0} width={w} height={h} fill="#ffffff" opacity="0.07" />}
+            <text
+              x={m.l - 8}
+              y={base - 6}
+              textAnchor="end"
+              fill="#eae6df"
+              fontSize="11"
+              fontWeight={f.metal === metal ? 700 : 400}
+            >
               {NOMBRES_METAL[f.metal]}
             </text>
             {cuenta.map((c, k) => (
@@ -104,6 +113,7 @@ function Crestas({ filas, ancho }: { filas: FilaArea[]; ancho: number }) {
 }
 
 export function AreaSobre() {
+  const metal = useAlmacen((a) => a.metal);
   const estandar = useAlmacen((a) => a.estandar);
   const setEstandar = useAlmacen((a) => a.setEstandar);
   const cargado = useCarga(async () => {
@@ -135,7 +145,7 @@ export function AreaSobre() {
       };
     });
   }, [cargada, estandar]);
-  const cd = filas.find((f) => f.metal === 'Cd');
+  const elegido = filas.find((f) => f.metal === metal);
   return (
     <Pagina
       texto={
@@ -155,11 +165,11 @@ export function AreaSobre() {
               se resumen con la mediana y el intervalo del 95 %.
             </li>
           </ul>
-          {cd && (
+          {elegido && (
             <p>
-              Con el estándar {nombreEstandar(estandar)}, el cadmio tiene {pct(cd.clasificada)} de celdas
-              clasificadas, un área esperada de {pct(cd.esperada)} y una mediana de {pct(cd.med)}, con
-              intervalo de {pct(cd.lo)} a {pct(cd.hi)}.
+              Con el estándar {nombreEstandar(estandar)}, el {NOMBRES_METAL[metal].toLowerCase()} tiene{' '}
+              {pct(elegido.clasificada)} de celdas clasificadas, un área esperada de {pct(elegido.esperada)} y
+              una mediana de {pct(elegido.med)}, con intervalo de {pct(elegido.lo)} a {pct(elegido.hi)}.
             </p>
           )}
           <p className="nota">
@@ -171,13 +181,7 @@ export function AreaSobre() {
       visual={
         <div ref={ref} className="sim">
           <div className="acciones-fila">
-            <span className="conmutador" role="group" aria-label="Estándar">
-              {(['agricola', 'residencial'] as const).map((e) => (
-                <button key={e} type="button" aria-pressed={estandar === e} onClick={() => setEstandar(e)}>
-                  {e === 'agricola' ? 'Agrícola' : 'Residencial'}
-                </button>
-              ))}
-            </span>
+            <Conmutador etiqueta="Estándar" valor={estandar} alCambiar={setEstandar} opciones={ESTANDARES} />
             <span className="leyenda-var">
               <i style={{ background: '#F5E599' }} /> mediana <i style={{ background: '#dce3e8' }} />{' '}
               intervalo del 95 %
@@ -187,7 +191,7 @@ export function AreaSobre() {
             <Cargando texto="Cargando los mapas…" />
           ) : (
             <>
-              <Crestas filas={filas} ancho={ancho} />
+              <Crestas filas={filas} ancho={ancho} metal={metal} />
               <table className="tabla tabla--chica">
                 <caption>Tres resúmenes del área sobre el estándar {nombreEstandar(estandar)}</caption>
                 <thead>
@@ -200,7 +204,7 @@ export function AreaSobre() {
                 </thead>
                 <tbody>
                   {filas.map((f) => (
-                    <tr key={f.metal}>
+                    <tr key={f.metal} aria-current={f.metal === metal ? 'true' : undefined}>
                       <th scope="row">{NOMBRES_METAL[f.metal]}</th>
                       <td className="cifra">{pct(f.clasificada)}</td>
                       <td className="cifra">{pct(f.esperada)}</td>
@@ -232,6 +236,7 @@ export function CostoError() {
   const metal = useAlmacen((a) => a.metal);
   const setMetal = useAlmacen((a) => a.setMetal);
   const estandar = useAlmacen((a) => a.estandar);
+  const setEstandar = useAlmacen((a) => a.setEstandar);
   const mapa = useCarga(() => datos.mapa(metal), [metal]);
   const [i, setI] = useState(4);
   const [ref, ancho] = useAncho<HTMLDivElement>(500);
@@ -282,13 +287,11 @@ export function CostoError() {
           </p>
           <p className="nota">
             Los costos son un ejercicio. El estudio no estima costos reales ni da recomendaciones de
-            remediación. Cambia de metal y de estándar con los selectores de arriba.
+            remediación. El metal se cambia en la barra de arriba y el estándar, en el panel de la derecha.
           </p>
           {metal !== 'Cd' && (
             <p>
-              <button type="button" className="btn btn--chico" onClick={() => setMetal('Cd')}>
-                Ver el cadmio
-              </button>{' '}
+              <Boton onClick={() => setMetal('Cd')}>Ver el cadmio</Boton>{' '}
               <span className="leyenda-var">
                 Con el cadmio el mapa cambia a la vista al mover el control.
               </span>
@@ -298,20 +301,27 @@ export function CostoError() {
       }
       visual={
         <div ref={ref} className="sim">
-          <label className="sim__control">
-            <span>
-              {textoRazon(r)}: <Formula tex="t" /> = <b className="cifra">{t.toFixed(2)}</b>
+          <div className="acciones-fila">
+            <Conmutador etiqueta="Estándar" valor={estandar} alCambiar={setEstandar} opciones={ESTANDARES} />
+            <span className="leyenda-var">
+              {NOMBRES_METAL[metal]}, estándar {nombreEstandar(estandar)}
             </span>
-            <input
-              type="range"
-              min={0}
-              max={RAZONES_COSTO.length - 1}
-              step={1}
-              value={i}
-              onChange={(e) => setI(+e.target.value)}
-              aria-valuetext={`${textoRazon(r)}, umbral ${t.toFixed(2)}`}
-            />
-          </label>
+          </div>
+          <Deslizador
+            etiqueta={
+              <>
+                {textoRazon(r)}: <Formula tex="t" />
+              </>
+            }
+            nombre="Razón de costos"
+            valor={i}
+            min={0}
+            max={RAZONES_COSTO.length - 1}
+            paso={1}
+            alCambiar={setI}
+            formato={() => t.toFixed(2)}
+            textoValor={() => `${textoRazon(r)}, umbral ${t.toFixed(2)}`}
+          />
           {!bin || !p ? (
             <Cargando texto="Cargando el mapa…" />
           ) : (

@@ -7,7 +7,7 @@ test('la guía se abre, no tiene fallas graves, se maneja con el teclado y devue
 }) => {
   const consola = vigilarConsola(page);
   await page.goto('/resultados?s=2');
-  const boton = page.locator('.barra__guia');
+  const boton = page.locator('.barra__guia:visible, .barra-inf__guia:visible');
   await boton.focus();
   await page.keyboard.press('Enter');
   const guia = page.getByRole('dialog');
@@ -24,10 +24,10 @@ test('la guía se abre, no tiene fallas graves, se maneja con el teclado y devue
 test('una respuesta cambia capa y metal, lleva al mapa y se refleja en la dirección', async ({ page }) => {
   const consola = vigilarConsola(page);
   await page.goto('/resultados?s=2&intro=0');
-  await page.locator('.barra__guia').click();
+  await page.locator('.barra__guia:visible, .barra-inf__guia:visible').click();
   await page.getByRole('button', { name: 'Ver el mapa' }).click();
   await page.getByRole('button', { name: 'Cuánto metal hay' }).click();
-  await page.getByRole('button', { name: 'Cadmio' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cadmio' }).click();
   await expect(page).toHaveURL(/\/\?.*metal=Cd/);
   await expect(page).toHaveURL(/capa=concentracion/);
   await expect(page.getByRole('dialog').getByRole('heading')).toContainText('Listo');
@@ -36,7 +36,7 @@ test('una respuesta cambia capa y metal, lleva al mapa y se refleja en la direcc
 
 test('la guía lleva a una sección de Resultados y a una pestaña de Contexto', async ({ page }) => {
   await page.goto('/?intro=0&webgl=0');
-  await page.locator('.barra__guia').click();
+  await page.locator('.barra__guia:visible, .barra-inf__guia:visible').click();
   await page.getByRole('button', { name: 'Revisar los límites de esta web' }).click();
   await page.getByRole('button', { name: '¿Qué tan firme es el cadmio?' }).click();
   await expect(page).toHaveURL(/\/resultados\?.*s=6/);

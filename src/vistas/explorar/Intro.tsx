@@ -6,6 +6,7 @@ import { Calculador } from '../../modelo/cliente.ts';
 import { cobertura } from '../../ui/formato.ts';
 import { MAX_MUESTRAS } from './introTipos.ts';
 import type { PasoIntro, SdVivo } from './introTipos.ts';
+import { Boton } from '../../ui/controles.tsx';
 
 const MS_PASO = 10000;
 
@@ -187,9 +188,7 @@ export function Intro({
       {!reducido && paso < 2 && <div key={paso} className="intro__tiempo" aria-hidden="true" />}
       <header>
         <small>{paso + 1} de 3</small>
-        <button type="button" className="btn btn--chico" onClick={alTerminar}>
-          Saltar
-        </button>
+        <Boton onClick={alTerminar}>Saltar</Boton>
       </header>
       <h2>{titulo}</h2>
       {paso === 0 && (
@@ -234,13 +233,13 @@ export function Intro({
       )}
       <footer>
         {paso < 2 ? (
-          <button type="button" className="btn btn--acento" onClick={() => setPaso((paso + 1) as PasoIntro)}>
+          <Boton variante="primario" onClick={() => setPaso((paso + 1) as PasoIntro)}>
             Siguiente
-          </button>
+          </Boton>
         ) : (
-          <button type="button" className="btn btn--acento" onClick={alTerminar}>
+          <Boton variante="primario" onClick={alTerminar}>
             Empezar a explorar
-          </button>
+          </Boton>
         )}
       </footer>
     </section>

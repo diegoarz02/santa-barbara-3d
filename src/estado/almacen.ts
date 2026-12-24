@@ -14,6 +14,11 @@ export const CAPAS: ReadonlyArray<{ id: Capa; nombre: string }> = [
   { id: 'certeza', nombre: 'Valor con certeza' },
 ];
 
+export const ESTANDARES: ReadonlyArray<{ id: Estandar; texto: string }> = [
+  { id: 'agricola', texto: 'Agrícola' },
+  { id: 'residencial', texto: 'Residencial' },
+];
+
 /** SB11B: mercurio 1178 mg/kg y cadmio menor que 0.5 mg/kg. */
 export const HILO_INICIAL = 'L046';
 

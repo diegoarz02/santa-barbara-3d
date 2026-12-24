@@ -11,6 +11,7 @@ import {
 } from '../../datos/puntos.ts';
 import type { Seleccion, TipoPunto } from '../../estado/almacen.ts';
 import { IconoPunto } from '../../ui/Iconos.tsx';
+import { Boton, Selector } from '../../ui/controles.tsx';
 
 interface Props {
   seleccion: Seleccion | null;
@@ -92,27 +93,22 @@ function AguaCercana({ p, distancia, metal }: { p: PuntoAgua; distancia: number;
 export function FichaPunto({ seleccion, conjunto, agua, labores, sedimento, metal, alElegir }: Props) {
   const opciones = (tipo: TipoPunto) => conjunto.porTipo[tipo];
   const selector = (
-    <label className="ficha__buscar">
-      <span className="solo-lector">Ir a un punto</span>
-      <select
-        value={seleccion ? `${seleccion.tipo}:${seleccion.id}` : ''}
-        onChange={(e) => {
-          const [tipo, ...r] = e.target.value.split(':');
-          alElegir(tipo ? { tipo: tipo as TipoPunto, id: r.join(':') } : null);
-        }}
-      >
-        <option value="">Elegir un punto…</option>
-        {(['suelo', 'labores', 'agua', 'sedimento'] as TipoPunto[]).map((t) => (
-          <optgroup key={t} label={`${ROTULO_TIPO[t]} (${opciones(t).length})`}>
-            {opciones(t).map((p) => (
-              <option key={p.id} value={`${t}:${p.id}`}>
-                {p.nombre}
-              </option>
-            ))}
-          </optgroup>
-        ))}
-      </select>
-    </label>
+    <Selector
+      etiqueta="Ir a un punto"
+      etiquetaOculta
+      valor={seleccion ? `${seleccion.tipo}:${seleccion.id}` : ''}
+      alCambiar={(v) => {
+        const [tipo, ...r] = v.split(':');
+        alElegir(tipo ? { tipo: tipo as TipoPunto, id: r.join(':') } : null);
+      }}
+      opciones={[
+        { id: '', texto: 'Elegir un punto…' },
+        ...(['suelo', 'labores', 'agua', 'sedimento'] as TipoPunto[]).map((t) => ({
+          grupo: `${ROTULO_TIPO[t]} (${opciones(t).length})`,
+          opciones: opciones(t).map((p) => ({ id: `${t}:${p.id}`, texto: p.nombre })),
+        })),
+      ]}
+    />
   );
 
   if (!seleccion) {
@@ -132,14 +128,9 @@ export function FichaPunto({ seleccion, conjunto, agua, labores, sedimento, meta
         <h2>{seleccion.tipo === 'suelo' ? `Punto ${nombre}` : nombre}</h2>
         <p className="ficha__tipo">{ROTULO_TIPO[seleccion.tipo]}</p>
       </div>
-      <button
-        type="button"
-        className="btn btn--chico"
-        onClick={() => alElegir(null)}
-        aria-label="Cerrar la ficha"
-      >
+      <Boton onClick={() => alElegir(null)} aria-label="Cerrar la ficha">
         Cerrar
-      </button>
+      </Boton>
     </div>
   );
 
