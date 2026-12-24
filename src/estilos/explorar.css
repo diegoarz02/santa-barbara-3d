@@ -137,7 +137,7 @@
 .capas button:hover {
   background: #ffffff0d;
 }
-.capas button[aria-checked='true'] {
+.capas button[aria-pressed='true'] {
   background: var(--texto);
   color: #111315;
   font-weight: 600;

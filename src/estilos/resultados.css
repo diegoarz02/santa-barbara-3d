@@ -89,6 +89,7 @@
 }
 
 .figura__tabla.solo-lector {
+  overflow: hidden;
   position: absolute;
 }
 

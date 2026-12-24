@@ -405,7 +405,12 @@ export function FiguraConTabla({
         </span>
       </figcaption>
       {ver === 'grafico' && <div className="figura__grafico">{grafico}</div>}
-      <div className={claseTabla}>{tabla}</div>
+      <div
+        className={claseTabla}
+        {...(ver === 'tabla' ? { role: 'region', tabIndex: 0, 'aria-label': `Tabla: ${titulo}` } : {})}
+      >
+        {tabla}
+      </div>
     </figure>
   );
 }

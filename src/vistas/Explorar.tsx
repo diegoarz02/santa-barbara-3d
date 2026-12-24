@@ -13,13 +13,16 @@ import { QUE_ESTOY_VIENDO } from '../textos/capas.ts';
 import { FichaPunto } from './explorar/FichaPunto.tsx';
 import { Leyenda } from './explorar/Leyenda.tsx';
 import { QueEstoyViendo } from './explorar/QueEstoyViendo.tsx';
-import { MapaPlanoRespaldo } from './explorar/MapaPlanoRespaldo.tsx';
-import { Intro, MAX_MUESTRAS } from './explorar/Intro.tsx';
+import { MAX_MUESTRAS } from './explorar/introTipos.ts';
 import { celdaAUtm, celdaMasCercana } from '../datos/malla100.ts';
-import type { PasoIntro, SdVivo } from './explorar/Intro.tsx';
+import type { PasoIntro, SdVivo } from './explorar/introTipos.ts';
 import { ROTULO_TIPO } from '../datos/puntos.ts';
 
 const Escena = lazy(() => import('../escena/Escena.tsx'));
+const MapaPlanoRespaldo = lazy(() =>
+  import('./explorar/MapaPlanoRespaldo.tsx').then((m) => ({ default: m.MapaPlanoRespaldo })),
+);
+const Intro = lazy(() => import('./explorar/Intro.tsx').then((m) => ({ default: m.Intro })));
 const DatosInvisibles = lazy(() =>
   import('../laboratorios/DatosInvisibles.tsx').then((m) => ({ default: m.DatosInvisibles })),
 );
@@ -82,6 +85,18 @@ export default function Explorar() {
       datos.distanciaDato(),
     ]);
     return { conjunto: construirPuntos(suelo, labores, agua, sedimento), dist, agua, labores, sedimento };
+  }, []);
+  // La escena 3D (la parte más pesada) se pide cuando la página ya pintó el marco y el texto.
+  const [escenaLista, setEscenaLista] = useState(false);
+  useEffect(() => {
+    let segundo = 0;
+    const primero = requestAnimationFrame(() => {
+      segundo = requestAnimationFrame(() => setEscenaLista(true));
+    });
+    return () => {
+      cancelAnimationFrame(primero);
+      cancelAnimationFrame(segundo);
+    };
   }, []);
   const terreno = useCarga(() => import('../escena/terreno.ts').then((m) => m.cargarTerreno(movil)), [movil]);
   const mapa = useCarga(() => datos.mapa(metal), [metal]);
@@ -192,21 +207,23 @@ export default function Explorar() {
 
   if (!hayWebGL) {
     return (
-      <MapaPlanoRespaldo
-        conjunto={base.valor.conjunto}
-        agua={base.valor.agua}
-        labores={base.valor.labores}
-        sedimento={base.valor.sedimento}
-        mapa={mapa.valor}
-        distancia={base.valor.dist}
-        concRango={rangos.conc}
-        sdRango={rangos.sd}
-        metal={metal}
-        estandar={estandar}
-        valorEstandar={modelo.valor.metales[metal].estandar[estandar]}
-        seleccion={seleccion}
-        alElegir={(x) => seleccionar(x)}
-      />
+      <Suspense fallback={<Cargando texto="Cargando el mapa plano…" />}>
+        <MapaPlanoRespaldo
+          conjunto={base.valor.conjunto}
+          agua={base.valor.agua}
+          labores={base.valor.labores}
+          sedimento={base.valor.sedimento}
+          mapa={mapa.valor}
+          distancia={base.valor.dist}
+          concRango={rangos.conc}
+          sdRango={rangos.sd}
+          metal={metal}
+          estandar={estandar}
+          valorEstandar={modelo.valor.metales[metal].estandar[estandar]}
+          seleccion={seleccion}
+          alElegir={(x) => seleccionar(x)}
+        />
+      </Suspense>
     );
   }
 
@@ -223,27 +240,31 @@ export default function Explorar() {
         aria-label="Mapa 3D del terreno. Arrastra para girar, rueda o pellizca para acercar. Con el teclado, usa las flechas."
       >
         <Suspense fallback={<Cargando texto="Preparando la escena 3D…" />}>
-          <Escena
-            terreno={terreno.valor}
-            mapa={mapa.valor}
-            distancia={base.valor.dist}
-            conjunto={base.valor.conjunto}
-            metal={metal}
-            capa={capa}
-            estandar={estandar}
-            exag={exag}
-            concRango={rangos.conc}
-            sdRango={vivo ? vivo.rango : rangos.sd}
-            rangoLog={rangoLog}
-            visibles={visibles}
-            seleccion={seleccion}
-            alSeleccionar={(s) => elegir(s, false)}
-            sdVivo={vivo ? vivo.sd : null}
-            muestrasNuevas={introPaso === 2 ? muestrasIntro : undefined}
-            alClicTerreno={introPaso === 2 ? clicTerreno : undefined}
-            movil={movil}
-            alPerderContexto={() => undefined}
-          />
+          {escenaLista ? (
+            <Escena
+              terreno={terreno.valor}
+              mapa={mapa.valor}
+              distancia={base.valor.dist}
+              conjunto={base.valor.conjunto}
+              metal={metal}
+              capa={capa}
+              estandar={estandar}
+              exag={exag}
+              concRango={rangos.conc}
+              sdRango={vivo ? vivo.rango : rangos.sd}
+              rangoLog={rangoLog}
+              visibles={visibles}
+              seleccion={seleccion}
+              alSeleccionar={(s) => elegir(s, false)}
+              sdVivo={vivo ? vivo.sd : null}
+              muestrasNuevas={introPaso === 2 ? muestrasIntro : undefined}
+              alClicTerreno={introPaso === 2 ? clicTerreno : undefined}
+              movil={movil}
+              alPerderContexto={() => undefined}
+            />
+          ) : (
+            <Cargando texto="Preparando la escena 3D…" />
+          )}
         </Suspense>
       </div>
 
@@ -304,20 +325,18 @@ export default function Explorar() {
             </button>
           </div>
           <h3>Capa</h3>
-          <ul className="capas" role="radiogroup" aria-label="Capa del mapa">
+          <div className="capas" role="group" aria-label="Capa del mapa">
             {CAPAS.map((c) => (
-              <li key={c.id}>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={capa === c.id}
-                  onClick={() => setCapa(c.id as Capa)}
-                >
-                  {c.nombre}
-                </button>
-              </li>
+              <button
+                key={c.id}
+                type="button"
+                aria-pressed={capa === c.id}
+                onClick={() => setCapa(c.id as Capa)}
+              >
+                {c.nombre}
+              </button>
             ))}
-          </ul>
+          </div>
           <h3>Estándar</h3>
           <div className="segmento" role="group" aria-label="Estándar de comparación">
             <button
@@ -392,16 +411,18 @@ export default function Explorar() {
         )}
       </div>
       {introPaso !== null && (
-        <Intro
-          paso={introPaso}
-          setPaso={cambiarPaso}
-          alTerminar={terminarIntroduccion}
-          nCensurados={modelo.valor.metales.Cd.n_censurados}
-          limite={modelo.valor.metales.Cd.limite}
-          resultados={resultadosIntro.valor}
-          muestras={muestrasIntro}
-          alVivo={setVivo}
-        />
+        <Suspense fallback={null}>
+          <Intro
+            paso={introPaso}
+            setPaso={cambiarPaso}
+            alTerminar={terminarIntroduccion}
+            nCensurados={modelo.valor.metales.Cd.n_censurados}
+            limite={modelo.valor.metales.Cd.limite}
+            resultados={resultadosIntro.valor}
+            muestras={muestrasIntro}
+            alVivo={setVivo}
+          />
+        </Suspense>
       )}
       {lab && (
         <Suspense fallback={<Cargando texto="Abriendo el laboratorio…" />}>

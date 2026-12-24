@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from '../../ui/enrutador.tsx';
 import { ESTACIONES } from './estaciones.ts';
 import { useHilo } from './hilo.ts';
 

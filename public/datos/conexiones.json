@@ -14,7 +14,7 @@
       "nombre": "Rumbo Minero (RSS)",
       "aporta": "Titulares sobre minería y ambiente. Solo titular, fecha y enlace.",
       "tipo": "viva",
-      "licencia": "No se copia texto de las notas. Ver condiciones revisadas en la pestaña Noticias.",
+      "licencia": "No se copia texto de las notas. Su página de términos no dice nada sobre titulares.",
       "enlace": "https://www.rumbominero.com/"
     },
     {
@@ -92,7 +92,7 @@
       "tipo": "copia",
       "actualizado": "Muestreo de 2018",
       "licencia": "Informe público del OEFA. Se cita la fuente.",
-      "enlace": "https://doi.org/10.5281/zenodo.25404042"
+      "enlace": "https://datosabiertos.oefa.gob.pe"
     },
     {
       "id": "estudio",

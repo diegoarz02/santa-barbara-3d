@@ -1,7 +1,8 @@
 import { Suspense, lazy } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes } from './ui/enrutador.tsx';
 import { Barra } from './ui/Barra.tsx';
 import { Cargando } from './ui/Cargando.tsx';
+import { Desplazables } from './ui/Desplazables.tsx';
 import { LimiteDeError } from './ui/LimiteDeError.tsx';
 import { useSincronizarUrl } from './estado/url.ts';
 
@@ -15,6 +16,7 @@ export function App() {
   return (
     <>
       <Barra />
+      <Desplazables />
       <main className="pagina">
         <LimiteDeError>
           <Suspense fallback={<Cargando />}>

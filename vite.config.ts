@@ -31,7 +31,7 @@ function apiContextoLocal(): Plugin {
 export default defineConfig({
   plugins: [react(), apiContextoLocal()],
   build: {
-    target: 'es2022',
+    target: 'esnext',
     sourcemap: false,
     chunkSizeWarningLimit: 900,
     // la escena 3D y sus bibliotecas viajan aparte del resto, para cargarse solo cuando se pide el 3D
@@ -39,10 +39,16 @@ export default defineConfig({
       output: {
         codeSplitting: {
           groups: [
+            // lo que usa toda la web viaja en un paquete propio, para que el 3D no entre en la primera carga
+            {
+              name: 'base',
+              test: /node_modules[\\/](react|react-dom|scheduler|zustand|use-sync-external-store)[\\/]/,
+              priority: 40,
+            },
             { name: 'tres', test: /node_modules[\\/]three[\\/]/, priority: 30 },
             {
               name: 'r3f',
-              test: /node_modules[\\/](@react-three|react-reconciler|scheduler|zustand|its-fine|suspend-react|react-use-measure|three-stdlib|meshline|camera-controls|maath|stats)/,
+              test: /node_modules[\\/](@react-three|react-reconciler|its-fine|suspend-react|react-use-measure|three-stdlib|meshline|camera-controls|maath|stats)/,
               priority: 20,
             },
           ],

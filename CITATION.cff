@@ -2,11 +2,25 @@ cff-version: 1.2.0
 message: 'Si usas este trabajo, cítalo con estos datos.'
 title: 'Santa Bárbara 3D: geoestadística bayesiana con datos censurados'
 type: software
+abstract: >-
+  Web en español que presenta un estudio de geoestadística bayesiana con datos
+  censurados sobre el suelo de la mina Santa Bárbara (Huancavelica, Perú): mapa
+  3D, recorrido del método con laboratorios, resultados frente a métodos
+  clásicos y contexto del lugar.
 authors:
   - family-names: Araujo
     given-names: Diego
 license: MIT
 repository-code: 'https://github.com/diegoarz02/santa-barbara-3d'
+references:
+  - type: software
+    title: 'censored-gp-santa-barbara: code and analytical data for "Bayesian geostatistics with censored data for mapping heavy-metal soil contamination around the Santa Bárbara mine (Huancavelica, Peru)"'
+    authors:
+      - family-names: Araujo Villegas
+        given-names: Diego Alonso
+    version: v2.2.0
+    doi: 10.5281/zenodo.25404042
+    repository-code: 'https://github.com/diegoarz02/censored-gp-santa-barbara'
 keywords:
   - geoestadística bayesiana
   - datos censurados

@@ -45,6 +45,8 @@
 }
 
 .estacion__cuerpo {
+  /* el texto solo para lectores usa posición absoluta: que se mida contra este cuerpo y no contra la página */
+  position: relative;
   display: grid;
   grid-template-columns: minmax(260px, 0.78fr) minmax(0, 1.22fr);
   gap: 18px;

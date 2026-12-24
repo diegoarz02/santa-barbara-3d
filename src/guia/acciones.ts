@@ -1,5 +1,5 @@
 /** Ejecuta las acciones de una respuesta de la guía: cambia el estado, navega y mueve la cámara. */
-import type { NavigateFunction } from 'react-router-dom';
+import type { NavigateFunction } from '../ui/enrutador.tsx';
 import { escenaApi } from '../escena/api.ts';
 import { useAlmacen } from '../estado/almacen.ts';
 import { construirBusqueda } from '../estado/url.ts';

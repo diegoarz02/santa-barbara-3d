@@ -70,6 +70,7 @@ export default function Flujo3D({ activa, alElegir }: Props) {
         dpr={[1, 1.5]}
         camera={{ fov: 34, near: 0.1, far: 60, position: [0, 10.4, 9.4] }}
         gl={{ antialias: true }}
+        role="img"
         aria-label="Diagrama en 3D del método: ocho estaciones unidas por un camino que sube de los datos a la validación."
       >
         <color attach="background" args={['#111315']} />

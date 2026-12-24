@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from './enrutador.tsx';
 import { METALES } from '../datos/tipos.ts';
 import { useAlmacen } from '../estado/almacen.ts';
 import { construirBusqueda } from '../estado/url.ts';

@@ -4,13 +4,9 @@ import { celdaMasCercana } from '../../datos/malla100.ts';
 import { MODELOS, ROTULO_MODELO, filasCobertura } from '../../datos/cobertura.ts';
 import { Calculador } from '../../modelo/cliente.ts';
 
-export interface SdVivo {
-  sd: Float32Array;
-  rango: [number, number];
-}
-export type PasoIntro = 0 | 1 | 2;
+import { MAX_MUESTRAS } from './introTipos.ts';
+import type { PasoIntro, SdVivo } from './introTipos.ts';
 
-const MAX_MUESTRAS = 3;
 const MS_PASO = 10000;
 
 const COLORES_BARRA = ['#EAE6DF', '#8A949E', '#4F5760'];
@@ -250,5 +246,3 @@ export function Intro({
     </section>
   );
 }
-
-export { MAX_MUESTRAS };

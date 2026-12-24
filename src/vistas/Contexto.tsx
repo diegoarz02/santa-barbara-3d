@@ -24,7 +24,7 @@ function Lugar() {
   }, [suelo.valor]);
   return (
     <div className="contexto__dos">
-      <section className="estacion__texto" aria-label="El lugar" tabIndex={0}>
+      <section className="estacion__texto" aria-label="El lugar">
         <p>
           La mina de Santa Bárbara está en el distrito, la provincia y el departamento de Huancavelica, en los
           Andes centrales del Perú.
@@ -55,7 +55,7 @@ function Lugar() {
           )}
         </div>
       </section>
-      <section className="estacion__visual" aria-label="Fotos" tabIndex={0}>
+      <section className="estacion__visual" aria-label="Fotos">
         {fotos.valor ? <Galeria fotos={fotos.valor.fotos} /> : <Cargando texto="Cargando las fotos…" />}
       </section>
     </div>
@@ -68,7 +68,7 @@ function Noticias() {
   const c = ctx.valor?.contexto ?? null;
   return (
     <div className="contexto__dos">
-      <section className="estacion__texto" aria-label="Noticias" tabIndex={0}>
+      <section className="estacion__texto" aria-label="Noticias">
         <h2>Titulares</h2>
         {!c ? (
           <Cargando texto="Cargando los titulares…" />
@@ -83,7 +83,7 @@ function Noticias() {
           </>
         )}
       </section>
-      <section className="estacion__visual" aria-label="Precios" tabIndex={0}>
+      <section className="estacion__visual" aria-label="Precios">
         <h2>Precios de los metales</h2>
         <div ref={ref} className="sim">
           {!c || !ctx.valor ? (
@@ -112,7 +112,7 @@ function Noticias() {
 function Fuentes() {
   return (
     <div className="contexto__dos contexto__dos--iguales">
-      <section className="estacion__texto" aria-label="El informe y los datos" tabIndex={0}>
+      <section className="estacion__texto" aria-label="El informe y los datos">
         <dl className="fuentes">
           <dt>El informe</dt>
           <dd>
@@ -154,7 +154,7 @@ function Fuentes() {
           </dd>
         </dl>
       </section>
-      <section className="estacion__visual" aria-label="Lo que esta web no es" tabIndex={0}>
+      <section className="estacion__visual" aria-label="Lo que esta web no es">
         <h2>Lo que esta web no es</h2>
         <ul className="limites">
           <li>No es un mapa oficial ni un diagnóstico. Sale de 114 muestras de 2018 y de un modelo.</li>
@@ -179,7 +179,7 @@ function Conexiones() {
   const ctx = useCarga(() => cargarContexto(), []);
   const lista = useCarga(() => json<{ conexiones: Conexion[] }>('/datos/conexiones.json'), []);
   return (
-    <section className="contexto__una estacion__visual" aria-label="Conexiones" tabIndex={0}>
+    <section className="contexto__una estacion__visual" aria-label="Conexiones">
       {lista.valor ? (
         <PanelConexiones conexiones={lista.valor.conexiones} ctx={ctx.valor?.contexto ?? null} />
       ) : (

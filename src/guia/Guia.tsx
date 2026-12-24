@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '../ui/enrutador.tsx';
 import { ejecutarAcciones } from './acciones.ts';
 import { problemasDeGuia } from './arbol.ts';
 import type { Guia as DatosGuia, Respuesta } from './arbol.ts';

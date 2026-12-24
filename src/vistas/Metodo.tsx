@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'react';
-import { Navigate, useLocation, useParams } from 'react-router-dom';
+import { Navigate, useLocation, useParams } from '../ui/enrutador.tsx';
 import { Cargando } from '../ui/Cargando.tsx';
 import { LimiteDeError } from '../ui/LimiteDeError.tsx';
 import Panorama from './metodo/Panorama.tsx';

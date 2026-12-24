@@ -1,5 +1,5 @@
 import { Suspense, lazy, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from '../../ui/enrutador.tsx';
 import { datos, useCarga } from '../../datos/instancia.ts';
 import { Cargando } from '../../ui/Cargando.tsx';
 import { useAlmacen } from '../../estado/almacen.ts';

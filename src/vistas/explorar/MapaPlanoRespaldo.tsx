@@ -11,6 +11,7 @@ import {
   PALETA_INCERTIDUMBRE,
   PALETA_PROBABILIDAD,
 } from '../../ui/paletas.ts';
+import { fraccionSobre } from '../../datos/resumen.ts';
 import { useAlmacen } from '../../estado/almacen.ts';
 import type { Capa, Seleccion } from '../../estado/almacen.ts';
 import { AVISO_NO_OFICIAL } from '../../textos/capas.ts';
@@ -114,6 +115,12 @@ export function MapaPlanoRespaldo(p: Props) {
           }
           marcas={capaPlana === 'probabilidad' ? ['0', '0.5', '1'] : ['menos', 'más']}
         />
+        {capaPlana === 'probabilidad' && p.mapa && (
+          <p className="leyenda__nota">
+            <span className="cifra">{(100 * fraccionSobre(valores, 0.5)).toFixed(1)} %</span> de las celdas
+            tiene probabilidad mayor que 0.5.
+          </p>
+        )}
         <p className="plano__aviso">{AVISO_NO_OFICIAL}</p>
       </div>
       <div className="plano__mapa">

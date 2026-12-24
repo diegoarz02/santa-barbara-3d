@@ -43,9 +43,11 @@ function Fila({
   nd?: boolean;
 }) {
   return (
-    <div className={`fila${activo ? ' fila--activa' : ''}`}>
-      <span>{nombre}</span>
-      <i className={`cifra${nd ? ' nd' : ''}`}>{valor}</i>
+    <div className={`fila${activo ? ' fila--activa' : ''}`} role="row">
+      <span role="rowheader">{nombre}</span>
+      <i role="cell" className={`cifra${nd ? ' nd' : ''}`}>
+        {valor}
+      </i>
     </div>
   );
 }
@@ -245,7 +247,7 @@ export function FichaPunto({ seleccion, conjunto, agua, labores, sedimento, meta
         <br />
         {fechaLarga(s.fecha)}
       </p>
-      <div className="ficha__tabla">
+      <div className="ficha__tabla" role="table" aria-label="Valores medidos">
         {Object.entries(s.valores).map(([k, v]) => (
           <Fila
             key={k}
