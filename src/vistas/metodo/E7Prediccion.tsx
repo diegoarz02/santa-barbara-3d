@@ -5,6 +5,7 @@ import { NOMBRES_METAL } from '../../datos/tipos.ts';
 import { useAlmacen } from '../../estado/almacen.ts';
 import { cuantil, ordenar } from '../../modelo/matematica.ts';
 import { Cargando } from '../../ui/Cargando.tsx';
+import { pct } from '../../ui/formato.ts';
 import { Formula } from '../../ui/Formula.tsx';
 import { useAncho } from '../../ui/medidas.ts';
 import { MapaPlano } from '../../laboratorios/MapaPlano.tsx';
@@ -13,7 +14,6 @@ import { Marco } from './Marco.tsx';
 type MetalMapas = 'Cd' | 'As';
 const COL = 31;
 const FIL = 61;
-const pct = (v: number) => `${(100 * v).toFixed(v < 0.1 ? 1 : 0)} %`;
 
 export default function E7Prediccion() {
   const mapas = useCarga(() => datos.mapasPosibles(), []);
@@ -77,25 +77,30 @@ export default function E7Prediccion() {
       hilo={(h) => (
         <>
           En el mapa de probabilidad, la celda de {h.punto.nombre} tiene{' '}
-          {h.p.Cd !== undefined ? <b className="cifra">{pct(h.p.Cd)}</b> : '…'} de probabilidad de superar el
-          estándar agrícola de cadmio y {h.p.Hg !== undefined ? <b className="cifra">{pct(h.p.Hg)}</b> : '…'}{' '}
-          en el de mercurio.
+          {h.p.Cd !== undefined ? <b className="cifra">{pct(h.p.Cd)}</b> : '…'} de probabilidad de que una
+          muestra nueva supere el estándar agrícola de cadmio y{' '}
+          {h.p.Hg !== undefined ? <b className="cifra">{pct(h.p.Hg)}</b> : '…'} en el de mercurio, para una
+          muestra nueva.
         </>
       )}
       izquierda={
         <>
           <p>
             La posterior no da un solo mapa. Da muchos mapas compatibles con los datos. En cada celda, la
-            probabilidad de superar un estándar <Formula tex="E" /> sale de la distribución normal de la
-            log-concentración:
+            probabilidad de que una muestra nueva supere un estándar <Formula tex="E" /> sale de la
+            distribución normal de su log-concentración:
           </p>
           <p className="formula-linea">
             <Formula bloque tex="P(\text{superar})=\Phi\!\left(\dfrac{\mu_c-\ln E}{s_c}\right)" />
           </p>
           <p>
+            En el mapa archivado, <Formula tex="s_c" /> incluye el ruido de medición: es la desviación de una
+            muestra nueva en esa celda, no solo la del campo.
+          </p>
+          <p>
             Pero la distribución de una celda no dice cuánta <b>área</b> supera el estándar, porque las celdas
             vecinas se mueven juntas. Para eso hacen falta mapas completos. A la derecha hay 30 mapas posibles
-            reales, sorteados de la posterior.
+            del campo, sorteados de la posterior.
           </p>
           <p>
             Cada mapa pinta de rojo lo que supera el estándar y de azul lo que no. Cambian entre mapas porque
@@ -103,9 +108,10 @@ export default function E7Prediccion() {
             los 30.
           </p>
           <p className="nota">
-            Son mapas del campo latente, sin el ruido de medición. Resultados resume 4000 muestras
-            posteriores, no solo estas 30. El estándar agrícola se aplica como referencia a toda la malla.
-            Superar un estándar no equivale a un daño a la salud.
+            No tienen por qué coincidir. La primera cantidad pregunta qué parte del terreno tiene un nivel de
+            fondo sobre el estándar. La segunda, qué parte de las muestras nuevas lo superaría. El estándar
+            agrícola se aplica como referencia a toda la malla. Superar un estándar no equivale a un daño a la
+            salud.
           </p>
         </>
       }
@@ -136,7 +142,7 @@ export default function E7Prediccion() {
                 valores={calc.binarios[sel]!}
                 modo="prob"
                 ancho={anchoMapa}
-                descripcion={`Mapa posible ${sel + 1} de 30 para ${nombre}: ${pct(calc.fracciones[sel]!)} del área supera el estándar ${estandar === 'agricola' ? 'agrícola' : 'residencial'}.`}
+                descripcion={`Mapa posible del campo ${sel + 1} de 30 para ${nombre}, sin ruido de medición: ${pct(calc.fracciones[sel]!)} del área supera el estándar ${estandar === 'agricola' ? 'agrícola' : 'residencial'}.`}
               />
               <figcaption>
                 Mapa posible <b className="cifra">{sel + 1}</b> de 30
@@ -154,7 +160,7 @@ export default function E7Prediccion() {
                 descripcion={`Fracción de los 30 mapas posibles de ${nombre} que superan el estándar en cada celda.`}
               />
               <figcaption>
-                Promedio de los 30
+                Promedio de los 30 mapas del campo
                 <br />
                 rojo: casi siempre sobre el estándar
               </figcaption>
@@ -172,16 +178,22 @@ export default function E7Prediccion() {
                 />
               </label>
               <table className="tabla tabla--chica">
-                <caption className="solo-lector">Área sobre el estándar en los 30 mapas</caption>
+                <caption>Dos cantidades distintas</caption>
                 <tbody>
                   <tr>
-                    <td>Menor, mediana, mayor</td>
+                    <th scope="row">
+                      30 mapas del campo, sin ruido de medición
+                      <small>menor, mediana, mayor</small>
+                    </th>
                     <td className="cifra">
                       {pct(ord[0]!)}, {pct(cuantil(ord, 0.5))}, {pct(ord[ord.length - 1]!)}
                     </td>
                   </tr>
                   <tr>
-                    <td>Con 4000 muestras: mediana, intervalo 95 %</td>
+                    <th scope="row">
+                      Archivado: muestras nuevas, con ruido, 4000 sorteos
+                      <small>mediana, intervalo del 95 %</small>
+                    </th>
                     <td className="cifra">
                       {pct(cuantil(a4000, 0.5))}, {pct(cuantil(a4000, 0.025))} a {pct(cuantil(a4000, 0.975))}
                     </td>
@@ -195,7 +207,7 @@ export default function E7Prediccion() {
             width="100%"
             className="histo"
             role="img"
-            aria-label={`Fracción del área sobre el estándar en cada uno de los 30 mapas de ${nombre}`}
+            aria-label={`Fracción del área sobre el estándar en cada uno de los 30 mapas del campo de ${nombre}, sin ruido de medición`}
           >
             <line x1={30} x2={ancho - 10} y1={altoDot - 22} y2={altoDot - 22} stroke="#3a4048" />
             {xd.ticks(5).map((t) => (
@@ -214,7 +226,7 @@ export default function E7Prediccion() {
               />
             ))}
             <text x={ancho - 10} y={10} textAnchor="end" fill="#b5b0a6" fontSize="10">
-              área sobre el estándar en cada mapa
+              área sobre el estándar en cada mapa del campo
             </text>
           </svg>
           <div className="miniaturas" role="group" aria-label="Los 30 mapas posibles">

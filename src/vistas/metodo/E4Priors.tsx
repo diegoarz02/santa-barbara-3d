@@ -17,6 +17,7 @@ import type { ParametrosPrior } from '../../modelo/prior.ts';
 import { Cargando } from '../../ui/Cargando.tsx';
 import { Formula } from '../../ui/Formula.tsx';
 import { useAncho } from '../../ui/medidas.ts';
+import { potencia10 } from '../../ui/formato.ts';
 import { MapaPlano } from '../../laboratorios/MapaPlano.tsx';
 import { Marco } from './Marco.tsx';
 import { Pestanas } from '../../ui/Pestanas.tsx';
@@ -82,7 +83,7 @@ function Histograma({ logs, obs, ancho }: { logs: Float64Array; obs: Obs; ancho:
       <line x1={m.l} x2={ancho - m.r} y1={alto - m.b} y2={alto - m.b} stroke="#3a4048" />
       {[0.01, 1, 100, 1e4, 1e6].map((t) => (
         <text key={t} x={x(Math.log(t))} y={alto - 14} textAnchor="middle" fill="#b5b0a6" fontSize="10">
-          {t >= 1000 ? `10^${Math.log10(t)}` : t}
+          {t >= 1000 ? potencia10(Math.log10(t)) : t}
         </text>
       ))}
       <text x={(m.l + ancho - m.r) / 2} y={alto - 2} textAnchor="middle" fill="#b5b0a6" fontSize="10">
@@ -108,7 +109,7 @@ function Histograma({ logs, obs, ancho }: { logs: Float64Array; obs: Obs; ancho:
         </g>
       ))}
       <text x={ancho - m.r - 3} y={alto - m.b - 4} textAnchor="end" fill="#e8927f" fontSize="10">
-        imposible (más de 10^6)
+        imposible (más de {potencia10(6)})
       </text>
     </svg>
   );
@@ -185,7 +186,7 @@ export default function E4Priors() {
   const ancho = Math.max(260, anchoCaja);
   const criterios = (r: (typeof calc)['tuyo']) => [
     { t: 'El percentil 99 predictivo llega al percentil 95 observado', ok: r.p99 >= obs.p95 },
-    { t: 'Menos de 1 en 10 000 sorteos pasa de 10^6 mg/kg', ok: r.pSobreCota < 1e-4 },
+    { t: `Menos de 1 en 10 000 sorteos pasa de ${potencia10(6)} mg/kg`, ok: r.pSobreCota < 1e-4 },
     { t: 'La mediana predictiva no pasa de 100 veces la observada', ok: r.mediana <= 100 * obs.mediana },
   ];
   const crit = criterios(calc.tuyo);

@@ -49,7 +49,7 @@ function Crestas({ filas, ancho }: { filas: FilaArea[]; ancho: number }) {
       width="100%"
       className="histo"
       role="img"
-      aria-label="Distribución del área sobre el estándar en 4000 mapas posibles, por metal, con la mediana y el intervalo del 95 %"
+      aria-label="Distribución del área sobre el estándar en 4000 muestras posteriores, por metal, con la mediana y el intervalo del 95 %"
     >
       {[0, 0.25, 0.5, 0.75, 1].map((t) => (
         <g key={t}>
@@ -143,15 +143,16 @@ export function AreaSobre() {
           <p>Un mapa de probabilidad se puede resumir de tres maneras. No son lo mismo.</p>
           <ul className="lista-pasos">
             <li>
-              <b>Fracción clasificada:</b> las celdas donde la probabilidad de superar el estándar es mayor
-              que 0.5.
+              <b>Fracción clasificada:</b> las celdas donde la probabilidad de que una muestra nueva supere el
+              estándar es mayor que 0.5.
             </li>
             <li>
               <b>Área esperada:</b> el promedio de las probabilidades de todas las celdas.
             </li>
             <li>
-              <b>Distribución:</b> 4000 mapas posibles dan 4000 áreas. Se resumen con la mediana y el
-              intervalo del 95 %.
+              <b>Distribución:</b> con cada una de las 4000 muestras posteriores se simula una medición nueva
+              en cada celda, por separado, y se cuenta qué fracción supera el estándar. Esas 4000 fracciones
+              se resumen con la mediana y el intervalo del 95 %.
             </li>
           </ul>
           {cd && (

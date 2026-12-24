@@ -5,8 +5,7 @@ import type { FilaCob } from './graficos.tsx';
 export const FRASE_METODOLOGICA =
   'En este estudio, el modelo bayesiano con verosimilitud censurada representó mejor la incertidumbre cuando había muchos no detectados que las alternativas evaluadas. Su ventaja dependió del nivel de censura, del metal y del criterio.';
 
-export const pct = (v: number, d = 1) => `${(100 * v).toFixed(d)} %`;
-export const dec = (v: number, d = 2) => v.toFixed(d);
+export { dec, pct } from '../../ui/formato.ts';
 
 /** Una página de Resultados: texto a la izquierda y figura a la derecha (en el teléfono, la figura va primero). */
 export function Pagina({ texto, visual }: { texto: ReactNode; visual: ReactNode }) {

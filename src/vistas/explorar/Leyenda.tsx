@@ -9,6 +9,7 @@ import {
 } from '../../ui/paletas.ts';
 import { VELO_INICIO_KM } from '../../escena/velo.ts';
 import { AVISO_NO_OFICIAL } from '../../textos/capas.ts';
+import { marcaConc, pct } from '../../ui/formato.ts';
 
 interface Props {
   capa: Capa;
@@ -32,9 +33,6 @@ export function marcasLog(lo: number, hi: number, max = 4): Array<{ v: number; t
   const paso = Math.max(1, Math.ceil(dentro.length / max));
   return dentro.filter((_, i) => i % paso === 0).map((v) => ({ v, t: (Math.log(v) - lo) / (hi - lo) }));
 }
-
-const num = (v: number) =>
-  v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(0) : v >= 1 ? v.toFixed(1) : v.toFixed(2).replace(/0$/, '');
 
 export function Leyenda({
   capa,
@@ -62,7 +60,7 @@ export function Leyenda({
           <div className="leyenda__marcas cifra">
             {marcasLog(concRango[0], concRango[1]).map((m) => (
               <span key={m.v} style={{ left: `${m.t * 100}%` }}>
-                {num(m.v)}
+                {marcaConc(m.v)}
               </span>
             ))}
           </div>
@@ -70,7 +68,9 @@ export function Leyenda({
       )}
       {capa === 'incertidumbre' && (
         <>
-          <p className="leyenda__titulo">Incertidumbre del {nombre}: factor típico de error</p>
+          <p className="leyenda__titulo">
+            Incertidumbre del {nombre} en una muestra nueva: factor típico de error
+          </p>
           <div className="leyenda__barra" style={{ background: gradienteCss(PALETA_INCERTIDUMBRE) }} />
           <div className="leyenda__marcas cifra">
             {[0, 0.5, 1].map((t) => (
@@ -84,7 +84,7 @@ export function Leyenda({
       {(capa === 'probabilidad' || capa === 'certeza') && (
         <>
           <p className="leyenda__titulo">
-            Probabilidad de superar el estándar {nombreEstandar}:{' '}
+            Probabilidad de que una muestra nueva supere el estándar {nombreEstandar}:{' '}
             <span className="cifra">{valorEstandar} mg/kg</span> de {nombre}
           </p>
           <div className="leyenda__barra" style={{ background: gradienteCss(PALETA_PROBABILIDAD) }} />
@@ -97,8 +97,8 @@ export function Leyenda({
           </div>
           {fraccionClasificada != null && (
             <p className="leyenda__nota">
-              <span className="cifra">{(100 * fraccionClasificada).toFixed(1)} %</span> de las celdas tiene
-              probabilidad mayor que 0.5.
+              <span className="cifra">{pct(fraccionClasificada)}</span> de las celdas tiene probabilidad mayor
+              que 0.5.
             </p>
           )}
           {capa === 'certeza' && <p className="leyenda__nota">Donde el modelo duda, el color se apaga.</p>}

@@ -9,10 +9,17 @@ import { Modal } from './Modal.tsx';
 import { BarraLeyenda } from './BarraLeyenda.tsx';
 import { MapaPlano, RELACION, valorEn } from './MapaPlano.tsx';
 import { PALETA_PROBABILIDAD } from '../ui/paletas.ts';
+import { cambioPuntos, conc, dec, pct, pctDe } from '../ui/formato.ts';
 import type { PuntoMapa } from './MapaPlano.tsx';
 
 const METALES_LAB: Metal[] = ['As', 'Hg', 'Pb'];
-const num = (v: number) => (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2));
+
+/** Porcentaje de celdas cuya clase (P > 0.5) cambia entre un mapa y su propia referencia. */
+function celdasQueCambian(a: Float32Array, ref: Float32Array): number {
+  let k = 0;
+  for (let i = 0; i < a.length; i++) if (a[i]! > 0.5 !== ref[i]! > 0.5) k++;
+  return (100 * k) / a.length;
+}
 
 function anchoMapa(): number {
   const w = Math.min(window.innerWidth, 1240);
@@ -103,7 +110,8 @@ export function DatosInvisibles({ metalInicial, alCerrar }: { metalInicial: Meta
     <Modal titulo="Datos invisibles" alCerrar={alCerrar}>
       <p className="lab__intro">
         A veces el laboratorio no mide: dice «menor que el límite». Oculta una parte de los datos de {nombre}{' '}
-        y mira cómo tres formas de tratarlos cambian el mapa de probabilidad de superar el estándar agrícola.
+        y mira cómo tres formas de tratarlos cambian el mapa de la probabilidad de que una muestra nueva
+        supere el estándar agrícola.
       </p>
       <div className="lab__controles">
         <div className="selector-metal" role="group" aria-label="Metal del experimento">
@@ -127,7 +135,10 @@ export function DatosInvisibles({ metalInicial, alCerrar }: { metalInicial: Meta
             aria-valuetext={`${nivel} por ciento de los datos ocultos`}
           />
         </label>
-        <span className="lab__etiqueta">Demostración en vivo con parámetros fijos</span>
+        <span className="lab__etiqueta">
+          Demostración en vivo con parámetros fijos. Los mapas incluyen el ruido de medición, como los
+          archivados.
+        </span>
       </div>
       {error && <p role="alert">No se pudo calcular: {error}</p>}
       {!res && !error && <p className="lab__resumen">Calculando…</p>}
@@ -135,6 +146,8 @@ export function DatosInvisibles({ metalInicial, alCerrar }: { metalInicial: Meta
         {res && metodos && (
           <div className="lab__mapas">
             {metodos.map(([clave, m]) => {
+              const propia = res.referencias[clave];
+              const cambio = celdasQueCambian(m.p, propia.p);
               return (
                 <figure key={clave} className="lab__mapa">
                   <figcaption>
@@ -150,12 +163,18 @@ export function DatosInvisibles({ metalInicial, alCerrar }: { metalInicial: Meta
                     ancho={ancho}
                     cursor={cursor}
                     alMover={setCursor}
-                    descripcion={`Mapa de probabilidad de superar el estándar de ${nombre}, ${ROTULO_MODELO[MODELOS[clave === 'censurado' ? 0 : clave === 'l2' ? 1 : 2]]}. ${m.pctClase.toFixed(0)} por ciento de las celdas con probabilidad mayor que 0.5.`}
+                    descripcion={`Mapa de la probabilidad de que una muestra nueva supere el estándar de ${nombre}, ${ROTULO_MODELO[MODELOS[clave === 'censurado' ? 0 : clave === 'l2' ? 1 : 2]]}. ${m.pctClase.toFixed(0)} por ciento de las celdas con probabilidad mayor que 0.5.`}
                   />
                   <p className="lab__cifras">
-                    Celdas con P &gt; 0.5: <b className="cifra">{m.pctClase.toFixed(0)} %</b>
+                    Celdas con P &gt; 0.5: <b className="cifra">{pctDe(m.pctClase, 0)}</b>
                     <br />
-                    Con todos los datos: <span className="cifra">{res.referencia.pctClase.toFixed(0)} %</span>
+                    Con todos los datos, este método:{' '}
+                    <span className="cifra">{pctDe(propia.pctClase, 0)}</span>
+                    <br />
+                    Cambio respecto a su propio mapa:{' '}
+                    <b className="cifra">{cambioPuntos(m.pctClase - propia.pctClase, 0)}</b>
+                    <br />
+                    Celdas que cambian de clase: <span className="cifra">{pctDe(cambio, 0)}</span>
                     {cursor && (
                       <>
                         <br />
@@ -171,25 +190,31 @@ export function DatosInvisibles({ metalInicial, alCerrar }: { metalInicial: Meta
         )}
         <div className="lab__lado">
           <BarraLeyenda
-            titulo="Probabilidad de superar el estándar agrícola"
+            titulo="Probabilidad de que una muestra nueva supere el estándar agrícola"
             paleta={PALETA_PROBABILIDAD}
             marcas={['0', '0.5', '1']}
           />
           {res && (
-            <p className="lab__resumen" role="status">
+            <p className="lab__resumen">
               {res.nOcultos === 0 ? (
-                'Sin datos ocultos: los tres métodos ven lo mismo.'
+                'Sin datos ocultos, los dos GP coinciden. El kriging puede diferir porque es otro método.'
               ) : (
                 <>
-                  Todo lo que queda bajo <b className="cifra">{num(res.limite)} mg/kg</b> pasa a ser «menor
+                  Todo lo que queda bajo <b className="cifra">{conc(res.limite)} mg/kg</b> pasa a ser «menor
                   que»: <b className="cifra">{res.nOcultos}</b> de 114 puntos (anillos vacíos en los mapas).
                 </>
               )}
             </p>
           )}
+          {res && (
+            <p className="lab__nota">
+              Cada método se compara con su propio mapa con todos los datos. No es un error ni una validación:
+              ambos mapas salen del mismo modelo y de los mismos puntos.
+            </p>
+          )}
           {res && res.limite / 2 > res.estandar && res.nOcultos > 0 && (
             <p className="lab__aviso">
-              Con este nivel, L/2 = {num(res.limite / 2)} mg/kg ya supera el estándar ({res.estandar} mg/kg).
+              Con este nivel, L/2 = {conc(res.limite / 2)} mg/kg ya supera el estándar ({res.estandar} mg/kg).
               El relleno con L/2 empuja el mapa del segundo y el tercer método hacia la excedencia.
             </p>
           )}
@@ -200,7 +225,7 @@ export function DatosInvisibles({ metalInicial, alCerrar }: { metalInicial: Meta
                 <p>
                   Nivel más cercano: <b className="cifra">{Math.round(archivado.nivel * 100)} %</b> de censura
                   impuesta, 10 réplicas, ajuste completo. Cobertura del intervalo de 95 % sobre los datos de
-                  prueba (la meta es 95 %).
+                  prueba (la meta es 95 %). Aquí sí se compara con datos que el modelo no vio.
                 </p>
                 <table className="tabla">
                   <thead>
@@ -215,9 +240,9 @@ export function DatosInvisibles({ metalInicial, alCerrar }: { metalInicial: Meta
                     {archivado.filas.map((f) => (
                       <tr key={f.modelo}>
                         <td>{ROTULO_MODELO[f.modelo]}</td>
-                        <td className="cifra">{(f.picp95 * 100).toFixed(1)} %</td>
-                        <td className="cifra">{f.ancho95.toFixed(2)}</td>
-                        <td className="cifra">{f.rmse.toFixed(2)}</td>
+                        <td className="cifra">{pct(f.picp95)}</td>
+                        <td className="cifra">{dec(f.ancho95)}</td>
+                        <td className="cifra">{dec(f.rmse)}</td>
                       </tr>
                     ))}
                   </tbody>

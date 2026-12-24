@@ -27,5 +27,3 @@ export function useAlto<T extends HTMLElement>(inicial = 300): [React.RefObject<
   }, []);
   return [ref, alto];
 }
-
-export const fmt = (v: number, d = 2) => v.toFixed(d);

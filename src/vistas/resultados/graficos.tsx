@@ -128,14 +128,14 @@ export function CoberturaLineas({
             opacity="0.7"
           />
           <text x={w - m.r} y={y(0.95) - 3} textAnchor="end" fill="#b5b0a6" fontSize="9">
-            0.95
+            95 %
           </text>
           {[0.4, 0.6, 0.8, 1].map((t) => (
             <g key={t}>
               <line x1={m.l} x2={w - m.r} y1={y(t)} y2={y(t)} stroke="#2b3036" />
               {t !== 0.95 && (
                 <text x={m.l - 4} y={y(t) + 3} textAnchor="end" fill="#b5b0a6" fontSize="9">
-                  {t.toFixed(1)}
+                  {Math.round(t * 100)} %
                 </text>
               )}
             </g>

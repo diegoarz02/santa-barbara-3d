@@ -16,18 +16,18 @@ export const QUE_ESTOY_VIENDO: Record<Capa, { simple: string; tecnica: string }>
   incertidumbre: {
     simple: 'Qué tan seguros estamos. Más claro significa más duda.',
     tecnica:
-      'Desviación estándar posterior del logaritmo de la concentración. Su exponencial es el factor típico de error.',
+      'Desviación estándar predictiva del logaritmo de la concentración de una muestra nueva. Incluye el ruido de medición. Su exponencial es el factor típico de error.',
   },
   probabilidad: {
     simple:
-      'La probabilidad de que el suelo supere el estándar. Azul: casi seguro que no. Rojo: casi seguro que sí. Gris claro: no se sabe.',
+      'La probabilidad de que una muestra nueva supere el estándar. Azul: casi seguro que no. Rojo: casi seguro que sí. Gris claro: no se sabe.',
     tecnica:
-      'P(concentración > estándar) en cada celda de 50 m, calculada sobre la distribución posterior. Es una probabilidad, no un diagnóstico.',
+      'P(concentración de una muestra nueva > estándar) en cada celda de 50 m, con la distribución predictiva posterior. Incluye el ruido de medición. Es una probabilidad, no un diagnóstico.',
   },
   certeza: {
     simple: 'La misma probabilidad, pero el color se apaga donde el modelo duda mucho.',
     tecnica:
-      'El color de P(supera el estándar) se mezcla con gris según la desviación posterior del logaritmo de la concentración.',
+      'El color de P(una muestra nueva supera el estándar) se mezcla con gris según la desviación predictiva del logaritmo de la concentración.',
   },
 };
 

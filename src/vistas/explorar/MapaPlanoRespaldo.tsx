@@ -101,7 +101,7 @@ export function MapaPlanoRespaldo(p: Props) {
         <BarraLeyenda
           titulo={
             capaPlana === 'probabilidad'
-              ? 'Probabilidad de superar el estándar'
+              ? 'Probabilidad de que una muestra nueva supere el estándar'
               : capaPlana === 'incertidumbre'
                 ? 'Incertidumbre'
                 : 'Concentración (escala logarítmica)'

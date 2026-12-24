@@ -3,7 +3,7 @@ import type { Resultados } from '../../datos/tipos.ts';
 import { celdaMasCercana } from '../../datos/malla100.ts';
 import { MODELOS, ROTULO_MODELO, filasCobertura } from '../../datos/cobertura.ts';
 import { Calculador } from '../../modelo/cliente.ts';
-
+import { cobertura } from '../../ui/formato.ts';
 import { MAX_MUESTRAS } from './introTipos.ts';
 import type { PasoIntro, SdVivo } from './introTipos.ts';
 
@@ -38,7 +38,7 @@ function GraficoCobertura({ resultados }: { resultados: Resultados }) {
           <g key={v}>
             <line x1={x0} x2={W - 8} y1={y(v)} y2={y(v)} stroke="#2B3036" />
             <text x={x0 - 5} y={y(v) + 4} textAnchor="end" fill="#B5B0A6" fontSize="10">
-              {v * 100}
+              {v * 100} %
             </text>
           </g>
         ))}
@@ -87,7 +87,7 @@ function GraficoCobertura({ resultados }: { resultados: Resultados }) {
             <tr key={g.metal}>
               <td>{g.metal}</td>
               {g.filas.map((f) => (
-                <td key={f.modelo}>{(f.picp95 * 100).toFixed(1)} %</td>
+                <td key={f.modelo}>{cobertura(f.picp95)}</td>
               ))}
             </tr>
           ))}

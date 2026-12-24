@@ -5,6 +5,7 @@ import type { Resultados } from '../../datos/tipos.ts';
 import { useAlmacen } from '../../estado/almacen.ts';
 import { Cargando } from '../../ui/Cargando.tsx';
 import { Pestanas } from '../../ui/Pestanas.tsx';
+import { cobertura } from '../../ui/formato.ts';
 import { Calibracion, Chequeo, Convergencia } from '../comunes/Pruebas.tsx';
 import { Marco } from './Marco.tsx';
 
@@ -45,7 +46,7 @@ function ValidacionCruzada({ r }: { r: Resultados }) {
               <td className="cifra">{Number(f[2]).toFixed(2)}</td>
               <td className="cifra">{Number(f[3]).toFixed(2)}</td>
               <td className="cifra">{Number(f[5]).toFixed(2)}</td>
-              <td className="cifra">{Number(f[6]).toFixed(2)}</td>
+              <td className="cifra">{cobertura(Number(f[6]))}</td>
               <td className="cifra">{Number(f[7]).toFixed(1)}</td>
             </tr>
           ))}

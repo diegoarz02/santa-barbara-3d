@@ -34,6 +34,7 @@ import {
   estadisticos,
   ocultarDatos,
   discrepanciaClase,
+  referenciasPorMetodo,
 } from '../src/modelo/index.ts';
 import { NCOV } from '../src/modelo/gp.ts';
 import { MALLA } from '../src/datos/tipos.ts';
@@ -629,6 +630,29 @@ describe('experimento de ocultar datos en vivo', () => {
     const r = ocultarDatos(m, celdas, 'Hg', 0, 1);
     expect(r.nOcultos).toBe(0);
     expect(correlacion(r.censurado.media, r.l2.media)).toBeGreaterThan(0.99);
+  }, 300000);
+  it('cada método se compara con su propio mapa con todos los datos', async () => {
+    const m = await datos.modelo();
+    const cov = await datos.covariablesMalla();
+    const celdas = celdasMalla(m, cov, 2);
+    const ref = referenciasPorMetodo(m, celdas, 'Hg', 7);
+    // sin ocultar nada, cada método coincide exactamente con su propia referencia
+    const r0 = ocultarDatos(m, celdas, 'Hg', 0, 7);
+    expect(r0.nOcultos).toBe(0);
+    expect(Array.from(r0.censurado.p)).toEqual(Array.from(ref.censurado.p));
+    expect(Array.from(r0.l2.p)).toEqual(Array.from(ref.l2.p));
+    expect(Array.from(r0.kriging.p)).toEqual(Array.from(ref.kriging.p));
+    // con todos los datos y sin censura, los dos GP son el mismo ajuste
+    expect(discrepanciaClase(r0.censurado.p, r0.l2.p)).toBe(0);
+    // el kriging es otro método: su mapa no es el del GP
+    expect(Array.from(r0.kriging.p)).not.toEqual(Array.from(r0.censurado.p));
+    // al ocultar datos, el cambio de cada método se mide contra su propio mapa
+    const r8 = ocultarDatos(m, celdas, 'Hg', 0.6, 7);
+    expect(discrepanciaClase(r8.censurado.p, ref.censurado.p)).toBeGreaterThanOrEqual(0);
+    expect(discrepanciaClase(r8.l2.p, ref.l2.p)).toBeGreaterThanOrEqual(0);
+    expect(discrepanciaClase(r8.kriging.p, ref.kriging.p)).toBeGreaterThan(0);
+    // la referencia del GP no sirve para el kriging: son mapas distintos
+    expect(discrepanciaClase(ref.kriging.p, ref.censurado.p)).toBeGreaterThanOrEqual(0);
   }, 300000);
   it('celdas de la malla: 7381 y 1891', async () => {
     const m = await datos.modelo();

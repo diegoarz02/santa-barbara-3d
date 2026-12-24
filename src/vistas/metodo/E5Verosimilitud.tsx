@@ -200,23 +200,31 @@ export default function E5Verosimilitud() {
               : 'área del intervalo de redondeo (franja angosta)'}
           </p>
           <table className="tabla tabla--chica">
+            <caption className="solo-lector">Lo que aporta el dato, con la regla censurada y con L/2</caption>
             <tbody>
               <tr>
                 <td>Área (probabilidad) que aporta</td>
                 <td className="cifra">{fmtN(masa)}</td>
               </tr>
               <tr>
-                <td>Su logaritmo, lo que se suma en la verosimilitud</td>
+                <td>Su logaritmo: log de una probabilidad, lo que se suma en la verosimilitud</td>
                 <td className="cifra">{fmtN(aporte)}</td>
               </tr>
               {sust !== null && (
                 <tr>
-                  <td>Con L/2, el dato se trataría como una medición exacta en log(L/2): densidad (log)</td>
+                  <td>
+                    Con L/2, el dato se trataría como una medición exacta en log(L/2): log de una densidad
+                  </td>
                   <td className="cifra">{fmtN(sust)}</td>
                 </tr>
               )}
             </tbody>
           </table>
+          {sust !== null && (
+            <p className="nota">
+              Una es una probabilidad y la otra una densidad. No se restan ni se comparan entre sí.
+            </p>
+          )}
           <p className="nota">
             Mueve μ a la derecha: el área baja y el aporte se vuelve más negativo. Los valores de μ y σ son de
             ejemplo, no los del ajuste.

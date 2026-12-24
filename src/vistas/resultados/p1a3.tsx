@@ -5,6 +5,7 @@ import { NOMBRES_METAL, esNoDetectado } from '../../datos/tipos.ts';
 import type { Metal, Resultados } from '../../datos/tipos.ts';
 import { Formula } from '../../ui/Formula.tsx';
 import { useAncho } from '../../ui/medidas.ts';
+import { cobertura } from '../../ui/formato.ts';
 import { FRASE_METODOLOGICA, Pagina, cob, dec } from './comun.tsx';
 import {
   CoberturaLineas,
@@ -39,7 +40,7 @@ function Barras80({ filas, ancho }: { filas: FilaCob[]; ancho: number }) {
       width="100%"
       className="histo"
       role="img"
-      aria-label="Cobertura del intervalo de 95 % cuando se censura el 80 % de los datos, para arsénico, mercurio y plomo, con tres métodos. El modelo censurado cubre más, pero ninguno llega a 0.95."
+      aria-label="Cobertura del intervalo de 95 % cuando se censura el 80 % de los datos, para arsénico, mercurio y plomo, con tres métodos. El modelo censurado cubre más, pero ninguno llega a 95 %."
     >
       <text x={4} y={12} fill="#b5b0a6" fontSize="10.5">
         Cobertura del intervalo de 95 % con 80 % de datos censurados
@@ -48,13 +49,13 @@ function Barras80({ filas, ancho }: { filas: FilaCob[]; ancho: number }) {
         <g key={t}>
           <line x1={m.l} x2={w - m.r} y1={y(t)} y2={y(t)} stroke="#2b3036" />
           <text x={m.l - 4} y={y(t) + 3} textAnchor="end" fill="#b5b0a6" fontSize="9.5">
-            {t.toFixed(2)}
+            {Math.round(t * 100)} %
           </text>
         </g>
       ))}
       <line x1={m.l} x2={w - m.r} y1={y(0.95)} y2={y(0.95)} stroke="#eae6df" strokeDasharray="4 3" />
       <text x={w - m.r} y={y(0.95) - 4} textAnchor="end" fill="#eae6df" fontSize="10">
-        nominal 0.95
+        objetivo 95 %
       </text>
       {METALES_CENSURA.map((metal, i) => (
         <g key={metal}>
@@ -72,7 +73,7 @@ function Barras80({ filas, ancho }: { filas: FilaCob[]; ancho: number }) {
                   fontSize="10.5"
                   className="cifra"
                 >
-                  {f.picp95.toFixed(2)}
+                  {cobertura(f.picp95, 'grafico')}
                 </text>
               </g>
             );
@@ -125,8 +126,8 @@ export function Resumen({ r }: { r: Resultados }) {
           <LeyendaModelos />
           <Barras80 filas={filas} ancho={ancho} />
           <p className="nota">
-            El modelo censurado cubre más, pero tampoco llega a 0.95: en plomo alcanza{' '}
-            {dec(cob(filas, 'Pb', 0.8, 'GP censurado').picp95)}.
+            El modelo censurado cubre más, pero tampoco llega a 95 %: en plomo alcanza{' '}
+            {cobertura(cob(filas, 'Pb', 0.8, 'GP censurado').picp95)}.
           </p>
         </div>
       }
@@ -153,13 +154,13 @@ export function Comparacion({ r }: { r: Resultados }) {
           <p>
             Se censuró una parte de los datos subiendo el límite de detección a propósito, hasta 20, 40, 60 y
             80 %. Después se midió la <b>cobertura</b>: cuántas veces el intervalo del 95 % contiene el valor
-            verdadero. Lo ideal es 0.95.
+            verdadero. Lo ideal es 95 %.
           </p>
           <p>
             Con 80 % censurado, el modelo censurado cubre más: en arsénico{' '}
-            {dec(cob(filas, 'As', 0.8, 'GP censurado').picp95)} frente a{' '}
-            {dec(cob(filas, 'As', 0.8, 'GP con L/2').picp95)} del GP con L/2 y{' '}
-            {dec(cob(filas, 'As', 0.8, 'kriging con L/2').picp95)} del kriging con L/2. Queda a favor en{' '}
+            {cobertura(cob(filas, 'As', 0.8, 'GP censurado').picp95)} frente a{' '}
+            {cobertura(cob(filas, 'As', 0.8, 'GP con L/2').picp95)} del GP con L/2 y{' '}
+            {cobertura(cob(filas, 'As', 0.8, 'kriging con L/2').picp95)} del kriging con L/2. Queda a favor en{' '}
             {p80.a_favor} de {p80.pares} pares (metal por bloque espacial).
           </p>
           <p>
@@ -169,8 +170,8 @@ export function Comparacion({ r }: { r: Resultados }) {
           </p>
           <p>
             El modelo censurado también pierde cobertura al 80 %: en plomo llega a{' '}
-            {dec(cob(filas, 'Pb', 0.8, 'GP censurado').picp95)}. Su ventaja es de calibración, no de error
-            puntual.
+            {cobertura(cob(filas, 'Pb', 0.8, 'GP censurado').picp95)}. Su ventaja es de calibración, no de
+            error puntual.
           </p>
         </>
       }
@@ -206,7 +207,7 @@ export function Comparacion({ r }: { r: Resultados }) {
                           <td className="cifra">{Math.round(nv * 100)} %</td>
                           {MODELOS_COB.map((m) => (
                             <td key={m.id} className="cifra">
-                              {dec(cob(filas, metal, nv, m.id).picp95)}
+                              {cobertura(cob(filas, metal, nv, m.id).picp95)}
                             </td>
                           ))}
                         </tr>
@@ -253,8 +254,8 @@ export function Comparacion({ r }: { r: Resultados }) {
 // ---------------------------------------------------------------------------------------------
 export function Supuestos({ r }: { r: Resultados }) {
   const filas = useMemo(() => filasCobertura(r), [r]);
-  const cobertura = (modelo: string) =>
-    METALES_CENSURA.map((m) => dec(cob(filas, m, 0.8, modelo).picp95)).join(', ');
+  const coberturas = (modelo: string) =>
+    METALES_CENSURA.map((m) => cobertura(cob(filas, m, 0.8, modelo).picp95)).join(', ');
   const fila = [
     {
       id: 'kriging con L/2',
@@ -263,7 +264,7 @@ export function Supuestos({ r }: { r: Resultados }) {
       supone: 'Que L/2 es el valor medido y que un solo variograma describe el campo.',
       conviene: 'Poca censura, o cuando solo importa el valor estimado. Es inmediato.',
       falla:
-        'Con 80 % de censura sus intervalos son los más angostos y cubren mucho menos que 0.95 (última columna).',
+        'Con 80 % de censura sus intervalos son los más angostos y cubren mucho menos que 95 % (última columna).',
     },
     {
       id: 'GP con L/2',
@@ -293,7 +294,7 @@ export function Supuestos({ r }: { r: Resultados }) {
           </p>
           <p>
             La última columna muestra la cobertura del 95 % con 80 % de datos censurados, para arsénico,
-            mercurio y plomo. Lo ideal es 0.95.
+            mercurio y plomo. Lo ideal es 95 %.
           </p>
           <p className="nota">
             La elección también depende de si se quiere un valor estimado o una probabilidad de superar un
@@ -323,7 +324,7 @@ export function Supuestos({ r }: { r: Resultados }) {
                 <td data-etiqueta="Cuándo conviene">{f.conviene}</td>
                 <td data-etiqueta="Qué le falla">{f.falla}</td>
                 <td className="cifra" data-etiqueta="Cobertura al 80 % (As, Hg, Pb)">
-                  {cobertura(f.id)}
+                  {coberturas(f.id)}
                 </td>
               </tr>
             ))}

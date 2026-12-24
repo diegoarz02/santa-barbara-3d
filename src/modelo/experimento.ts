@@ -36,8 +36,11 @@ export interface ResultadoOcultar {
   kriging: MapaVivo & { variograma: { psill: number; rango: number; pepita: number } };
 }
 
-export interface Referencia {
-  mapa: MapaVivo;
+/** Mapa de cada método con todos los datos, para comparar cada método consigo mismo. */
+export interface ReferenciasPorMetodo {
+  censurado: MapaVivo;
+  l2: MapaVivo;
+  kriging: MapaVivo;
 }
 
 function envolver(p: Prediccion, estandar: number): MapaVivo {
@@ -45,19 +48,34 @@ function envolver(p: Prediccion, estandar: number): MapaVivo {
   return { media: p.media, sd: p.sd, p: pe, pctClase: pctClasificadas(pe) };
 }
 
-/** Mapa con todos los datos reales (sin ocultar nada), con los mismos parámetros fijos. */
-export function mapaReferencia(m: ModeloDatos, celdas: Celdas, metal: Metal, semilla = 1): MapaVivo {
+/**
+ * Los tres mapas con todos los datos reales: GP censurado, GP con L/2 y kriging con L/2.
+ * Cada método se compara con su propio mapa, no con el de otro. Usa la misma semilla que
+ * `ocultarDatos`, así que con 0 % oculto cada mapa coincide con el de su método.
+ */
+export function referenciasPorMetodo(
+  m: ModeloDatos,
+  celdas: Celdas,
+  metal: Metal,
+  semilla = 7,
+): ReferenciasPorMetodo {
   const e = entradaMetal(m, metal);
-  const aj = ajustarGP(sitiosDe(m), {
-    hiper: hiperDe(m, metal),
-    m0: e.m0,
-    y: e.y,
-    cen: e.cen,
-    limiteLog: e.limiteLog,
-    modo: 'censurado',
-    semilla,
-  });
-  return envolver(predecirGP(aj, celdas), e.estandar.agricola);
+  const sitios = sitiosDe(m);
+  const hiper = hiperDe(m, metal);
+  const base = { hiper, m0: e.m0, y: e.y, cen: e.cen, limiteLog: e.limiteLog, semilla };
+  const estandar = e.estandar.agricola;
+  const censurado = envolver(predecirGP(ajustarGP(sitios, { ...base, modo: 'censurado' }), celdas), estandar);
+  const l2 = envolver(predecirGP(ajustarGP(sitios, { ...base, modo: 'l2' }), celdas), estandar);
+  const z = Float64Array.from(e.y, (v, i) => (e.cen[i] ? e.limiteLog - ln2 : v));
+  const kr = krigingConL2(sitios.xy, z, celdas.xy);
+  const pk = probExcedeKriging(kr, estandar);
+  const kriging: MapaVivo = {
+    media: kr.media,
+    sd: Float64Array.from(kr.varianza, (v) => Math.sqrt(v)),
+    p: pk,
+    pctClase: pctClasificadas(pk),
+  };
+  return { censurado, l2, kriging };
 }
 
 export function ocultarDatos(
