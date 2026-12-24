@@ -59,10 +59,10 @@ export function Modal({
         tabIndex={-1}
         ref={caja}
       >
-        <header className="modal__cab">
+        <div className="modal__cab">
           <h2>{titulo}</h2>
           <Boton onClick={alCerrar}>Cerrar</Boton>
-        </header>
+        </div>
         <div className="modal__cuerpo">{children}</div>
       </div>
     </div>,

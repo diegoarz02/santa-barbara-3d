@@ -175,7 +175,11 @@ export function DatosInvisibles({ metalInicial, alCerrar }: { metalInicial: Meta
           alCambiar={setMetodoVisto}
           opciones={[
             { id: 'censurado', texto: 'Censurado', nombre: ROTULO_MODELO[MODELOS[0]] },
-            { id: 'l2', texto: 'GP con L/2', nombre: ROTULO_MODELO[MODELOS[1]] },
+            {
+              id: 'l2',
+              texto: 'GP con L/2',
+              nombre: `GP con L/2, ${ROTULO_MODELO[MODELOS[1]].toLowerCase()}`,
+            },
             { id: 'kriging', texto: 'Kriging', nombre: ROTULO_MODELO[MODELOS[2]] },
           ]}
         />
@@ -242,7 +246,7 @@ export function DatosInvisibles({ metalInicial, alCerrar }: { metalInicial: Meta
               pasa a «menor que».
             </p>
           )}
-          <Lectura lectura={lectura} />
+          <Lectura lectura={lectura} etiqueta="Lectura del laboratorio" />
           <section className="lab__archivo" aria-label="Cobertura archivada">
             <h3>Lo archivado: experimento con el modelo completo</h3>
             {archivado ? (

@@ -245,7 +245,7 @@ export function DondeMedirias({ metalInicial, alCerrar }: { metalInicial: Metal;
                 <small>{redVoraz === null ? 'pulsa «Comparar»' : 'baja la incertidumbre media'}</small>
               </div>
             </div>
-            <Lectura lectura={lectura} />
+            <Lectura lectura={lectura} etiqueta="Lectura del laboratorio" />
             <p className="lab__nota">
               Los puntos pequeños con borde oscuro son los {puntosDatos.length} puntos de suelo ya medidos. La
               reducción se mide sobre la desviación estándar predictiva media de la malla de 100 m, con los

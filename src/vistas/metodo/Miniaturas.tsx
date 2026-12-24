@@ -393,38 +393,58 @@ function histograma(x: ArrayLike<number>, lo: number, hi: number, nb: number): n
   return h.map((c) => (n > 0 ? c / n / w : 0));
 }
 
+/** Suaviza un histograma fino con un núcleo gaussiano (sigma en casillas). */
+function suavizar(h: number[], sigma: number): number[] {
+  const r = Math.ceil(sigma * 3);
+  const w = Array.from({ length: 2 * r + 1 }, (_, i) => Math.exp(-0.5 * ((i - r) / sigma) ** 2));
+  return h.map((_, i) => {
+    let s = 0;
+    let z = 0;
+    for (let j = -r; j <= r; j++) {
+      const k = i + j;
+      if (k < 0 || k >= h.length) continue;
+      s += h[k]! * w[j + r]!;
+      z += w[j + r]!;
+    }
+    return s / z;
+  });
+}
+
 function M4Priors({ d }: { d: DatosMini }) {
-  const items = useMemo(() => {
+  const hojas = useMemo(() => {
     const ini = d.prior.inicial;
     const lo = ini[Math.floor(ini.length * 0.01)]!;
     const hi = ini[Math.floor(ini.length * 0.99)]!;
-    const nb = 28;
+    const nb = 140;
     const medidos = d.puntos.filter((p) => p.cd !== null).map((p) => p.cd!);
-    const hojas = [
-      { x: ini, color: col('#8a949e') },
-      { x: d.prior.calibrado, color: col('#78a5b5') },
-      { x: medidos, color: col('#f5e599') },
-    ].map((h) => ({ ...h, dens: histograma(h.x, lo, hi, nb) }));
-    const dmax = Math.max(...hojas.flatMap((h) => h.dens));
+    const fuentes = [
+      { x: ini, color: '#8a949e', sigma: 2.2 },
+      { x: d.prior.calibrado, color: '#78a5b5', sigma: 2.2 },
+      { x: medidos, color: '#f5e599', sigma: 5 },
+    ];
+    const dens = fuentes.map((h) => suavizar(histograma(h.x, lo, hi, nb), h.sigma));
+    const dmax = Math.max(...dens.flat());
     const k = 1.05 / dmax;
-    const paso = U / nb;
-    const out: Item[] = [];
-    hojas.forEach((h, f) => {
-      h.dens.forEach((v, i) => {
-        const alto = Math.max(0.012, v * k);
-        out.push({
-          p: [(i - (nb - 1) / 2) * paso, alto / 2, (f - 1) * 0.55],
-          s: [paso * 0.86, alto, 0.4],
-          c: h.color,
-        });
-      });
+    return fuentes.map((h, f) => {
+      const s = new Shape();
+      const X = (i: number) => ((i + 0.5) / nb - 0.5) * U;
+      s.moveTo(X(0), 0);
+      dens[f]!.forEach((v, i) => s.lineTo(X(i), Math.max(0.01, v * k)));
+      s.lineTo(X(nb - 1), 0);
+      s.closePath();
+      const g = new ExtrudeGeometry(s, { depth: 0.4, bevelEnabled: false });
+      g.translate(0, 0, (f - 1) * 0.55 - 0.2);
+      return { g, color: h.color };
     });
-    return out;
   }, [d]);
   return (
-    <Instancias items={items} forma="caja">
-      <meshStandardMaterial roughness={0.6} />
-    </Instancias>
+    <group>
+      {hojas.map((h) => (
+        <mesh key={h.color} geometry={h.g}>
+          <meshStandardMaterial color={h.color} roughness={0.6} />
+        </mesh>
+      ))}
+    </group>
   );
 }
 

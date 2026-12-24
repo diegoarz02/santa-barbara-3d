@@ -18,7 +18,14 @@ export function RegionViva() {
  * Las tres líneas de una lectura. El texto se ve de inmediato; el lector de pantalla lo recibe 600 ms
  * después del último cambio, y solo si cambió después de montarse el componente.
  */
-export function Lectura({ lectura }: { lectura: TipoLectura | null }) {
+export function Lectura({
+  lectura,
+  etiqueta = 'Lectura',
+}: {
+  lectura: TipoLectura | null;
+  /** Nombre de la región; si hay dos lecturas en la misma pantalla (la del mapa y la de un laboratorio), cada una lleva el suyo. */
+  etiqueta?: string;
+}) {
   const previo = useRef<string | null>(null);
   const texto = lectura && lectura.estado !== 'calculando' ? textoDe(lectura) : null;
   useEffect(() => {
@@ -33,9 +40,9 @@ export function Lectura({ lectura }: { lectura: TipoLectura | null }) {
     return () => window.clearTimeout(t);
   }, [texto]);
 
-  if (!lectura) return <section className="lectura" aria-label="Lectura" data-estado="calculando" />;
+  if (!lectura) return <section className="lectura" aria-label={etiqueta} data-estado="calculando" />;
   return (
-    <section className="lectura" aria-label="Lectura" data-estado={lectura.estado}>
+    <section className="lectura" aria-label={etiqueta} data-estado={lectura.estado}>
       {lectura.estado === 'calculando' ? (
         <p className="lectura__linea lectura__linea--calculo">{lectura.ves}</p>
       ) : (
