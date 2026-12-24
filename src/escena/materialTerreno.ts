@@ -92,6 +92,9 @@ const FRAGMENTO = /* glsl */ `
     float alSol = texture2D(tSombra, vUv).r;
     vec3 sat = texture2D(tSat, vUv).rgb;
     float g0 = dot(sat, vec3(0.2126, 0.7152, 0.0722));
+    // la imagen se baja un poco de color y de contraste para que las capas del modelo destaquen
+    sat = mix(vec3(g0), sat, 0.84);
+    sat = mix(vec3(0.16), sat, 0.92);
 
     // posición en kilómetros respecto del centro del modelo y en la textura de datos (61 x 121)
     vec2 pm = vec2(vWorld.x, -vWorld.z);

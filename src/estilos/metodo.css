@@ -49,7 +49,7 @@
   /* el texto solo para lectores usa posición absoluta: que se mida contra este cuerpo y no contra la página */
   position: relative;
   display: grid;
-  grid-template-columns: minmax(260px, 0.78fr) minmax(0, 1.22fr);
+  grid-template-columns: minmax(260px, 0.66fr) minmax(0, 1.34fr);
   gap: 18px;
   min-height: 0;
 }
@@ -977,5 +977,132 @@
 
   .flujo__ficha {
     padding: 6px 10px;
+  }
+}
+
+/* paneles de escritorio que se agrandan para llenar su alto */
+.panel-esc {
+  display: flex;
+  flex-direction: column;
+  width: calc(100% / var(--esc, 1));
+  min-height: var(--min, 0);
+  transform: scale(var(--esc, 1));
+  transform-origin: 0 0;
+}
+
+.panel-esc > * {
+  flex: none;
+}
+
+/* lo último de cada columna queda pegado al fondo: la nota en el texto, la lectura en la figura */
+.estacion__texto .panel-esc > .nota:last-child,
+.estacion__visual .panel-esc > .nota:last-child,
+.estacion__visual .panel-esc > .lectura,
+.estacion__visual .panel-esc > :last-child:not(:first-child) {
+  margin-top: auto;
+}
+
+.panel-esc[data-reparto] {
+  justify-content: space-between;
+}
+
+.estacion__visual .panel-esc > .sim {
+  flex: 1 1 auto;
+  align-content: space-between;
+}
+
+/* con títulos y listas alternados, cada título queda sobre su lista y las listas van en dos columnas */
+@media (min-width: 900px) {
+  .estacion__visual .panel-esc > .sim:has(> h2 + ul) {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-auto-flow: column;
+    align-content: stretch;
+    column-gap: 28px;
+    row-gap: 8px;
+  }
+
+  .estacion__visual .panel-esc > .sim:has(> h2 + ul) .descargas {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
+.panel-esc > .galeria {
+  flex: 1 1 auto;
+}
+
+.panel-esc > dl.fuentes {
+  flex: 1 1 auto;
+  align-content: space-between;
+}
+
+/* Estación 1: la lista de elementos y el mapa de puntos lado a lado */
+.e1-doble {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(150px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.mapa-puntos {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.mapa-puntos figcaption {
+  color: var(--texto-2);
+  font-size: 0.9rem;
+}
+
+.mapa-puntos svg {
+  width: 100%;
+  max-height: 360px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+}
+
+.mapa-puntos__norte {
+  fill: var(--texto-2);
+  font: 600 9px var(--fuente-cifras);
+}
+
+.mapa-puntos__leyenda {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--texto-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: center;
+}
+
+.mapa-puntos__lleno,
+.mapa-puntos__vacio {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+
+.mapa-puntos__lleno {
+  background: #eae6df;
+}
+
+.mapa-puntos__vacio {
+  border: 1.5px solid #7c858e;
+}
+
+@media (max-width: 899px) {
+  .e1-doble {
+    grid-template-columns: 1fr;
+  }
+
+  .mapa-puntos svg {
+    max-height: 300px;
   }
 }

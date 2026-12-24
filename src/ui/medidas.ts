@@ -5,15 +5,20 @@ import { useEffect, useState } from 'react';
  * Devuelve una referencia por función: así se mide aunque el elemento aparezca más tarde (por ejemplo,
  * cuando los datos ya cargaron), y un gráfico dibujado con ese ancho queda a 1 unidad por píxel.
  */
-export function useAncho<T extends HTMLElement>(inicial = 400): [(el: T | null) => void, number] {
+export function useAncho<T extends HTMLElement>(
+  inicial = 400,
+  /** Mide el ancho que se ve en pantalla (con la escala de un panel agrandado), no el de la maqueta. */
+  enPantalla = false,
+): [(el: T | null) => void, number] {
   const [el, setEl] = useState<T | null>(null);
   const [ancho, setAncho] = useState(inicial);
   useEffect(() => {
     if (!el) return;
-    const ro = new ResizeObserver(() => setAncho(Math.max(120, Math.round(el.clientWidth))));
+    const medir = () => (enPantalla ? el.getBoundingClientRect().width : el.clientWidth);
+    const ro = new ResizeObserver(() => setAncho(Math.max(120, Math.round(medir()))));
     ro.observe(el);
     return () => ro.disconnect();
-  }, [el]);
+  }, [el, enPantalla]);
   return [setEl, ancho];
 }
 

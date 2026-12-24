@@ -6,6 +6,7 @@ import { BotonEnlace } from '../../ui/controles.tsx';
 import { Lectura } from '../../lectura/Lectura.tsx';
 import { Plegable } from '../../ui/Plegable.tsx';
 import { PasosMovil } from '../../ui/PasosMovil.tsx';
+import { PanelEscalado } from '../../ui/PanelEscalado.tsx';
 import { useTelefono } from '../../ui/medidas.ts';
 import { useNavigate } from '../../ui/enrutador.tsx';
 import type { Lectura as TipoLectura } from '../../lectura/tipos.ts';
@@ -71,13 +72,13 @@ export function Marco({ n, hilo, izquierda, derecha, lectura }: Props) {
         <p className="estacion__pregunta">{e.pregunta}</p>
       </header>
       <div className="estacion__cuerpo">
-        <section className="estacion__texto" aria-label="Explicación">
+        <PanelEscalado clase="estacion__texto" etiqueta="Explicación" tope={1.4}>
           {izquierda}
-        </section>
-        <section className="estacion__visual" aria-label="Demostración">
+        </PanelEscalado>
+        <PanelEscalado clase="estacion__visual" etiqueta="Demostración">
           {derecha}
           {lectura !== undefined && <Lectura lectura={lectura} />}
-        </section>
+        </PanelEscalado>
       </div>
       <footer className="estacion__pie">
         <p className="hilo" aria-label="Sigue a una muestra">

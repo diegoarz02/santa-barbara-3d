@@ -118,19 +118,29 @@
 
 /* tabla de métodos */
 .tabla--metodos {
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   width: 100%;
+}
+
+.panel-esc > .tabla--metodos {
+  flex: 1 1 auto;
 }
 
 .tabla--metodos th,
 .tabla--metodos td {
-  vertical-align: top;
+  vertical-align: middle;
   padding: 6px 8px;
   text-align: left;
 }
 
 .tabla--metodos td.cifra {
-  white-space: nowrap;
+  min-width: 7.5em;
+}
+
+@media (min-width: 761px) {
+  .tabla--metodos td.cifra:last-child {
+    white-space: nowrap;
+  }
 }
 
 .descargas {
@@ -140,6 +150,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px 14px;
+  align-content: start;
   font-size: 0.85rem;
 }
 

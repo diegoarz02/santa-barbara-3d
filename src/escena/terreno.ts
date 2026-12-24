@@ -49,7 +49,8 @@ function cargarImagen(url: string, color: boolean): Promise<Texture> {
         t.generateMipmaps = color;
         t.minFilter = color ? LinearMipmapLinearFilter : LinearFilter;
         t.magFilter = LinearFilter;
-        t.anisotropy = color ? 8 : 1;
+        // el máximo que permita la tarjeta gráfica (Three lo recorta); mejora la imagen vista en ángulo rasante
+        t.anisotropy = color ? 16 : 1;
         resolve(t);
       },
       undefined,

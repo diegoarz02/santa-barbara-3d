@@ -12,6 +12,7 @@ import {
   OctahedronGeometry,
   Quaternion,
   SphereGeometry,
+  TorusGeometry,
   Vector3,
 } from 'three';
 import type { BufferGeometry, InstancedMesh } from 'three';
@@ -25,6 +26,8 @@ import type { DatosTerreno } from './terreno.ts';
 import { mundoX, mundoY, mundoZ } from './geografia.ts';
 
 const RADIO = 0.024;
+/** Los puntos «menor que» se dibujan más chicos que los medidos. */
+const ESCALA_NO_DETECTADO = 0.72;
 
 function geometriaDe(tipo: TipoPunto): BufferGeometry {
   switch (tipo) {
@@ -119,6 +122,56 @@ function Grupo({ tipo, puntos, terreno, exag, visible, colores, escalas, alElegi
   );
 }
 
+/**
+ * Un aro fino y claro alrededor de cada punto «menor que»: se reconoce por su forma y no solo por el gris,
+ * que también lo usan otros elementos del mapa.
+ */
+function Aros({
+  puntos,
+  terreno,
+  exag,
+  visible,
+  material,
+}: {
+  puntos: PuntoEscena[];
+  terreno: DatosTerreno;
+  exag: number;
+  visible: boolean;
+  material: MeshStandardMaterial;
+}) {
+  const malla = useRef<InstancedMesh>(null);
+  const geometria = useMemo(() => {
+    const g = new TorusGeometry(RADIO * 1.12, RADIO * 0.13, 6, 28);
+    g.rotateX(Math.PI / 2);
+    return g;
+  }, []);
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => () => geometria.dispose(), [geometria]);
+  useLayoutEffect(() => {
+    const m = malla.current;
+    if (!m) return;
+    const M = new Matrix4();
+    const Q = new Quaternion();
+    puntos.forEach((p, i) => {
+      const pos = posicionPunto(p, terreno, exag, RADIO * 0.9 * ESCALA_NO_DETECTADO);
+      M.compose(pos, Q, new Vector3(ESCALA_NO_DETECTADO, ESCALA_NO_DETECTADO, ESCALA_NO_DETECTADO));
+      m.setMatrixAt(i, M);
+    });
+    m.instanceMatrix.needsUpdate = true;
+    m.computeBoundingSphere();
+    invalidate();
+  }, [puntos, terreno, exag, invalidate]);
+  return (
+    <instancedMesh
+      key={puntos.length}
+      ref={malla}
+      args={[geometria, material, puntos.length]}
+      visible={visible && puntos.length > 0}
+      raycast={() => null}
+    />
+  );
+}
+
 interface Props {
   conjunto: ConjuntoPuntos;
   terreno: DatosTerreno;
@@ -156,11 +209,19 @@ export function Puntos({
       >,
     [],
   );
+  const materialAros = useMemo(() => {
+    const m = materialPuntos();
+    m.color = new Color('#EDE9E0');
+    m.emissive = new Color('#EDE9E0');
+    m.emissiveIntensity = 0.45;
+    return m;
+  }, []);
   useEffect(
     () => () => {
       Object.values(materiales).forEach((m) => m.dispose());
+      materialAros.dispose();
     },
-    [materiales],
+    [materiales, materialAros],
   );
 
   // escala según la distancia de la cámara
@@ -170,6 +231,8 @@ export function Puntos({
     const s = MathUtils.clamp(d / 5.5, 0.55, 2.1);
     // eslint-disable-next-line react-hooks/immutability
     for (const t of TIPOS) materiales[t].uEscala.value = s;
+    // eslint-disable-next-line react-hooks/immutability
+    materialAros.uEscala.value = s;
   });
 
   const { colores, escalas } = useMemo(() => {
@@ -192,11 +255,20 @@ export function Puntos({
       escalas[t] = conjunto.porTipo[t].map((p) => {
         if (t !== 'suelo') return 1;
         const s = conjunto.suelo.get(p.id) as PuntoSuelo;
-        return esNoDetectado(s.valores[metal]) || apagadosExtra?.has(p.id) ? 0.72 : 1;
+        return esNoDetectado(s.valores[metal]) || apagadosExtra?.has(p.id) ? ESCALA_NO_DETECTADO : 1;
       });
     }
     return { colores, escalas };
   }, [conjunto, metal, capa, rangoLog, apagadosExtra]);
+
+  const censurados = useMemo(
+    () =>
+      conjunto.porTipo.suelo.filter((p) => {
+        const v = (conjunto.suelo.get(p.id) as PuntoSuelo).valores[metal];
+        return esNoDetectado(v) || apagadosExtra?.has(p.id);
+      }),
+    [conjunto, metal, apagadosExtra],
+  );
 
   const sel = useMemo(
     () => (seleccion ? (conjunto.porTipo[seleccion.tipo].find((p) => p.id === seleccion.id) ?? null) : null),
@@ -239,6 +311,13 @@ export function Puntos({
           alElegir={(id) => alSeleccionar({ tipo: t, id })}
         />
       ))}
+      <Aros
+        puntos={censurados}
+        terreno={terreno}
+        exag={exag}
+        visible={visibles.suelo}
+        material={materialAros}
+      />
       {anillo && (
         <mesh position={anillo} rotation={[Math.PI / 2, 0, 0]} renderOrder={5}>
           <torusGeometry args={[RADIO * 2.1, RADIO * 0.22, 10, 40]} />

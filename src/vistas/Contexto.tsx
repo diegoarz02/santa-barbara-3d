@@ -6,6 +6,7 @@ import type { Conexion, Foto, Geografia } from '../contexto/cargar.ts';
 import { useAlmacen } from '../estado/almacen.ts';
 import { Cargando } from '../ui/Cargando.tsx';
 import { Pestanas } from '../ui/Pestanas.tsx';
+import { PanelEscalado } from '../ui/PanelEscalado.tsx';
 import { useAncho } from '../ui/medidas.ts';
 import { Galeria } from './contexto/Galeria.tsx';
 import { PanelConexiones } from './contexto/Conexiones.tsx';
@@ -17,14 +18,14 @@ function Lugar() {
   const geo = useCarga(() => json<Geografia>('/datos/geografia.json'), []);
   const fotos = useCarga(() => json<{ fotos: Foto[] }>('/datos/fotos.json'), []);
   const suelo = useCarga(() => datos.suelo(), []);
-  const [ref, ancho] = useAncho<HTMLDivElement>(480);
+  const [ref, ancho] = useAncho<HTMLDivElement>(480, true);
   const alt = useMemo(() => {
     const a = suelo.valor?.puntos.map((p) => p.alt) ?? [];
     return a.length ? { lo: Math.round(Math.min(...a)), hi: Math.round(Math.max(...a)) } : null;
   }, [suelo.valor]);
   return (
     <div className="contexto__dos">
-      <section className="estacion__texto" aria-label="El lugar">
+      <PanelEscalado clase="estacion__texto" etiqueta="El lugar" tope={1.4}>
         <p>
           La mina de Santa Bárbara está en el distrito, la provincia y el departamento de Huancavelica, en los
           Andes centrales del Perú.
@@ -47,17 +48,17 @@ function Lugar() {
           Estar en esta zona no dice nada por sí solo sobre el suelo. Las cifras de esta web salen de las 114
           muestras de 2018 y de un modelo.
         </p>
-        <div ref={ref}>
+        <div ref={ref} className="lugar__mapas">
           {geo.valor ? (
             <Ubicacion g={geo.valor} ancho={ancho} />
           ) : (
             <Cargando texto="Cargando el mapa de ubicación…" />
           )}
         </div>
-      </section>
-      <section className="estacion__visual" aria-label="Fotos">
+      </PanelEscalado>
+      <PanelEscalado clase="estacion__visual" etiqueta="Fotos" tope={1.6}>
         {fotos.valor ? <Galeria fotos={fotos.valor.fotos} /> : <Cargando texto="Cargando las fotos…" />}
-      </section>
+      </PanelEscalado>
     </div>
   );
 }
@@ -68,7 +69,7 @@ function Noticias() {
   const c = ctx.valor?.contexto ?? null;
   return (
     <div className="contexto__dos">
-      <section className="estacion__texto" aria-label="Noticias">
+      <PanelEscalado clase="estacion__texto" etiqueta="Noticias" tope={1.4}>
         <h2>Titulares</h2>
         {!c ? (
           <Cargando texto="Cargando los titulares…" />
@@ -83,8 +84,8 @@ function Noticias() {
             </p>
           </>
         )}
-      </section>
-      <section className="estacion__visual" aria-label="Precios">
+      </PanelEscalado>
+      <PanelEscalado clase="estacion__visual" etiqueta="Precios" tope={1.6}>
         <h2>Precios de los metales</h2>
         <div ref={ref} className="sim">
           {!c || !ctx.valor ? (
@@ -105,7 +106,7 @@ function Noticias() {
           )}
         </div>
         {ctx.error && <p role="alert">No se pudieron cargar las noticias ni los precios: {ctx.error}</p>}
-      </section>
+      </PanelEscalado>
     </div>
   );
 }
@@ -113,7 +114,7 @@ function Noticias() {
 function Fuentes() {
   return (
     <div className="contexto__dos contexto__dos--iguales">
-      <section className="estacion__texto" aria-label="El informe y los datos">
+      <PanelEscalado clase="estacion__texto" etiqueta="El informe y los datos" tope={1.4}>
         <dl className="fuentes">
           <dt>El informe</dt>
           <dd>
@@ -154,8 +155,8 @@ function Fuentes() {
             Método corren en tu navegador con parámetros fijos, y no reemplazan el ajuste del estudio.
           </dd>
         </dl>
-      </section>
-      <section className="estacion__visual" aria-label="Lo que esta web no es">
+      </PanelEscalado>
+      <PanelEscalado clase="estacion__visual" etiqueta="Lo que esta web no es" tope={1.6}>
         <h2>Lo que esta web no es</h2>
         <ul className="limites">
           <li>No es un mapa oficial ni un diagnóstico. Sale de 114 muestras de 2018 y de un modelo.</li>
@@ -171,7 +172,7 @@ function Fuentes() {
             Resultados.
           </li>
         </ul>
-      </section>
+      </PanelEscalado>
     </div>
   );
 }
@@ -180,14 +181,14 @@ function Conexiones() {
   const ctx = useCarga(() => cargarContexto(), []);
   const lista = useCarga(() => json<{ conexiones: Conexion[] }>('/datos/conexiones.json'), []);
   return (
-    <section className="contexto__una estacion__visual" aria-label="Conexiones">
+    <PanelEscalado clase="contexto__una estacion__visual" etiqueta="Conexiones" tope={1.6}>
       {lista.valor ? (
         <PanelConexiones conexiones={lista.valor.conexiones} ctx={ctx.valor?.contexto ?? null} />
       ) : (
         <Cargando texto="Cargando las conexiones…" />
       )}
       {ctx.valor && <EstadoCopia c={ctx.valor.contexto} origen={ctx.valor.origen} />}
-    </section>
+    </PanelEscalado>
   );
 }
 

@@ -6,6 +6,7 @@ import { useAlmacen } from '../../estado/almacen.ts';
 import { Marco } from './Marco.tsx';
 import { textoMedida } from './hilo.ts';
 import { lecturaE1 } from '../../lectura/metodo.ts';
+import { MapaPuntos } from './MapaPuntos.tsx';
 
 export default function E1Datos() {
   const metal = useAlmacen((a) => a.metal);
@@ -73,31 +74,34 @@ export default function E1Datos() {
         </>
       }
       derecha={
-        <figure className="barras">
-          <figcaption>Porcentaje de los {n} puntos con «menor que el límite», por elemento</figcaption>
-          <ul>
-            {filas.map((f) => (
-              <li
-                key={f.a}
-                className={`barras__fila${f.modelado ? ' barras__fila--modelado' : ''}${f.a === metal ? ' barras__fila--elegido' : ''}`}
-                aria-current={f.a === metal ? 'true' : undefined}
-              >
-                <span className="barras__nombre">
-                  {NOMBRES_METAL[f.a]} <small>{f.modelado ? 'modelado' : 'solo datos'}</small>
-                </span>
-                <span className="barras__pista" aria-hidden="true">
-                  <i style={{ width: `${f.pct}%` }} />
-                </span>
-                <span className="barras__valor cifra">
-                  {f.pct.toFixed(0)} %{' '}
-                  <small>
-                    ({f.cen} de {n})
-                  </small>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </figure>
+        <div className="e1-doble">
+          <figure className="barras">
+            <figcaption>Porcentaje de los {n} puntos con «menor que el límite», por elemento</figcaption>
+            <ul>
+              {filas.map((f) => (
+                <li
+                  key={f.a}
+                  className={`barras__fila${f.modelado ? ' barras__fila--modelado' : ''}${f.a === metal ? ' barras__fila--elegido' : ''}`}
+                  aria-current={f.a === metal ? 'true' : undefined}
+                >
+                  <span className="barras__nombre">
+                    {NOMBRES_METAL[f.a]} <small>{f.modelado ? 'modelado' : 'solo datos'}</small>
+                  </span>
+                  <span className="barras__pista" aria-hidden="true">
+                    <i style={{ width: `${f.pct}%` }} />
+                  </span>
+                  <span className="barras__valor cifra">
+                    {f.pct.toFixed(0)} %{' '}
+                    <small>
+                      ({f.cen} de {n})
+                    </small>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </figure>
+          <MapaPuntos puntos={suelo.valor.puntos} metal={metal} />
+        </div>
       }
     />
   );

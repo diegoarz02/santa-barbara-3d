@@ -317,3 +317,7 @@
 .contexto__dos--iguales .estacion__visual {
   align-self: start;
 }
+
+.panel-esc > .lugar__mapas {
+  margin-top: auto;
+}

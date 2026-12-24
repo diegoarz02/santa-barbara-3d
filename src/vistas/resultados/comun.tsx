@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Plegable } from '../../ui/Plegable.tsx';
 import { useTelefono } from '../../ui/medidas.ts';
+import { PanelEscalado } from '../../ui/PanelEscalado.tsx';
 import type { Metal } from '../../datos/tipos.ts';
 import type { FilaCob } from './graficos.tsx';
 
@@ -40,12 +41,12 @@ export function Pagina({
     );
   return (
     <>
-      <section className="estacion__texto" aria-label="Explicación">
+      <PanelEscalado clase="estacion__texto" etiqueta="Explicación" tope={1.4}>
         {texto}
-      </section>
-      <section className="estacion__visual" aria-label="Figura">
+      </PanelEscalado>
+      <PanelEscalado clase="estacion__visual" etiqueta="Figura">
         {visual}
-      </section>
+      </PanelEscalado>
     </>
   );
 }

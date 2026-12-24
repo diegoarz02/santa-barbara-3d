@@ -111,6 +111,7 @@ export default function Superficie3D({ sup, modo, trayectoria, inicio, alto, des
     >
       <Canvas
         frameloop="demand"
+        resize={{ offsetSize: true }}
         dpr={[1, 1.5]}
         camera={{ fov: 34, near: 0.1, far: 80, position: [1, 5, 6] }}
         gl={{ antialias: true }}
