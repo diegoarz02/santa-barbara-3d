@@ -338,3 +338,39 @@
     overflow-y: auto;
   }
 }
+
+/* ---------- lectura: lo que ves, qué significa, ojo ---------- */
+.lectura {
+  display: grid;
+  gap: 4px;
+  min-height: 7.2rem;
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--borde);
+  border-left: 3px solid var(--texto-2);
+  border-radius: var(--radio);
+  background: #14171a;
+  font-size: 0.9rem;
+  line-height: 1.42;
+}
+
+.lectura__linea {
+  margin: 0;
+}
+
+.lectura__linea b {
+  color: var(--texto);
+  font-weight: 600;
+}
+
+.lectura__linea--ojo {
+  color: var(--texto-2);
+}
+
+.lectura__linea--calculo {
+  color: var(--texto-2);
+}
+
+.lectura[data-estado='limite'] {
+  border-left-color: var(--acento-claro);
+}

@@ -3,6 +3,8 @@ import { Link, useLocation } from '../../ui/enrutador.tsx';
 import { ESTACIONES } from './estaciones.ts';
 import { useHilo } from './hilo.ts';
 import { BotonEnlace } from '../../ui/controles.tsx';
+import { Lectura } from '../../lectura/Lectura.tsx';
+import type { Lectura as TipoLectura } from '../../lectura/tipos.ts';
 
 interface Props {
   n: number;
@@ -10,10 +12,12 @@ interface Props {
   hilo: (h: NonNullable<ReturnType<typeof useHilo>>) => ReactNode;
   izquierda: ReactNode;
   derecha: ReactNode;
+  /** Lectura del control que se tocó. Se muestra debajo de la demostración. */
+  lectura?: TipoLectura | null;
 }
 
 /** Marco común de las estaciones: una página por estación, con el recorrido y el hilo de la muestra. */
-export function Marco({ n, hilo, izquierda, derecha }: Props) {
+export function Marco({ n, hilo, izquierda, derecha, lectura }: Props) {
   const e = ESTACIONES[n - 1]!;
   const { search } = useLocation();
   const h = useHilo();
@@ -37,6 +41,7 @@ export function Marco({ n, hilo, izquierda, derecha }: Props) {
         </section>
         <section className="estacion__visual" aria-label="Demostración">
           {derecha}
+          {lectura !== undefined && <Lectura lectura={lectura} />}
         </section>
       </div>
       <footer className="estacion__pie">

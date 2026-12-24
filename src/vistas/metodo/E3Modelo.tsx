@@ -9,6 +9,7 @@ import { Marco } from './Marco.tsx';
 import { Pestanas } from '../../ui/Pestanas.tsx';
 import { textoMedida } from './hilo.ts';
 import { Boton, Deslizador } from '../../ui/controles.tsx';
+import { lecturaE3 } from '../../lectura/metodo.ts';
 
 const NOMBRE_PARAM: Record<string, string> = {
   sigma_tot: 'Desviación total σtot',
@@ -91,13 +92,23 @@ export default function E3Modelo() {
   const sn2 = sTot * sTot * (1 - rho);
   const compuesto = sn2 * Math.exp(2 * logK);
 
+  const lectura = lecturaE3({
+    nombre: NOMBRES_METAL[metal].toLowerCase(),
+    sTot,
+    rho,
+    logK,
+    enEstimado: !(ajuste && ajuste.metal === metal),
+  });
+
   return (
     <Marco
       n={3}
+      lectura={lectura}
       hilo={(h) => (
         <>
-          El mercurio de {h.punto.nombre} (<b className="cifra">{textoMedida(h.hg)}</b>) es una realización
-          del nivel de datos: el valor medio de la zona, más el campo espacial, más el ruido de medición.
+          El {NOMBRES_METAL[metal].toLowerCase()} de {h.punto.nombre} (
+          <b className="cifra">{textoMedida(h.valor(metal))}</b>) es una realización del nivel de datos: el
+          valor medio de la zona, más el campo espacial, más el ruido de medición.
         </>
       )}
       izquierda={

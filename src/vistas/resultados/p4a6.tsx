@@ -19,6 +19,8 @@ import { MapaPlano } from '../../laboratorios/MapaPlano.tsx';
 import { Pagina, dec, pct } from './comun.tsx';
 import { FiguraConTabla, Intervalos } from './graficos.tsx';
 import { Boton, Conmutador, Deslizador } from '../../ui/controles.tsx';
+import { Lectura } from '../../lectura/Lectura.tsx';
+import { lecturaArea, lecturaCosto } from '../../lectura/resultados.ts';
 
 const nombreEstandar = (e: 'agricola' | 'residencial') => (e === 'agricola' ? 'agrícola' : 'residencial');
 
@@ -146,6 +148,17 @@ export function AreaSobre() {
     });
   }, [cargada, estandar]);
   const elegido = filas.find((f) => f.metal === metal);
+  const lectura = elegido
+    ? lecturaArea({
+        nombre: NOMBRES_METAL[metal],
+        estandar: nombreEstandar(estandar),
+        clasificada: elegido.clasificada,
+        esperada: elegido.esperada,
+        mediana: elegido.med,
+        lo: elegido.lo,
+        hi: elegido.hi,
+      })
+    : null;
   return (
     <Pagina
       texto={
@@ -165,13 +178,6 @@ export function AreaSobre() {
               se resumen con la mediana y el intervalo del 95 %.
             </li>
           </ul>
-          {elegido && (
-            <p>
-              Con el estándar {nombreEstandar(estandar)}, el {NOMBRES_METAL[metal].toLowerCase()} tiene{' '}
-              {pct(elegido.clasificada)} de celdas clasificadas, un área esperada de {pct(elegido.esperada)} y
-              una mediana de {pct(elegido.med)}, con intervalo de {pct(elegido.lo)} a {pct(elegido.hi)}.
-            </p>
-          )}
           <p className="nota">
             El estándar agrícola se aplica como referencia a toda la malla, que incluye botaderos y relaves.
             Superar un estándar no equivale a un daño a la salud.
@@ -215,6 +221,7 @@ export function AreaSobre() {
                   ))}
                 </tbody>
               </table>
+              <Lectura lectura={lectura} />
             </>
           )}
         </div>
@@ -263,6 +270,16 @@ export function CostoError() {
     .domain([0, 1])
     .range([alto - m.b, m.t]);
   const actual = p ? fraccionSobre(p, t) : 0;
+  const lectura = p
+    ? lecturaCosto({
+        nombre: nombre,
+        estandar: nombreEstandar(estandar),
+        umbral: t,
+        razon: textoRazon(r),
+        aviso: actual,
+        avisoBase: fraccionSobre(p, 0.5),
+      })
+    : null;
   const trazo = [...curva]
     .sort((a, b) => a.t - b.t)
     .map((c, k) => `${k === 0 ? 'M' : 'L'}${x(c.t)} ${y(c.f)}`)
@@ -412,6 +429,7 @@ export function CostoError() {
               />
             </div>
           )}
+          <Lectura lectura={lectura} />
         </div>
       }
     />

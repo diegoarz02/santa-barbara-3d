@@ -16,6 +16,8 @@ import { useAncho } from '../../ui/medidas.ts';
 import { Contorno } from './Contorno.tsx';
 import { Marco } from './Marco.tsx';
 import { Boton, Casilla, Conmutador, Deslizador } from '../../ui/controles.tsx';
+import { Lectura } from '../../lectura/Lectura.tsx';
+import { lecturaCadenas, lecturaComparacion, lecturaTrayectoria } from '../../lectura/metodo.ts';
 
 const fmtE = (v: number) =>
   !Number.isFinite(v)
@@ -68,6 +70,16 @@ function UnaTrayectoria({ sup }: { sup: SuperficieHMC }) {
       .x((_, i) => xs(i))
       .y((v) => ys(v))(dHs) ?? '';
   const fuera = dHs.some((v) => !Number.isFinite(v) || Math.abs(v) > tope);
+  const final = r.t.q[r.t.q.length - 1]!;
+  const distancia = Math.hypot((final[0] - q0[0]) / sup.sd[0], (final[1] - q0[1]) / sup.sd[1]);
+  const lectura = lecturaTrayectoria({
+    eps,
+    pasos,
+    dH: r.dH,
+    prob: r.prob,
+    acepta: r.acepta,
+    distancia,
+  });
 
   return (
     <div ref={ref} className="sim">
@@ -192,6 +204,7 @@ function UnaTrayectoria({ sup }: { sup: SuperficieHMC }) {
           acepta.
         </p>
       )}
+      <Lectura lectura={lectura} />
     </div>
   );
 }
@@ -299,6 +312,12 @@ function Comparacion({ sup }: { sup: SuperficieHMC }) {
       ]
     : [];
 
+  const lectura = res
+    ? lecturaComparacion({
+        hmc: { aceptacion: res.hmc.aceptacion, ess: res.hmc.ess[1], evaluaciones: res.hmc.evaluaciones },
+        met: { aceptacion: res.met.aceptacion, ess: res.met.ess[1], evaluaciones: res.met.evaluaciones },
+      })
+    : null;
   const altoAcf = 84;
   const xa = scaleLinear()
     .domain([0, 40])
@@ -433,6 +452,7 @@ function Comparacion({ sup }: { sup: SuperficieHMC }) {
           </svg>
         </>
       )}
+      <Lectura lectura={lectura} />
     </div>
   );
 }
@@ -450,6 +470,13 @@ function CadenasReales() {
     { id: 'sigma_tot', titulo: 'Variabilidad total σtot', datos: c.sigma_tot },
     { id: 'ell_E', titulo: 'Escala este-oeste ℓE (km)', datos: c.ell_E },
   ] as const;
+  const lectura = lecturaCadenas({
+    nombre: 'arsénico',
+    cadenas: cad.valor.cadenas_por_metal,
+    rhatMax: c.rhat_max,
+    essMin: Math.min(c.ess_bulk_min, c.ess_tail_min),
+    divergencias: c.divergencias,
+  });
   const colores = ['#78a5b5', '#e8c26a', '#b54b60', '#8a949e'];
   const alto = 100;
   const x = scaleLinear()
@@ -530,6 +557,7 @@ function CadenasReales() {
           </tr>
         </tbody>
       </table>
+      <Lectura lectura={lectura} />
     </div>
   );
 }

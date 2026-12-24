@@ -1,9 +1,12 @@
 import { useMemo } from 'react';
 import { scaleLinear } from 'd3-scale';
+import { datos, useCarga } from '../../datos/instancia.ts';
 import { NOMBRES_METAL } from '../../datos/tipos.ts';
 import type { Metal, Resultados } from '../../datos/tipos.ts';
 import { useAlmacen } from '../../estado/almacen.ts';
 import { useAncho } from '../../ui/medidas.ts';
+import { Lectura } from '../../lectura/Lectura.tsx';
+import { lecturaCalibracion, lecturaChequeo, lecturaConvergencia } from '../../lectura/metodo.ts';
 
 const ESTAD: Record<string, string> = {
   median_log: 'Mediana del logaritmo',
@@ -43,6 +46,15 @@ export function Chequeo({ r }: { r: Resultados }) {
     [r],
   );
   const estads = ['median_log', 'sd_log', 'max_log', 'pct_censored'];
+  const lectura = lecturaChequeo({
+    nombre: NOMBRES_METAL[metal].toLowerCase(),
+    estadisticos: filas
+      .filter((f) => f.metal === metal)
+      .map((f) => ({
+        nombre: (ESTAD[f.estad] ?? f.estad).toLowerCase().replace('del logaritmo', 'del log'),
+        ok: f.ok,
+      })),
+  });
   const col = ancho >= 460 ? 2 : 1;
   const w = Math.floor((ancho - (col - 1) * 12) / col);
   const fila = 17;
@@ -149,16 +161,12 @@ export function Chequeo({ r }: { r: Resultados }) {
             ))}
         </tbody>
       </table>
-      <p className="nota">
-        Los demás metales pasan. El cadmio no: el modelo no reproduce su mediana ni su dispersión. Se muestra
-        tal cual.
-      </p>
+      <Lectura lectura={lectura} />
     </div>
   );
 }
 
 export function Calibracion({ r }: { r: Resultados }) {
-  const metal = useAlmacen((a) => a.metal);
   const [ref, anchoCaja] = useAncho<HTMLDivElement>(520);
   const ancho = Math.max(280, anchoCaja);
   const filas = r.sbc.parametros.filas.map((f) => ({
@@ -175,6 +183,10 @@ export function Calibracion({ r }: { r: Resultados }) {
     sigma_n: 'Ruido σn',
     beta0: 'Intercepto β0',
   };
+  const lectura = lecturaCalibracion({
+    parametros: filas.map((f) => ({ nombre: (nombres[f.id] ?? f.id).toLowerCase(), p: f.p })),
+  });
+  const mala = filas.find((f) => f.p < 0.01);
   const col = ancho >= 440 ? 3 : 2;
   const w = Math.floor((ancho - (col - 1) * 10) / col);
   const alto = 92;
@@ -227,24 +239,36 @@ export function Calibracion({ r }: { r: Resultados }) {
         })}
       </div>
       <p className="leyenda-var">
-        Esta prueba usa datos simulados, no los del {NOMBRES_METAL[metal].toLowerCase()}: no cambia con el
-        metal.
+        Cada barra cuenta en cuántas de las {filas[0]?.n ?? 0} réplicas la verdad cayó en ese décimo de la
+        posterior. Línea de puntos: lo esperado si todo calza (
+        {filas[0] ? filas[0].n / filas[0].cuentas.length : 0} por barra).
       </p>
-      <p className="leyenda-var">
-        Cada barra cuenta en cuántas de las 200 réplicas la verdad cayó en ese décimo de la posterior. Línea
-        de puntos: lo esperado si todo calza (20 por barra).
-      </p>
-      <p className="nota">
-        Cuatro parámetros salen uniformes. El intercepto no (p = 3×10⁻⁶). La causa conocida: el simulador y el
-        ajuste usaron centros distintos para el prior del intercepto. Es un defecto de la prueba, no se
-        atribuye a otra cosa.
-      </p>
+      {mala?.id === 'beta0' && (
+        <p className="nota">
+          La causa conocida: el simulador y el ajuste usaron centros distintos para el prior del intercepto.
+          Es un defecto de la prueba, no se atribuye a otra cosa.
+        </p>
+      )}
+      <Lectura lectura={lectura} />
     </div>
   );
 }
 
 export function Convergencia({ r }: { r: Resultados }) {
   const metal = useAlmacen((a) => a.metal);
+  const fila = r.convergencia.filas.find((f) => f[0] === metal);
+  const cadenas = useCarga(() => datos.cadenas(), []).valor?.cadenas_por_metal;
+  const lectura =
+    fila && cadenas
+      ? lecturaConvergencia({
+          nombre: NOMBRES_METAL[metal].toLowerCase(),
+          rhat: Number(fila[1]),
+          essBulk: Number(fila[2]),
+          essTail: Number(fila[3]),
+          divergencias: Number(fila[4]),
+          cadenas,
+        })
+      : null;
   return (
     <div className="sim">
       <table className="tabla tabla--chica">
@@ -292,9 +316,10 @@ export function Convergencia({ r }: { r: Resultados }) {
         </tbody>
       </table>
       <p className="nota">
-        Los ajustes principales no tienen divergencias. Las 133 divergencias vienen de las 200 réplicas
-        simuladas, no de los ajustes principales.
+        Las {r.sbc.divergencias} divergencias de la segunda tabla vienen de las réplicas simuladas, no de los
+        ajustes principales.
       </p>
+      <Lectura lectura={lectura} />
     </div>
   );
 }

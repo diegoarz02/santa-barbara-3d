@@ -68,7 +68,7 @@ export function MapaPlanoRespaldo(p: Props) {
     <div className="plano">
       <div className="plano__izq">
         <h2>Mapa plano</h2>
-        <p className="plano__aviso" role="status">
+        <p className="plano__aviso">
           Este navegador no puede dibujar el relieve en 3D. Aquí está el mismo mapa en plano, con los mismos
           puntos.
         </p>

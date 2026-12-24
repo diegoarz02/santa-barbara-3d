@@ -11,6 +11,7 @@ import { Formula } from '../../ui/Formula.tsx';
 import { useAncho } from '../../ui/medidas.ts';
 import { MapaPlano } from '../../laboratorios/MapaPlano.tsx';
 import { Marco } from './Marco.tsx';
+import { lecturaE7 } from '../../lectura/metodo.ts';
 
 type MetalMapas = 'Cd' | 'As';
 const COL = 31;
@@ -69,12 +70,19 @@ export default function E7Prediccion() {
       for (let t = j - 1; t >= 0 && Math.abs(xd(arr[t]!.f) - xd(f)) < 7; t--) nivel++;
       return { f, i, nivel };
     });
+  const lectura = lecturaE7({
+    mapa: sel + 1,
+    fraccion: calc.fracciones[sel]!,
+    fracciones: calc.fracciones,
+    archivada: cuantil(a4000, 0.5),
+  });
   const anchoMapa = Math.min(84, Math.floor((ancho - 24) / 4));
   const anchoMini = Math.floor((ancho - 29 * 2) / 30);
 
   return (
     <Marco
       n={7}
+      lectura={lectura}
       hilo={(h) => (
         <>
           En el mapa de probabilidad, la celda de {h.punto.nombre} tiene{' '}

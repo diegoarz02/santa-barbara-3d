@@ -6,6 +6,7 @@ import { Marco } from './Marco.tsx';
 import { textoMedida } from './hilo.ts';
 import { useAncho } from '../../ui/medidas.ts';
 import { Deslizador } from '../../ui/controles.tsx';
+import { lecturaE2 } from '../../lectura/metodo.ts';
 
 const N = 300;
 const X0 = -1;
@@ -124,9 +125,19 @@ export default function E2Limite() {
   }, [y, pct]);
 
   const alto = 104;
+  const lectura = lecturaE2({
+    pct,
+    ocultos: r.ocultos,
+    n: N,
+    mediaVerdad: r.mediaV,
+    sdVerdad: r.sdV,
+    mediaL2: r.mediaS,
+    sdL2: r.sdS,
+  });
   return (
     <Marco
       n={2}
+      lectura={lectura}
       hilo={(h) => (
         <>
           El cadmio de {h.punto.nombre} es <b className="cifra">{textoMedida(h.cd)}</b>. El laboratorio no

@@ -184,7 +184,7 @@ export function Intro({
   const fmt = (v: number) => (v >= 1 ? String(v) : v.toFixed(1));
 
   return (
-    <section className="intro" role="region" aria-label="Introducción" aria-live="polite">
+    <section className="intro" role="region" aria-label="Introducción">
       {!reducido && paso < 2 && <div key={paso} className="intro__tiempo" aria-hidden="true" />}
       <header>
         <small>{paso + 1} de 3</small>
@@ -216,7 +216,7 @@ export function Intro({
             cuánta incertidumbre quitaría: el mapa se oscurece un poco alrededor del punto. Prueba un lugar
             lejos de los puntos ya medidos.
           </p>
-          <p className="intro__resultado" role="status">
+          <p className="intro__resultado">
             {fallo ? (
               'No se pudo calcular la incertidumbre en este navegador.'
             ) : reduccion === null ? (

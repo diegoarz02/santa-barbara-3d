@@ -13,6 +13,9 @@ import { Conmutador, Deslizador } from '../ui/controles.tsx';
 import { opcionesMetal } from '../ui/opcionesMetal.ts';
 import { cambioPuntos, conc, dec, pct, pctDe } from '../ui/formato.ts';
 import type { PuntoMapa } from './MapaPlano.tsx';
+import { Lectura } from '../lectura/Lectura.tsx';
+import { lecturaInvisibles } from '../lectura/laboratorios.ts';
+import { calculando } from '../lectura/tipos.ts';
 
 const METALES_LAB: Metal[] = ['As', 'Hg', 'Pb'];
 
@@ -107,6 +110,25 @@ export function DatosInvisibles({ metalInicial, alCerrar }: { metalInicial: Meta
       ] as const)
     : null;
   const nombre = NOMBRES_METAL[metal].toLowerCase();
+  const lectura = useMemo(
+    () =>
+      res
+        ? lecturaInvisibles({
+            nivel,
+            nOcultos: res.nOcultos,
+            nPuntos: modelo.valor?.metales[metal].y.length ?? 114,
+            limite: res.limite,
+            estandar: res.estandar,
+            oculto: { censurado: res.censurado.pctClase, l2: res.l2.pctClase, kriging: res.kriging.pctClase },
+            completo: {
+              censurado: res.referencias.censurado.pctClase,
+              l2: res.referencias.l2.pctClase,
+              kriging: res.referencias.kriging.pctClase,
+            },
+          })
+        : calculando(),
+    [res, nivel, modelo.valor, metal],
+  );
 
   return (
     <Modal titulo="Datos invisibles" alCerrar={alCerrar}>
@@ -193,30 +215,13 @@ export function DatosInvisibles({ metalInicial, alCerrar }: { metalInicial: Meta
             paleta={PALETA_PROBABILIDAD}
             marcas={['0', '0.5', '1']}
           />
-          {res && (
+          {res && res.nOcultos > 0 && (
             <p className="lab__resumen">
-              {res.nOcultos === 0 ? (
-                'Sin datos ocultos, los dos GP coinciden. El kriging puede diferir porque es otro método.'
-              ) : (
-                <>
-                  Todo lo que queda bajo <b className="cifra">{conc(res.limite)} mg/kg</b> pasa a ser «menor
-                  que»: <b className="cifra">{res.nOcultos}</b> de 114 puntos (anillos vacíos en los mapas).
-                </>
-              )}
+              Anillos vacíos: puntos ocultos. Lo menor que <b className="cifra">{conc(res.limite)} mg/kg</b>{' '}
+              pasa a «menor que».
             </p>
           )}
-          {res && (
-            <p className="lab__nota">
-              Cada método se compara con su propio mapa con todos los datos. No es un error ni una validación:
-              ambos mapas salen del mismo modelo y de los mismos puntos.
-            </p>
-          )}
-          {res && res.limite / 2 > res.estandar && res.nOcultos > 0 && (
-            <p className="lab__aviso">
-              Con este nivel, L/2 = {conc(res.limite / 2)} mg/kg ya supera el estándar ({res.estandar} mg/kg).
-              El relleno con L/2 empuja el mapa del segundo y el tercer método hacia la excedencia.
-            </p>
-          )}
+          <Lectura lectura={lectura} />
           <section className="lab__archivo" aria-label="Cobertura archivada">
             <h3>Lo archivado: experimento con el modelo completo</h3>
             {archivado ? (

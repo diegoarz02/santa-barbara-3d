@@ -412,3 +412,15 @@
     justify-content: stretch;
   }
 }
+
+/* La lectura dentro de la leyenda no lleva marco propio: la leyenda ya es una tarjeta. */
+.leyenda .lectura {
+  min-height: 6.4rem;
+  margin: 8px 0 0;
+  padding: 8px 0 0;
+  border: 0;
+  border-top: 1px solid var(--borde);
+  border-radius: 0;
+  background: transparent;
+  font-size: 13.5px;
+}

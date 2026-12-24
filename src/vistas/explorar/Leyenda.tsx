@@ -9,7 +9,9 @@ import {
 } from '../../ui/paletas.ts';
 import { VELO_INICIO_KM } from '../../escena/velo.ts';
 import { AVISO_NO_OFICIAL } from '../../textos/capas.ts';
-import { marcaConc, pct } from '../../ui/formato.ts';
+import { marcaConc } from '../../ui/formato.ts';
+import { Lectura } from '../../lectura/Lectura.tsx';
+import type { Lectura as TipoLectura } from '../../lectura/tipos.ts';
 
 interface Props {
   capa: Capa;
@@ -18,8 +20,8 @@ interface Props {
   valorEstandar: number;
   concRango: [number, number];
   sdRango: [number, number];
-  /** Fracción de celdas con probabilidad mayor que 0.5; es la misma cifra que muestra Resultados. */
-  fraccionClasificada?: number | null;
+  /** Lectura del último control que se tocó. */
+  lectura: TipoLectura | null;
 }
 
 /** Marcas «redondas» (1, 2, 5, 10...) dentro de un rango de logaritmos. */
@@ -34,15 +36,7 @@ export function marcasLog(lo: number, hi: number, max = 4): Array<{ v: number; t
   return dentro.filter((_, i) => i % paso === 0).map((v) => ({ v, t: (Math.log(v) - lo) / (hi - lo) }));
 }
 
-export function Leyenda({
-  capa,
-  metal,
-  estandar,
-  valorEstandar,
-  concRango,
-  sdRango,
-  fraccionClasificada,
-}: Props) {
+export function Leyenda({ capa, metal, estandar, valorEstandar, concRango, sdRango, lectura }: Props) {
   const nombre = NOMBRES_METAL[metal].toLowerCase();
   const nombreEstandar = estandar === 'agricola' ? 'agrícola' : 'residencial';
   return (
@@ -95,13 +89,6 @@ export function Leyenda({
               </span>
             ))}
           </div>
-          {fraccionClasificada != null && (
-            <p className="leyenda__nota">
-              <span className="cifra">{pct(fraccionClasificada)}</span> de las celdas tiene probabilidad mayor
-              que 0.5.
-            </p>
-          )}
-          {capa === 'certeza' && <p className="leyenda__nota">Donde el modelo duda, el color se apaga.</p>}
         </>
       )}
       {capa !== 'satelite' && (
@@ -110,6 +97,7 @@ export function Leyenda({
           Trama: a más de {Math.round(VELO_INICIO_KM * 1000)} m de toda muestra el modelo extrapola.
         </p>
       )}
+      <Lectura lectura={lectura} />
       <p className="leyenda__aviso">{AVISO_NO_OFICIAL}</p>
     </section>
   );

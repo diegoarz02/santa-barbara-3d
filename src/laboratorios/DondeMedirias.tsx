@@ -12,6 +12,8 @@ import { PALETA_INCERTIDUMBRE } from '../ui/paletas.ts';
 import type { PuntoMapa } from './MapaPlano.tsx';
 import { Boton, Conmutador } from '../ui/controles.tsx';
 import { opcionesMetal } from '../ui/opcionesMetal.ts';
+import { Lectura } from '../lectura/Lectura.tsx';
+import { lecturaDonde } from '../lectura/laboratorios.ts';
 
 const MAX = 5;
 
@@ -27,6 +29,8 @@ export function DondeMedirias({ metalInicial, alCerrar }: { metalInicial: Metal;
   const [metal, setMetal] = useState<Metal>(metalInicial);
   const [estado, setEstado] = useState<EstadoDiseno | null>(null);
   const [colocadas, setColocadas] = useState<number[]>([]);
+  /** Cuánto aportó cada muestra, en el orden en que se puso. Se pierde al quitar una. */
+  const [aportes, setAportes] = useState<number[]>([]);
   const [voraz, setVoraz] = useState<RespuestaVoraz | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ancho, setAncho] = useState(anchoMapa);
@@ -53,6 +57,7 @@ export function DondeMedirias({ metalInicial, alCerrar }: { metalInicial: Metal;
     const t = window.setTimeout(() => {
       setRango(null);
       setColocadas([]);
+      setAportes([]);
       setVoraz(null);
       setEstado(null);
       calc.current?.disenoIniciar(metal).then(
@@ -112,9 +117,16 @@ export function DondeMedirias({ metalInicial, alCerrar }: { metalInicial: Metal;
         ? [...colocadas, celda]
         : colocadas;
     if (nuevas === colocadas) return;
+    const antes = colocadas.length ? (estado?.reduccionPct ?? 0) : 0;
+    const agrega = nuevas.length === colocadas.length + 1;
     setColocadas(nuevas);
+    if (!agrega) setAportes([]);
     calc.current?.disenoPoner(nuevas).then(
-      (e) => e && setEstado(e),
+      (e) => {
+        if (!e) return;
+        setEstado(e);
+        if (agrega) setAportes((a) => (a.length === colocadas.length ? [...a, e.reduccionPct - antes] : []));
+      },
       (er: Error) => setError(er.message),
     );
   }
@@ -126,6 +138,7 @@ export function DondeMedirias({ metalInicial, alCerrar }: { metalInicial: Metal;
   }
   function limpiar() {
     setColocadas([]);
+    setAportes([]);
     setVoraz(null);
     calc.current?.disenoPoner([]).then((e) => e && setEstado(e));
   }
@@ -138,6 +151,19 @@ export function DondeMedirias({ metalInicial, alCerrar }: { metalInicial: Metal;
   const redUsuario = estado && colocadas.length ? estado.reduccionPct : 0;
   const redVoraz = voraz ? voraz.reduccionPct[voraz.reduccionPct.length - 1]! : null;
   const nombre = NOMBRES_METAL[metal].toLowerCase();
+  const lectura = useMemo(
+    () =>
+      estado
+        ? lecturaDonde({
+            elegidas: colocadas.length,
+            maximo: MAX,
+            reduccion: redUsuario,
+            aportes,
+            voraz: redVoraz,
+          })
+        : null,
+    [estado, colocadas.length, redUsuario, aportes, redVoraz],
+  );
 
   return (
     <Modal titulo="¿Dónde medirías?" alCerrar={alCerrar}>
@@ -219,11 +245,11 @@ export function DondeMedirias({ metalInicial, alCerrar }: { metalInicial: Metal;
                 <small>{redVoraz === null ? 'pulsa «Comparar»' : 'baja la incertidumbre media'}</small>
               </div>
             </div>
+            <Lectura lectura={lectura} />
             <p className="lab__nota">
-              La búsqueda voraz elige, una por una, la muestra que más baja la incertidumbre media. Los puntos
-              pequeños con borde oscuro son los {puntosDatos.length} puntos de suelo ya medidos. La reducción
-              se mide sobre la desviación estándar predictiva media de la malla de 100 m, con los parámetros
-              fijos del ajuste completo.
+              Los puntos pequeños con borde oscuro son los {puntosDatos.length} puntos de suelo ya medidos. La
+              reducción se mide sobre la desviación estándar predictiva media de la malla de 100 m, con los
+              parámetros fijos del ajuste completo.
             </p>
             {archivada != null && (
               <p className="lab__nota">

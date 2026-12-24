@@ -10,6 +10,7 @@ import { useAncho } from '../../ui/medidas.ts';
 import { Marco } from './Marco.tsx';
 import { textoMedida, useHilo } from './hilo.ts';
 import { Boton, Deslizador } from '../../ui/controles.tsx';
+import { lecturaE5 } from '../../lectura/metodo.ts';
 
 type Caso = { tipo: 'nd'; L: number } | { tipo: 'det'; v: number; delta: number };
 
@@ -65,10 +66,27 @@ export default function E5Verosimilitud() {
     caso.tipo === 'nd' ? logPhi((b - mu) / sigma) : logVerosimilitudDetectado(caso.v, caso.delta, mu, sigma);
   const sust = caso.tipo === 'nd' ? logDensidadSustitucionL2(Math.log(caso.L), mu, sigma) : null;
   const marcas = [0.1, 1, 10, 100, 1000, 10000];
+  // El aporte anterior se guarda para poder decir si subió o bajó. Solo se compara dentro del mismo caso.
+  const clave = caso.tipo === 'nd' ? `nd${caso.L}` : `det${caso.v}`;
+  const [hist, setHist] = useState<{ clave: string; masa: number; anterior: number | null }>({
+    clave,
+    masa,
+    anterior: null,
+  });
+  if (hist.clave !== clave) setHist({ clave, masa, anterior: null });
+  else if (hist.masa !== masa) setHist({ clave, masa, anterior: hist.masa });
+  const masaAnterior = hist.clave === clave ? hist.anterior : null;
+  const lectura = lecturaE5({
+    tipo: caso.tipo,
+    limite: caso.tipo === 'nd' ? caso.L : null,
+    masa,
+    masaAnterior,
+  });
 
   return (
     <Marco
       n={5}
+      lectura={lectura}
       hilo={(h) => (
         <>
           Para el cadmio, {h.punto.nombre} aporta la masa bajo <b className="cifra">{textoMedida(h.cd)}</b>.

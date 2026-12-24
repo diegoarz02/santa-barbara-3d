@@ -9,6 +9,7 @@ import { Boton, Conmutador } from './controles.tsx';
 import { IconoVista } from './Iconos.tsx';
 import type { VistaIcono } from './Iconos.tsx';
 import { opcionesMetal } from './opcionesMetal.ts';
+import { anunciar } from '../lectura/anuncios.ts';
 
 const Guia = lazy(() => import('../guia/Guia.tsx'));
 
@@ -101,6 +102,7 @@ export function Barra() {
         await navigator.share({ title: 'Santa Bárbara 3D', url });
       else await navigator.clipboard.writeText(url);
       setCopiado(true);
+      anunciar('Enlace copiado');
       window.setTimeout(() => setCopiado(false), 2200);
     } catch {
       /* la persona canceló */
@@ -172,7 +174,6 @@ export function Barra() {
           <Boton
             className="barra__compartir"
             onClick={compartir}
-            aria-live="polite"
             aria-label={copiado ? 'Enlace copiado' : 'Compartir esta vista'}
           >
             <span className="barra__txt">{copiado ? 'Enlace copiado' : 'Compartir'}</span>

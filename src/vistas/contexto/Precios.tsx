@@ -3,6 +3,8 @@ import { line as d3line } from 'd3-shape';
 import type { Precios } from '../../contexto/tipos.ts';
 import { FiguraConTabla } from '../resultados/graficos.tsx';
 import { mesDe } from './formato.ts';
+import { Lectura } from '../../lectura/Lectura.tsx';
+import { lecturaPrecios } from '../../lectura/resultados.ts';
 
 const COLORES = { cobre: '#DF8A52', oro: '#F5E599', plata: '#78A5B5' } as const;
 
@@ -71,43 +73,61 @@ function Serie({ p, k, ancho }: { p: Precios; k: number; ancho: number }) {
 }
 
 export function PanelPrecios({ p, ancho }: { p: Precios; ancho: number }) {
+  const series = p.series.flatMap((s) => {
+    const idx = s.valores.flatMap((v, i) => (v === null || !Number.isFinite(v) ? [] : [i]));
+    if (idx.length < 2) return [];
+    const a = idx[0]!;
+    const b = idx[idx.length - 1]!;
+    return [
+      {
+        nombre: s.nombre,
+        primero: s.valores[a]!,
+        ultimo: s.valores[b]!,
+        desde: mesDe(p.periodos[a]!),
+        hasta: mesDe(p.periodos[b]!),
+      },
+    ];
+  });
   return (
-    <FiguraConTabla
-      titulo="Precio mensual de los metales, últimos 24 meses"
-      grafico={
-        <div className="precios">
-          {p.series.map((_, k) => (
-            <Serie key={k} p={p} k={k} ancho={ancho} />
-          ))}
-        </div>
-      }
-      tabla={
-        <table className="tabla tabla--chica">
-          <caption>Promedio mensual (BCRP)</caption>
-          <thead>
-            <tr>
-              <th scope="col">Mes</th>
-              {p.series.map((s) => (
-                <th key={s.id} scope="col">
-                  {s.nombre} ({s.unidad})
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {p.periodos.map((per, i) => (
-              <tr key={per}>
-                <th scope="row">{mesDe(per)}</th>
+    <>
+      <FiguraConTabla
+        titulo="Precio mensual de los metales, últimos 24 meses"
+        grafico={
+          <div className="precios">
+            {p.series.map((_, k) => (
+              <Serie key={k} p={p} k={k} ancho={ancho} />
+            ))}
+          </div>
+        }
+        tabla={
+          <table className="tabla tabla--chica">
+            <caption>Promedio mensual (BCRP)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Mes</th>
                 {p.series.map((s) => (
-                  <td key={s.id} className="cifra">
-                    {s.valores[i] ?? 'sin dato'}
-                  </td>
+                  <th key={s.id} scope="col">
+                    {s.nombre} ({s.unidad})
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      }
-    />
+            </thead>
+            <tbody>
+              {p.periodos.map((per, i) => (
+                <tr key={per}>
+                  <th scope="row">{mesDe(per)}</th>
+                  {p.series.map((s) => (
+                    <td key={s.id} className="cifra">
+                      {s.valores[i] ?? 'sin dato'}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        }
+      />
+      <Lectura lectura={lecturaPrecios(series)} />
+    </>
   );
 }

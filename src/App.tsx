@@ -5,6 +5,7 @@ import { Cargando } from './ui/Cargando.tsx';
 import { Desplazables } from './ui/Desplazables.tsx';
 import { LimiteDeError } from './ui/LimiteDeError.tsx';
 import { useSincronizarUrl } from './estado/url.ts';
+import { RegionViva } from './lectura/Lectura.tsx';
 
 const Explorar = lazy(() => import('./vistas/Explorar.tsx'));
 const Metodo = lazy(() => import('./vistas/Metodo.tsx'));
@@ -15,6 +16,7 @@ export function App() {
   useSincronizarUrl();
   return (
     <>
+      <RegionViva />
       <Barra />
       <Desplazables />
       <main className="pagina">

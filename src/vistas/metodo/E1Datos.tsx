@@ -5,6 +5,7 @@ import { Cargando } from '../../ui/Cargando.tsx';
 import { useAlmacen } from '../../estado/almacen.ts';
 import { Marco } from './Marco.tsx';
 import { textoMedida } from './hilo.ts';
+import { lecturaE1 } from '../../lectura/metodo.ts';
 
 export default function E1Datos() {
   const metal = useAlmacen((a) => a.metal);
@@ -25,10 +26,18 @@ export default function E1Datos() {
   if (!suelo.valor || !labores.valor || !agua.valor || !sed.valor)
     return <Cargando texto="Cargando los datos…" />;
   const n = suelo.valor.puntos.length;
+  const fila = filas.find((f) => f.a === metal)!;
+  const lectura = lecturaE1({
+    nombre: NOMBRES_METAL[metal].toLowerCase(),
+    censurados: fila.cen,
+    n,
+    censuradosPorElemento: filas.map((f) => f.cen),
+  });
 
   return (
     <Marco
       n={1}
+      lectura={lectura}
       hilo={(h) => (
         <>
           {h.punto.nombre} es uno de los {n} puntos: mercurio <b className="cifra">{textoMedida(h.hg)}</b>,

@@ -1,7 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Cargando } from '../ui/Cargando.tsx';
 import { datos, useCarga } from '../datos/instancia.ts';
-import { fraccionSobre, probabilidadDe } from '../datos/resumen.ts';
 import { construirPuntos } from '../datos/puntos.ts';
 import { ANALITOS, NOMBRES_METAL } from '../datos/tipos.ts';
 import { escenaApi } from '../escena/api.ts';
@@ -18,6 +17,11 @@ import { celdaAUtm, celdaMasCercana } from '../datos/malla100.ts';
 import type { PasoIntro, SdVivo } from './explorar/introTipos.ts';
 import { ROTULO_TIPO } from '../datos/puntos.ts';
 import { Boton, Casilla, Conmutador } from '../ui/controles.tsx';
+import { sinFoco, useFocoExplorar } from '../lectura/foco.ts';
+import { lecturaCapa, lecturaPunto, lecturaPuntos, lecturaRelieve } from '../lectura/explorar.ts';
+import { porcentajeApagado, rangoConc, rangoSd, resumirMetal } from '../lectura/resumen.ts';
+import { calculando } from '../lectura/tipos.ts';
+import type { Lectura } from '../lectura/tipos.ts';
 
 const Escena = lazy(() => import('../escena/Escena.tsx'));
 const MapaPlanoRespaldo = lazy(() =>
@@ -31,11 +35,6 @@ const DatosInvisibles = lazy(() =>
 const DondeMedirias = lazy(() =>
   import('../laboratorios/DondeMedirias.tsx').then((m) => ({ default: m.DondeMedirias })),
 );
-
-const cuantil = (v: Float32Array, q: number) => {
-  const o = Float32Array.from(v).sort();
-  return o[Math.min(o.length - 1, Math.max(0, Math.floor(q * (o.length - 1))))]!;
-};
 
 /** Punto con el que arranca la ficha, el mismo que sigue el recorrido del método (SB11B). */
 const PUNTO_INICIAL: Seleccion = { tipo: 'suelo', id: 'L046' };
@@ -140,7 +139,7 @@ export default function Explorar() {
     if (!base.valor || preseleccionado) return;
     preseleccionado = true;
     if (!useAlmacen.getState().seleccion && !new URLSearchParams(window.location.search).has('punto'))
-      seleccionar(PUNTO_INICIAL);
+      sinFoco(() => seleccionar(PUNTO_INICIAL));
   }, [base.valor, seleccionar]);
 
   const iniciarIntro = useCallback(() => {
@@ -194,17 +193,55 @@ export default function Explorar() {
     return () => window.clearTimeout(t);
   }, [hayWebGL, base.valor, modelo.valor, iniciarIntro]);
 
-  const fraccion05 = useMemo(
-    () => (mapa.valor ? fraccionSobre(probabilidadDe(mapa.valor, estandar), 0.5) : null),
-    [mapa.valor, estandar],
-  );
   const rangos = useMemo(() => {
     if (!mapa.valor) return null;
-    return {
-      conc: [cuantil(mapa.valor.logMediana, 0.02), cuantil(mapa.valor.logMediana, 0.98)] as [number, number],
-      sd: [cuantil(mapa.valor.sd, 0.03), cuantil(mapa.valor.sd, 0.97)] as [number, number],
-    };
+    return { conc: rangoConc(mapa.valor.logMediana), sd: rangoSd(mapa.valor.sd) };
   }, [mapa.valor]);
+  const foco = useFocoExplorar();
+  const lectura = useMemo<Lectura>(() => {
+    if (!mapa.valor || !base.valor || !modelo.valor || !rangos) return calculando();
+    const resumen = resumirMetal(metal, mapa.valor, base.valor.dist, modelo.valor.metales[metal]);
+    const { conjunto } = base.valor;
+    if (foco === 'puntos')
+      return lecturaPuntos(visibles, {
+        suelo: conjunto.porTipo.suelo.length,
+        labores: conjunto.porTipo.labores.length,
+        agua: conjunto.porTipo.agua.length,
+        sedimento: conjunto.porTipo.sedimento.length,
+      });
+    if (foco === 'relieve') return lecturaRelieve(relieveExagerado);
+    if (foco === 'punto' && seleccion) {
+      const p = conjunto.porTipo[seleccion.tipo].find((x) => x.id === seleccion.id);
+      const suelo = seleccion.tipo === 'suelo' ? conjunto.suelo.get(seleccion.id) : undefined;
+      return lecturaPunto({
+        tipo: seleccion.tipo,
+        nombre: p?.nombre ?? seleccion.id,
+        metal,
+        estandar,
+        medida: suelo?.valores[metal],
+        valorEstandar: resumen.estandar[estandar],
+      });
+    }
+    return lecturaCapa({
+      capa,
+      metal,
+      estandar,
+      resumen,
+      apagado: capa === 'certeza' ? porcentajeApagado(mapa.valor.sd, rangos.sd) : null,
+    });
+  }, [
+    mapa.valor,
+    base.valor,
+    modelo.valor,
+    rangos,
+    foco,
+    metal,
+    capa,
+    estandar,
+    visibles,
+    relieveExagerado,
+    seleccion,
+  ]);
   const rangoLog = useMemo<[number, number]>(() => {
     const y = modelo.valor?.metales[metal].y.filter((v): v is number => v !== null) ?? [0, 1];
     return [Math.min(...y), Math.max(...y)];
@@ -292,7 +329,7 @@ export default function Explorar() {
         </Suspense>
       </div>
 
-      <div className="aviso-relieve" role="status">
+      <div className="aviso-relieve">
         {relieveExagerado ? 'Relieve exagerado 1.5 veces' : 'Relieve real'}
         <Boton onClick={() => setRelieveExagerado(!relieveExagerado)}>
           {relieveExagerado ? 'Ver relieve real' : 'Exagerar 1.5 veces'}
@@ -402,7 +439,7 @@ export default function Explorar() {
             valorEstandar={estandares[estandar]}
             concRango={rangos.conc}
             sdRango={vivo ? vivo.rango : rangos.sd}
-            fraccionClasificada={fraccion05}
+            lectura={lectura}
           />
         )}
       </div>

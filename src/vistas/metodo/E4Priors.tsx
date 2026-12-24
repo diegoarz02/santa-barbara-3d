@@ -23,6 +23,7 @@ import { Marco } from './Marco.tsx';
 import { Pestanas } from '../../ui/Pestanas.tsx';
 import { textoMedida } from './hilo.ts';
 import { Boton, Deslizador } from '../../ui/controles.tsx';
+import { lecturaE4 } from '../../lectura/metodo.ts';
 
 const N_SORTEOS = 20000;
 const fmtMg = (v: number) => (v >= 1000 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2));
@@ -186,11 +187,29 @@ export default function E4Priors() {
   const obs = archivado.calibrado.obs;
   const ancho = Math.max(260, anchoCaja);
   const criterios = (r: (typeof calc)['tuyo']) => [
-    { t: 'El percentil 99 predictivo llega al percentil 95 observado', ok: r.p99 >= obs.p95 },
-    { t: `Menos de 1 en 10 000 sorteos pasa de ${potencia10(6)} mg/kg`, ok: r.pSobreCota < 1e-4 },
-    { t: 'La mediana predictiva no pasa de 100 veces la observada', ok: r.mediana <= 100 * obs.mediana },
+    {
+      t: 'El percentil 99 predictivo llega al percentil 95 observado',
+      corto: 'el percentil 99 no llega al 95 observado',
+      ok: r.p99 >= obs.p95,
+    },
+    {
+      t: `Menos de 1 en 10 000 sorteos pasa de ${potencia10(6)} mg/kg`,
+      corto: `más de 1 en 10 000 sorteos pasa de ${potencia10(6)}`,
+      ok: r.pSobreCota < 1e-4,
+    },
+    {
+      t: 'La mediana predictiva no pasa de 100 veces la observada',
+      corto: 'la mediana pasa de 100 veces la observada',
+      ok: r.mediana <= 100 * obs.mediana,
+    },
   ];
   const crit = criterios(calc.tuyo);
+  const lectura = lecturaE4({
+    nombre: NOMBRES_METAL[metal].toLowerCase(),
+    tuyo: calc.tuyo,
+    calibrado: calc.calibrado,
+    criterios: crit.map((c) => ({ corto: c.corto, ok: c.ok })),
+  });
   const preset = (a: number, b: number, c: number) => {
     setSB0(a);
     setSB(b);
@@ -200,10 +219,13 @@ export default function E4Priors() {
   return (
     <Marco
       n={4}
+      lectura={lectura}
       hilo={(h) => (
         <>
-          Antes de ver {h.punto.nombre}, el prior ya permite mercurio entre décimas y miles de mg/kg. Después
-          aparece su valor, <b className="cifra">{textoMedida(h.hg)}</b>, y la posterior se ajusta.
+          Antes de ver {h.punto.nombre}, el prior calibrado del {NOMBRES_METAL[metal].toLowerCase()} da una
+          mediana de <b className="cifra">{fmtMg(calc.calibrado.mediana)}</b> y un percentil 99 de{' '}
+          <b className="cifra">{fmtMg(calc.calibrado.p99)}</b> mg/kg. Después aparece su valor,{' '}
+          <b className="cifra">{textoMedida(h.valor(metal))}</b>, y la posterior se ajusta.
         </>
       )}
       izquierda={

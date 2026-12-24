@@ -28,7 +28,7 @@ export function ListaNoticias({ noticias }: { noticias: Noticia[] }) {
 export function EstadoCopia({ c, origen }: { c: Contexto; origen: 'api' | 'respaldo' }) {
   const fallas = Object.entries(c.estado).filter(([, e]) => !e.ok);
   return (
-    <p className="leyenda-var" role="status">
+    <p className="leyenda-var">
       Copia del {fechaDe(c.generado)}
       {origen === 'respaldo' && ' (copia incluida en la web)'}.
       {fallas.length > 0 && (

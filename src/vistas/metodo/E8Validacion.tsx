@@ -8,6 +8,8 @@ import { Pestanas } from '../../ui/Pestanas.tsx';
 import { cobertura } from '../../ui/formato.ts';
 import { Calibracion, Chequeo, Convergencia } from '../comunes/Pruebas.tsx';
 import { Marco } from './Marco.tsx';
+import { Lectura } from '../../lectura/Lectura.tsx';
+import { lecturaCruzada } from '../../lectura/metodo.ts';
 
 const MODELO: Record<string, string> = {
   'intercept (detections)': 'Media de los detectados',
@@ -20,6 +22,16 @@ const MODELO: Record<string, string> = {
 function ValidacionCruzada({ r }: { r: Resultados }) {
   const metal = useAlmacen((a) => a.metal);
   const filas = r.validacion_cruzada.filas.filter((f) => f[0] === metal);
+  const lectura = lecturaCruzada({
+    nombre: NOMBRES_METAL[metal].toLowerCase(),
+    filas: filas.map((f) => ({
+      metodo: (MODELO[String(f[1])] ?? String(f[1])).toLowerCase(),
+      puntaje: Number(f[2]),
+      rmse: Number(f[3]),
+      cobertura: Number(f[6]),
+      censurado: f[1] === 'censored GP',
+    })),
+  });
   return (
     <div className="sim">
       <p className="nota">
@@ -52,10 +64,8 @@ function ValidacionCruzada({ r }: { r: Resultados }) {
           ))}
         </tbody>
       </table>
-      <p className="nota">
-        Un puntaje conjunto mayor es mejor. Las diferencias de RMSE entre métodos son pequeñas. La ventaja del
-        modelo censurado no está en el error de punto: está en cómo representa la incertidumbre.
-      </p>
+      <p className="nota">Un puntaje conjunto mayor es mejor.</p>
+      <Lectura lectura={lectura} />
     </div>
   );
 }
