@@ -195,6 +195,7 @@ export function Conclusiones({ r }: { r: Resultados }) {
   return (
     <Pagina
       plegable={false}
+      topeVisual={2.1}
       texto={
         <>
           <ol className="lista-pasos">

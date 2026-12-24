@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useRef, useState } from 'react';
 import { scaleLinear } from 'd3-scale';
 import { datos, useCarga } from '../../datos/instancia.ts';
 import { NOMBRES_METAL } from '../../datos/tipos.ts';
@@ -26,6 +26,8 @@ import { Boton, Deslizador } from '../../ui/controles.tsx';
 import { lecturaE4 } from '../../lectura/metodo.ts';
 
 const N_SORTEOS = 20000;
+/** Mientras se mueve un deslizador se usa una muestra más chica; al soltar se vuelve a la completa. */
+const N_VISTA_PREVIA = 5000;
 const fmtMg = (v: number) => (v >= 1000 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2));
 const COL = 31;
 const FIL = 61;
@@ -37,8 +39,9 @@ interface Obs {
 }
 
 function Histograma({ logs, obs, ancho }: { logs: Float64Array; obs: Obs; ancho: number }) {
-  const alto = 138;
-  const m = { l: 22, r: 22, t: 8, b: 30 };
+  const alto = 172;
+  // arriba queda una franja para los rótulos de las tres líneas observadas, fuera de las barras
+  const m = { l: 22, r: 22, t: 46, b: 30 };
   const lo = Math.log(0.01);
   const hi = Math.log(1e8);
   const x = scaleLinear()
@@ -92,24 +95,27 @@ function Histograma({ logs, obs, ancho }: { logs: Float64Array; obs: Obs; ancho:
         concentración (mg/kg), escala logarítmica
       </text>
       {[
-        { v: obs.mediana, t: 'mediana observada', c: '#eae6df' },
-        { v: obs.p95, t: 'percentil 95 observado', c: '#e8c26a' },
-        { v: obs.max, t: 'máximo observado', c: '#e8927f' },
-      ].map((l, i) => (
-        <g key={l.t}>
-          <line
-            x1={x(Math.log(l.v))}
-            x2={x(Math.log(l.v))}
-            y1={m.t}
-            y2={alto - m.b}
-            stroke={l.c}
-            strokeWidth="1.5"
-          />
-          <text x={x(Math.log(l.v)) + 3} y={m.t + 9 + 11 * i} fill={l.c} fontSize="12">
-            {l.t}
-          </text>
-        </g>
-      ))}
+        { v: obs.mediana, t: 'mediana observada', c: '#eae6df', fin: true },
+        { v: obs.p95, t: 'percentil 95 observado', c: '#e8c26a', fin: false },
+        { v: obs.max, t: 'máximo observado', c: '#e8927f', fin: false },
+      ].map((l, i) => {
+        const xl = x(Math.log(l.v));
+        const yTexto = 11 + 13 * i;
+        return (
+          <g key={l.t}>
+            <line x1={xl} x2={xl} y1={yTexto + 3} y2={alto - m.b} stroke={l.c} strokeWidth="1.5" />
+            <text
+              x={l.fin ? xl - 4 : xl + 4}
+              y={yTexto}
+              textAnchor={l.fin ? 'end' : 'start'}
+              fill={l.c}
+              fontSize="12"
+            >
+              {l.t}
+            </text>
+          </g>
+        );
+      })}
       <text x={ancho - m.r - 3} y={alto - m.b - 4} textAnchor="end" fill="#e8927f" fontSize="12">
         imposible (más de {potencia10(6)})
       </text>
@@ -125,6 +131,15 @@ export default function E4Priors() {
   const [sB, setSB] = useState(0.5);
   const [sS, setSS] = useState(0.7);
   const [semilla, setSemilla] = useState(0);
+  const [fino, setFino] = useState(true);
+  const reposo = useRef<number | undefined>(undefined);
+  /** Marca que se está moviendo un control: vista previa ahora y muestra completa 250 ms después. */
+  const mover = (poner: (v: number) => void) => (v: number) => {
+    poner(v);
+    setFino(false);
+    window.clearTimeout(reposo.current);
+    reposo.current = window.setTimeout(() => setFino(true), 250);
+  };
   const [pestana, setPestana] = useState('lab');
   const [ref] = useAncho<HTMLDivElement>(480);
   const [refHisto, anchoHisto] = useAncho<HTMLDivElement>(300);
@@ -132,14 +147,27 @@ export default function E4Priors() {
   const sitios = useMemo(() => (modelo.valor ? sitiosDe(modelo.valor) : null), [modelo.valor]);
   const campo = useMemo(() => new CampoPrior(20261223), []);
 
-  const calc = useMemo(() => {
+  // los dos priors de referencia no dependen de los deslizadores: se calculan una vez por metal
+  const referencias = useMemo(() => {
     if (!modelo.valor || !sitios) return null;
     const m0 = modelo.valor.metales[metal].m0;
     const correr = (p: ParametrosPrior) =>
       concentracionesImplicadas(p, m0, sitios.Z, sitios.bg, sitios.comp, NCOV, N_SORTEOS);
-    const tuyo: ParametrosPrior = { ...PRIOR_CALIBRADO, sdBeta0: sB0, sdBeta: sB, sdSigma: sS };
-    return { tuyo: correr(tuyo), inicial: correr(PRIOR_INICIAL), calibrado: correr(PRIOR_CALIBRADO) };
-  }, [modelo.valor, sitios, metal, sB0, sB, sS]);
+    return { inicial: correr(PRIOR_INICIAL), calibrado: correr(PRIOR_CALIBRADO) };
+  }, [modelo.valor, sitios, metal]);
+
+  // el sorteo del prior propio se recalcula con el valor «diferido»: el deslizador sigue la mano sin trabarse
+  const dB0 = useDeferredValue(sB0);
+  const dB = useDeferredValue(sB);
+  const dS = useDeferredValue(sS);
+  const tuyo = useMemo(() => {
+    if (!modelo.valor || !sitios) return null;
+    const m0 = modelo.valor.metales[metal].m0;
+    const p: ParametrosPrior = { ...PRIOR_CALIBRADO, sdBeta0: dB0, sdBeta: dB, sdSigma: dS };
+    const n = fino ? N_SORTEOS : N_VISTA_PREVIA;
+    return concentracionesImplicadas(p, m0, sitios.Z, sitios.bg, sitios.comp, NCOV, n);
+  }, [modelo.valor, sitios, metal, dB0, dB, dS, fino]);
+  const calc = useMemo(() => (referencias && tuyo ? { tuyo, ...referencias } : null), [referencias, tuyo]);
 
   const archivado = useMemo(() => {
     const r = res.valor;
@@ -167,8 +195,8 @@ export default function E4Priors() {
   }, [res.valor, metal]);
 
   const hiper = useMemo(
-    () => sortearHiperparametros({ ...PRIOR_CALIBRADO, sdSigma: sS }, 100 + semilla),
-    [sS, semilla],
+    () => sortearHiperparametros({ ...PRIOR_CALIBRADO, sdSigma: dS }, 100 + semilla),
+    [dS, semilla],
   );
   const mapa = useMemo(() => {
     const f = campo.superficie(
@@ -290,7 +318,7 @@ export default function E4Priors() {
                     min={0.2}
                     max={1.5}
                     paso={0.1}
-                    alCambiar={setSB0}
+                    alCambiar={mover(setSB0)}
                     formato={(v) => v.toFixed(1)}
                   />
                   <Deslizador
@@ -303,7 +331,7 @@ export default function E4Priors() {
                     min={0.2}
                     max={1.5}
                     paso={0.1}
-                    alCambiar={setSB}
+                    alCambiar={mover(setSB)}
                     formato={(v) => v.toFixed(1)}
                   />
                   <Deslizador
@@ -316,7 +344,7 @@ export default function E4Priors() {
                     min={0.2}
                     max={1.5}
                     paso={0.1}
-                    alCambiar={setSS}
+                    alCambiar={mover(setSS)}
                     formato={(v) => v.toFixed(1)}
                   />
                 </div>

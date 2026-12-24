@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
+import { factorPantalla } from './escalaPantalla.ts';
 
 interface Props {
   /** Clase del panel (por ejemplo `estacion__visual`). */
@@ -16,7 +17,7 @@ interface Props {
  * y la caja se desplaza como siempre. En pantallas donde la caja crece con su contenido (teléfono, tableta
  * en vertical) no cambia nada.
  */
-export function PanelEscalado({ clase, etiqueta, tope = 1.6, children }: Props) {
+export function PanelEscalado({ clase, etiqueta, tope: topeBase = 1.6, children }: Props) {
   const caja = useRef<HTMLElement>(null);
   const dentro = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -28,6 +29,7 @@ export function PanelEscalado({ clase, etiqueta, tope = 1.6, children }: Props) 
     let ocupado = false;
     let pendiente = false;
     let asentada = '';
+    const chica = window.matchMedia('(max-width: 899px), (max-height: 500px) and (pointer: coarse)');
 
     const medir = () => {
       const cs = getComputedStyle(c);
@@ -39,13 +41,17 @@ export function PanelEscalado({ clase, etiqueta, tope = 1.6, children }: Props) 
     };
     const huella = () => {
       const { alto, natural } = medir();
-      return `${c.clientWidth}x${alto}|${natural}`;
+      return `${c.clientWidth}x${alto}|${natural}|${factorPantalla()}`;
     };
     const aplicar = (e: number) => d.style.setProperty('--esc', e.toFixed(3));
     // Los gráficos recalculan su ancho cuando cambia la escala, así que se espera a que se acomoden y se
     // comprueba que sigue cabiendo; si no cabe, se baja un poco.
-    const esperar = () =>
-      new Promise<void>((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok())));
+    const esperar = (cuadros = 2) =>
+      new Promise<void>((ok) => {
+        const paso = (k: number) => (k <= 0 ? ok() : requestAnimationFrame(() => paso(k - 1)));
+        paso(cuadros);
+      });
+    const listo = () => d.setAttribute('data-listo', '');
     const cerrar = (n: number, alto: number) => {
       // la caja de adentro llega hasta el fondo: lo último (nota o lectura) queda pegado abajo
       d.style.setProperty('--min', `${(alto / n).toFixed(1)}px`);
@@ -53,6 +59,7 @@ export function PanelEscalado({ clase, etiqueta, tope = 1.6, children }: Props) 
       const sueltos = [...d.children].every((e) => /^(P|UL|OL|DL|BLOCKQUOTE)$/.test(e.tagName));
       d.toggleAttribute('data-reparto', sueltos && d.children.length >= 2);
       c.style.overflow = n > 1.001 ? 'hidden' : '';
+      listo();
     };
     const asentar = async () => {
       if (ocupado) {
@@ -60,11 +67,39 @@ export function PanelEscalado({ clase, etiqueta, tope = 1.6, children }: Props) 
         return;
       }
       ocupado = true;
+      // en un monitor grande los paneles pueden agrandar más su contenido
+      const tope = topeBase * factorPantalla();
       try {
         do {
           pendiente = false;
           if (!c.offsetParent) break;
+          // en el teléfono y la tableta en vertical la caja crece con su contenido: no hay nada que llenar
+          if (chica.matches) {
+            aplicar(1);
+            d.style.removeProperty('--min');
+            d.removeAttribute('data-reparto');
+            c.style.overflow = '';
+            asentada = '';
+            listo();
+            break;
+          }
           if (asentada && huella() === asentada) break;
+          // Si el contenido cambió poco (un número más largo, una frase distinta), la escala actual sigue
+          // sirviendo: no se vuelve a buscar, para que el panel no se mueva mientras se usa un control.
+          if (asentada) {
+            const actual = Number(d.style.getPropertyValue('--esc')) || 1;
+            const m = medir();
+            const visual = m.natural * actual;
+            if (
+              m.alto > 0 &&
+              visual <= m.alto * 0.985 &&
+              (visual >= m.alto * 0.85 || actual >= tope - 0.001)
+            ) {
+              cerrar(actual, m.alto);
+              asentada = huella();
+              break;
+            }
+          }
           let { alto } = medir();
           if (alto <= 0) break;
           // Se busca la escala más grande que cabe, probando y midiendo ya acomodado todo: el texto y los
@@ -80,16 +115,16 @@ export function PanelEscalado({ clase, etiqueta, tope = 1.6, children }: Props) 
           if (!vivo) return;
           if (cabe(1)) {
             aplicar(tope);
-            await esperar();
+            await esperar(1);
             if (!vivo) return;
             if (cabe(tope)) e = tope;
             else {
               let lo = 1;
               let hi = tope;
-              for (let i = 0; i < 6; i++) {
+              for (let i = 0; i < 5; i++) {
                 const mitad = (lo + hi) / 2;
                 aplicar(mitad);
-                await esperar();
+                await esperar(1);
                 if (!vivo) return;
                 if (cabe(mitad)) lo = mitad;
                 else hi = mitad;
@@ -129,12 +164,14 @@ export function PanelEscalado({ clase, etiqueta, tope = 1.6, children }: Props) 
     ro.observe(c);
     ro.observe(d);
     pedir();
+    const respaldo = window.setTimeout(listo, 1500);
     return () => {
       vivo = false;
+      window.clearTimeout(respaldo);
       ro.disconnect();
       if (cuadro) cancelAnimationFrame(cuadro);
     };
-  }, [tope]);
+  }, [topeBase]);
   return (
     <section ref={caja} className={clase} aria-label={etiqueta}>
       <div ref={dentro} className="panel-esc">

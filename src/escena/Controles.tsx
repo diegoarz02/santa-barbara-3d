@@ -110,7 +110,8 @@ export function Controles({ alturaMundo, limite }: Props) {
       dampingFactor={0.09}
       rotateSpeed={0.7}
       panSpeed={0.8}
-      minDistance={0.7}
+      // la imagen satelital tiene 10 m por píxel: más cerca solo se vería borroso, sin detalle nuevo
+      minDistance={1.6}
       maxDistance={15}
       minPolarAngle={0.15}
       maxPolarAngle={1.46}

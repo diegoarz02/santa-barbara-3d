@@ -13,6 +13,9 @@ import './estilos/resultados.css';
 import './estilos/contexto.css';
 import './estilos/controles.css';
 import { App } from './App.tsx';
+import { iniciarEscalaPantalla } from './ui/escalaPantalla.ts';
+
+iniciarEscalaPantalla();
 
 createRoot(document.getElementById('raiz')!).render(
   <StrictMode>

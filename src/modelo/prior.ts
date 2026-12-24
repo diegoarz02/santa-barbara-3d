@@ -158,10 +158,37 @@ export class CampoPrior {
     out?: Float32Array,
   ): Float32Array {
     const res = out ?? new Float32Array(nx * ny);
-    for (let j = 0; j < ny; j++) {
-      for (let i = 0; i < nx; i++)
-        res[j * nx + i] = this.valor((i / (nx - 1)) * ancho, (j / (ny - 1)) * alto, ellE, ellN, sigmaF);
+    // Es la misma suma de cosenos que `valor`, pero separando cos(A + B) = cos A cos B - sin A sin B: los
+    // cosenos y senos se calculan una vez por columna y por fila, no una vez por celda (unas 20 veces menos trig).
+    const acum = new Float64Array(nx * ny);
+    const cA = new Float64Array(nx);
+    const sA = new Float64Array(nx);
+    const cB = new Float64Array(ny);
+    const sB = new Float64Array(ny);
+    for (let k = 0; k < this.m; k++) {
+      const wk = this.w[k]!;
+      const a = (this.z1[k]! * wk) / ellE;
+      const b = (this.z2[k]! * wk) / ellN;
+      const fase = this.fase[k]!;
+      for (let i = 0; i < nx; i++) {
+        const ang = a * ((i / (nx - 1)) * ancho) + fase;
+        cA[i] = Math.cos(ang);
+        sA[i] = Math.sin(ang);
+      }
+      for (let j = 0; j < ny; j++) {
+        const ang = b * ((j / (ny - 1)) * alto);
+        cB[j] = Math.cos(ang);
+        sB[j] = Math.sin(ang);
+      }
+      for (let j = 0; j < ny; j++) {
+        const cj = cB[j]!;
+        const sj = sB[j]!;
+        const fila = j * nx;
+        for (let i = 0; i < nx; i++) acum[fila + i]! += cA[i]! * cj - sA[i]! * sj;
+      }
     }
+    const f = sigmaF * Math.sqrt(2 / this.m);
+    for (let q = 0; q < nx * ny; q++) res[q] = f * acum[q]!;
     return res;
   }
 }

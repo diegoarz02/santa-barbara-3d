@@ -2,7 +2,7 @@
 .estacion,
 .panorama {
   height: calc(100dvh - var(--barra) - var(--barra-inf));
-  max-width: 1480px;
+  max-width: calc(1480px * var(--k, 1));
   margin: 0 auto;
   padding: 10px var(--lateral) 10px;
   display: grid;
@@ -994,6 +994,11 @@
   flex: none;
 }
 
+/* hasta que se calcula la escala, el contenido no se ve: así no hay saltos al pintarse */
+.panel-esc:not([data-listo]) {
+  visibility: hidden;
+}
+
 /* lo último de cada columna queda pegado al fondo: la nota en el texto, la lectura en la figura */
 .estacion__texto .panel-esc > .nota:last-child,
 .estacion__visual .panel-esc > .nota:last-child,
@@ -1105,4 +1110,34 @@
   .mapa-puntos svg {
     max-height: 300px;
   }
+}
+
+/* En monitores grandes (--k mayor que 1) la cabecera y el pie de cada página crecen con el resto */
+.estacion__cab h1 {
+  font-size: calc(1.55rem * var(--k, 1));
+}
+
+.estacion__pregunta {
+  font-size: calc(0.95rem * var(--k, 1));
+}
+
+.estacion__num,
+.estacion__volver {
+  font-size: calc(12px * var(--k, 1));
+}
+
+.hilo {
+  font-size: calc(0.88rem * var(--k, 1));
+}
+
+.estacion__nav .boton {
+  font-size: calc(14px * var(--k, 1));
+  min-height: calc(var(--alto-ctl) * var(--k, 1));
+}
+
+.puntos-ruta a,
+.puntos-ruta .punto {
+  width: calc(28px * var(--k, 1));
+  height: calc(28px * var(--k, 1));
+  font-size: calc(12px * var(--k, 1));
 }

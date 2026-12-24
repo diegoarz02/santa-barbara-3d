@@ -498,14 +498,14 @@ describe('guía de botones', () => {
   });
 
   it('las vistas de cámara respetan los límites de los controles', () => {
-    // controles: ángulo polar entre 0.15 y 1.46 rad, distancia entre 0.7 y 15
+    // controles: ángulo polar entre 0.15 y 1.46 rad, distancia entre 1.6 y 15
     const elMin = 90 - (1.46 * 180) / Math.PI;
     const elMax = 90 - (0.15 * 180) / Math.PI;
     for (const [nombre, p] of Object.entries(PRESETS_CAMARA)) {
       const [, el, dist] = camaraAUrl(p.posicion, p.objetivo);
       expect(el, nombre).toBeGreaterThanOrEqual(elMin - 0.01);
       expect(el, nombre).toBeLessThanOrEqual(elMax + 0.01);
-      expect(dist, nombre).toBeGreaterThanOrEqual(0.7);
+      expect(dist, nombre).toBeGreaterThanOrEqual(1.6);
       expect(dist, nombre).toBeLessThanOrEqual(15);
     }
   });

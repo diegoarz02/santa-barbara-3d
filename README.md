@@ -18,18 +18,20 @@ En el celular, cada vista se reacomoda y mantiene su página:
 
 ## Qué hay
 
-Cada vista se muestra por páginas, no en un solo desplazamiento largo.
+Cada vista se muestra por páginas, no en un solo desplazamiento largo. Cada control lleva debajo una «Lectura» que cambia con él: lo que se ve, qué significa y qué no se puede concluir. Sus frases salen de reglas fijas y de cifras calculadas en el momento, no de texto escrito a mano.
 
-| Vista      | Ruta                                 | Qué muestra                                                                                                                                                                                                                          |
-| ---------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Explorar   | `/`                                  | Terreno 3D con imagen satelital, las 114 muestras de suelo, las labores, el agua y los sedimentos. Capas de concentración, incertidumbre y probabilidad de superar un estándar. Dos laboratorios: datos invisibles y dónde medirías. |
-| Método     | `/metodo`, `/metodo/1` a `/metodo/8` | Ocho estaciones: los datos, el límite de detección, el modelo por niveles, los priors, la verosimilitud censurada, el hamiltoniano, la predicción y la validación. Con laboratorio de priors y laboratorio hamiltoniano.             |
-| Resultados | `/resultados`                        | Nueve páginas con el modelo censurado frente al GP con L/2 y al kriging con L/2, el costo de equivocarse, qué tan firme es la cifra del cadmio y qué pruebas falló el modelo.                                                        |
-| Contexto   | `/contexto`                          | El lugar y sus fotos con crédito, titulares y precios de metales, el informe y los datos, y el panel de conexiones con el estado de cada fuente.                                                                                     |
+| Vista      | Ruta                                 | Qué muestra                                                                                                                                                                                                                                                                            |
+| ---------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Explorar   | `/`                                  | Terreno 3D con imagen satelital, las 114 muestras de suelo, las labores, el agua y los sedimentos. Capas de concentración, incertidumbre y probabilidad de superar un estándar. Dos laboratorios: datos invisibles y dónde medirías.                                                   |
+| Método     | `/metodo`, `/metodo/1` a `/metodo/8` | Ocho estaciones, vistas primero en una escena 3D con una miniatura hecha con datos reales por estación: los datos, el límite de detección, el modelo por niveles, los priors, la verosimilitud censurada, el hamiltoniano (con superficie que se gira), la predicción y la validación. |
+| Resultados | `/resultados`                        | Nueve páginas con el modelo censurado frente al GP con L/2 y al kriging con L/2, el costo de equivocarse, qué tan firme es la cifra del cadmio y qué pruebas falló el modelo.                                                                                                          |
+| Contexto   | `/contexto`                          | El lugar y sus fotos con crédito, titulares y precios de metales, el informe y los datos, y el panel de conexiones con el estado de cada fuente.                                                                                                                                       |
 
 Una guía de botones, disponible en toda la web, mueve la cámara, cambia la capa o lleva a una estación. Su árbol de decisiones es un JSON editable (`public/datos/guia.json`). No tiene campo de texto.
 
-El metal, la capa, el estándar y la cámara van en la dirección, así que cada vista se puede compartir.
+El selector de metal aparece solo donde cambia algo. El metal, la capa, el estándar y la cámara van en la dirección, así que cada vista se puede compartir.
+
+En el celular la navegación va abajo, los botones miden al menos 44 px y el botón «atrás» del navegador vuelve a la página anterior. En escritorio, cada panel agranda su contenido para usar el alto disponible.
 
 ## Correrlo en local
 
@@ -91,7 +93,8 @@ De cada noticia solo se guarda el titular, el medio, la fecha y el enlace. Todo 
 ## Pruebas
 
 - Vitest: motor estadístico (verosimilitud censurada, GP, kriging contra PyKrige, HMC), cifras archivadas, geografía, Contexto, guía y Worker con red simulada.
-- Playwright, en escritorio y celular: las cuatro vistas, las ocho estaciones, coherencia entre Explorar y Resultados, Contexto con fuentes caídas, mapa plano sin WebGL, guía y accesibilidad con axe.
+- Playwright, en escritorio, en celular (Chromium) y en WebKit con un iPhone simulado: las cuatro vistas, las ocho estaciones, coherencia de una misma cifra entre Explorar, Método, Resultados y las lecturas, historial del navegador, Contexto con fuentes caídas, mapa plano sin WebGL, guía y accesibilidad con axe.
+- Pruebas de las lecturas: cada regla se prueba en varios estados y metales.
 - `npm run limpieza` busca en el repositorio y en su historial cadenas que no deben estar.
 
 ## Límites de lo que se ve

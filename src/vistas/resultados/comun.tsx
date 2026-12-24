@@ -18,10 +18,13 @@ export function Pagina({
   texto,
   visual,
   plegable = true,
+  topeVisual = 1.6,
 }: {
   texto: ReactNode;
   visual: ReactNode;
   plegable?: boolean;
+  /** Cuánto puede crecer el panel de la figura en pantallas grandes. */
+  topeVisual?: number;
 }) {
   const telefono = useTelefono();
   if (telefono)
@@ -44,7 +47,7 @@ export function Pagina({
       <PanelEscalado clase="estacion__texto" etiqueta="Explicación" tope={1.4}>
         {texto}
       </PanelEscalado>
-      <PanelEscalado clase="estacion__visual" etiqueta="Figura">
+      <PanelEscalado clase="estacion__visual" etiqueta="Figura" tope={topeVisual}>
         {visual}
       </PanelEscalado>
     </>

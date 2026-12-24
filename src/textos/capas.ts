@@ -6,7 +6,7 @@ export const QUE_ESTOY_VIENDO: Record<Capa, { simple: string; tecnica: string }>
     simple:
       'La imagen del satélite sobre el relieve real. Los puntos son las muestras que se tomaron en 2018.',
     tecnica:
-      'Imagen Sentinel-2 de 2016 (EOxCloudless) sobre un modelo de elevación (Mapterhorn). La altura está exagerada 1.5 veces.',
+      'Imagen Sentinel-2 de 2016 (EOxCloudless), con píxel de 10 m, sobre un modelo de elevación (Mapterhorn). El acercamiento tiene un tope para no mostrar más detalle del que tiene la imagen. La altura está exagerada 1.5 veces.',
   },
   concentracion: {
     simple: 'Cuánto metal estimamos en el suelo. El color sube de azul oscuro a amarillo claro.',
