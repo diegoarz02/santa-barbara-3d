@@ -235,9 +235,13 @@ export function DondeMedirias({ metalInicial, alCerrar }: { metalInicial: Metal;
             />
             <div className="lab__duo">
               <div>
-                <small>Tus {colocadas.length || MAX} muestras</small>
-                <b>{redUsuario.toFixed(1)} %</b>
-                <small>baja la incertidumbre media</small>
+                <small>
+                  {colocadas.length ? `Tus ${colocadas.length} de ${MAX} muestras` : 'Tus muestras'}
+                </small>
+                <b>{colocadas.length ? `${redUsuario.toFixed(1)} %` : '—'}</b>
+                <small>
+                  {colocadas.length ? 'baja la incertidumbre media' : `elige hasta ${MAX} lugares en el mapa`}
+                </small>
               </div>
               <div>
                 <small>Búsqueda voraz, {MAX} muestras</small>
