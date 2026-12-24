@@ -22,7 +22,8 @@ const Escena = lazy(() => import('../escena/Escena.tsx'));
 const MapaPlanoRespaldo = lazy(() =>
   import('./explorar/MapaPlanoRespaldo.tsx').then((m) => ({ default: m.MapaPlanoRespaldo })),
 );
-const Intro = lazy(() => import('./explorar/Intro.tsx').then((m) => ({ default: m.Intro })));
+const cargarIntro = () => import('./explorar/Intro.tsx').then((m) => ({ default: m.Intro }));
+const Intro = lazy(cargarIntro);
 const DatosInvisibles = lazy(() =>
   import('../laboratorios/DatosInvisibles.tsx').then((m) => ({ default: m.DatosInvisibles })),
 );
@@ -89,11 +90,20 @@ export default function Explorar() {
   // La escena 3D (la parte más pesada) se pide cuando la página ya pintó el marco y el texto.
   const [escenaLista, setEscenaLista] = useState(false);
   useEffect(() => {
+    let vivo = true;
+    let primero = 0;
     let segundo = 0;
-    const primero = requestAnimationFrame(() => {
-      segundo = requestAnimationFrame(() => setEscenaLista(true));
-    });
+    // Primero el texto de la introducción, después la escena pesada.
+    void cargarIntro()
+      .catch(() => undefined)
+      .then(() => {
+        if (!vivo) return;
+        primero = requestAnimationFrame(() => {
+          segundo = requestAnimationFrame(() => setEscenaLista(true));
+        });
+      });
     return () => {
+      vivo = false;
       cancelAnimationFrame(primero);
       cancelAnimationFrame(segundo);
     };

@@ -41,6 +41,18 @@ npm test
 
 La web queda en http://localhost:5173. `npm run build` construye la versión final en `dist/` y `npm run test:e2e` corre las pruebas de navegador sobre ella (hay que construir antes).
 
+## Despliegue
+
+La web se sirve como Cloudflare Workers con archivos estáticos (plan gratis, sin dominio propio). `wrangler.jsonc` declara la carpeta `dist/`, el espacio KV `CONTEXTO` y los cinco horarios del cron. Para publicarla desde cero:
+
+```
+npx wrangler kv namespace create CONTEXTO
+npm run build
+npx wrangler deploy
+```
+
+El identificador que devuelve el primer comando va en `kv_namespaces` de `wrangler.jsonc`. Las cabeceras de seguridad están en `public/_headers`. Mientras no se decida lo contrario, la web pide que no la indexen los buscadores (`X-Robots-Tag` y `robots.txt`).
+
 ## Qué hay dentro
 
 ```

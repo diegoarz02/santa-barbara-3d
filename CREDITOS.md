@@ -45,7 +45,7 @@ Cada foto se redujo de tamaño y se convirtió a WebP. Las de licencia CC BY-SA 
 
 Las que viajan en la web (revisadas en `package-lock.json`):
 
-- MIT: React, React DOM, React Router, Three.js, React Three Fiber, drei, zustand, KaTeX y sus dependencias.
+- MIT: React, React DOM, Three.js, React Three Fiber, drei, zustand, KaTeX y sus dependencias.
 - ISC: d3-scale, d3-shape y los módulos d3 de los que dependen.
 - Apache-2.0 y BSD-3-Clause: paquetes auxiliares de drei que no se incluyen en el código final de la web.
 - SIL OFL 1.1: las letras de @fontsource.

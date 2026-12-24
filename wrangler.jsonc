@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "santa-barbara-3d",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-06-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"],
+  },
+  "kv_namespaces": [{ "binding": "CONTEXTO", "id": "54640d255c9f4560aa14569d9101ec9a" }],
+  "triggers": {
+    "crons": ["0 9 * * *", "5 9 * * *", "10 9 * * *", "15 9 * * *", "20 9 * * *"],
+  },
+  "observability": { "enabled": true },
+}
