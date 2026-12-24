@@ -57,12 +57,12 @@ function Crestas({ filas, ancho, metal }: { filas: FilaArea[]; ancho: number; me
       {[0, 0.25, 0.5, 0.75, 1].map((t) => (
         <g key={t}>
           <line x1={x(t)} x2={x(t)} y1={m.t} y2={alto - m.b} stroke="#2b3036" />
-          <text x={x(t)} y={alto - 14} textAnchor="middle" fill="#b5b0a6" fontSize="9.5">
+          <text x={x(t)} y={alto - 14} textAnchor="middle" fill="#b5b0a6" fontSize="12">
             {Math.round(t * 100)} %
           </text>
         </g>
       ))}
-      <text x={(m.l + w - m.r) / 2} y={alto - 2} textAnchor="middle" fill="#b5b0a6" fontSize="9.5">
+      <text x={(m.l + w - m.r) / 2} y={alto - 2} textAnchor="middle" fill="#b5b0a6" fontSize="12">
         área sobre el estándar (% de la malla)
       </text>
       {filas.map((f, i) => {
@@ -83,7 +83,7 @@ function Crestas({ filas, ancho, metal }: { filas: FilaArea[]; ancho: number; me
               y={base - 6}
               textAnchor="end"
               fill="#eae6df"
-              fontSize="11"
+              fontSize="12"
               fontWeight={f.metal === metal ? 700 : 400}
             >
               {NOMBRES_METAL[f.metal]}
@@ -246,7 +246,8 @@ export function CostoError() {
   const setEstandar = useAlmacen((a) => a.setEstandar);
   const mapa = useCarga(() => datos.mapa(metal), [metal]);
   const [i, setI] = useState(4);
-  const [ref, ancho] = useAncho<HTMLDivElement>(500);
+  const [ref] = useAncho<HTMLDivElement>(500);
+  const [refGrafico, anchoGrafico] = useAncho<HTMLDivElement>(300);
   const r = RAZONES_COSTO[i] ?? 1;
   const t = umbralDeRazon(r);
   const mapaValor = mapa.valor;
@@ -260,9 +261,9 @@ export function CostoError() {
     [p],
   );
   const nombre = NOMBRES_METAL[metal].toLowerCase();
-  const w = Math.max(220, ancho - 132);
+  const w = Math.max(220, anchoGrafico);
   const alto = 190;
-  const m = { l: 34, r: 8, t: 14, b: 32 };
+  const m = { l: 40, r: 20, t: 26, b: 32 };
   const x = scaleLinear()
     .domain([0, 1])
     .range([m.l, w - m.r]);
@@ -364,42 +365,44 @@ export function CostoError() {
               <FiguraConTabla
                 titulo={`Celdas con aviso según el umbral: ${nombre}, estándar ${nombreEstandar(estandar)}`}
                 grafico={
-                  <svg
-                    viewBox={`0 0 ${w} ${alto}`}
-                    width="100%"
-                    className="histo"
-                    role="img"
-                    aria-label={`Fracción de celdas con aviso según el umbral, para ${nombre}. Con el umbral ${t.toFixed(2)} se avisa en ${pct(actual)} de las celdas.`}
-                  >
-                    {[0, 0.25, 0.5, 0.75, 1].map((v) => (
-                      <g key={v}>
-                        <line x1={m.l} x2={w - m.r} y1={y(v)} y2={y(v)} stroke="#2b3036" />
-                        <text x={m.l - 4} y={y(v) + 3} textAnchor="end" fill="#b5b0a6" fontSize="9.5">
-                          {Math.round(v * 100)}
-                        </text>
-                        <text x={x(v)} y={alto - 17} textAnchor="middle" fill="#b5b0a6" fontSize="9.5">
-                          {v.toFixed(2)}
-                        </text>
-                      </g>
-                    ))}
-                    <text
-                      x={(m.l + w - m.r) / 2}
-                      y={alto - 3}
-                      textAnchor="middle"
-                      fill="#b5b0a6"
-                      fontSize="9.5"
+                  <div ref={refGrafico}>
+                    <svg
+                      viewBox={`0 0 ${w} ${alto}`}
+                      width="100%"
+                      className="histo"
+                      role="img"
+                      aria-label={`Fracción de celdas con aviso según el umbral, para ${nombre}. Con el umbral ${t.toFixed(2)} se avisa en ${pct(actual)} de las celdas.`}
                     >
-                      umbral t (se avisa si la probabilidad lo supera)
-                    </text>
-                    <text x={4} y={9} fill="#b5b0a6" fontSize="9.5">
-                      % de celdas con aviso
-                    </text>
-                    <path d={trazo} fill="none" stroke="#78A5B5" strokeWidth="1.8" />
-                    {curva.map((c) => (
-                      <circle key={c.rz} cx={x(c.t)} cy={y(c.f)} r="3" fill="#78A5B5" />
-                    ))}
-                    <circle cx={x(t)} cy={y(actual)} r="6" fill="#F5E599" stroke="#111315" />
-                  </svg>
+                      {[0, 0.25, 0.5, 0.75, 1].map((v) => (
+                        <g key={v}>
+                          <line x1={m.l} x2={w - m.r} y1={y(v)} y2={y(v)} stroke="#2b3036" />
+                          <text x={m.l - 4} y={y(v) + 3} textAnchor="end" fill="#b5b0a6" fontSize="12">
+                            {Math.round(v * 100)}
+                          </text>
+                          <text x={x(v)} y={alto - 17} textAnchor="middle" fill="#b5b0a6" fontSize="12">
+                            {v.toFixed(2)}
+                          </text>
+                        </g>
+                      ))}
+                      <text
+                        x={(m.l + w - m.r) / 2}
+                        y={alto - 3}
+                        textAnchor="middle"
+                        fill="#b5b0a6"
+                        fontSize="12"
+                      >
+                        umbral t (se avisa si la probabilidad lo supera)
+                      </text>
+                      <text x={4} y={11} fill="#b5b0a6" fontSize="12">
+                        % de celdas con aviso
+                      </text>
+                      <path d={trazo} fill="none" stroke="#78A5B5" strokeWidth="1.8" />
+                      {curva.map((c) => (
+                        <circle key={c.rz} cx={x(c.t)} cy={y(c.f)} r="3" fill="#78A5B5" />
+                      ))}
+                      <circle cx={x(t)} cy={y(actual)} r="6" fill="#F5E599" stroke="#111315" />
+                    </svg>
+                  </div>
                 }
                 tabla={
                   <table className="tabla tabla--chica">

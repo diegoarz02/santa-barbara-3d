@@ -5,6 +5,7 @@ import { construirPuntos } from '../datos/puntos.ts';
 import { ANALITOS, NOMBRES_METAL } from '../datos/tipos.ts';
 import { escenaApi } from '../escena/api.ts';
 import { esMovil } from '../escena/dispositivo.ts';
+import { useTelefono } from '../ui/medidas.ts';
 import { CAPAS, ESTANDARES, useAlmacen } from '../estado/almacen.ts';
 import type { Capa, Seleccion, TipoPunto } from '../estado/almacen.ts';
 import { IconoPunto } from '../ui/Iconos.tsx';
@@ -63,8 +64,12 @@ function WebGLDisponible(): boolean {
   }
 }
 
+/** Lo que se ve de la hoja del teléfono cuando está cerrada: la asa, la capa y una línea de la lectura. */
+const ALTO_HOJA_CERRADA = 68;
+
 export default function Explorar() {
   const movil = useMemo(() => esMovil(), []);
+  const telefono = useTelefono();
   const hayWebGL = useMemo(() => WebGLDisponible(), []);
   const {
     metal,
@@ -86,7 +91,7 @@ export default function Explorar() {
   const [vivo, setVivo] = useState<SdVivo | null>(null);
   const [muestrasIntro, setMuestrasIntro] = useState<Array<{ e: number; n: number }>>([]);
   const previo = useRef<{ metal: typeof metal; capa: Capa } | null>(null);
-  const [hoja, setHoja] = useState<'abierta' | 'cerrada'>('cerrada');
+  const [hoja, setHoja] = useState<'abierta' | 'media' | 'cerrada'>('cerrada');
   const [pestana, setPestana] = useState<'capas' | 'punto'>('capas');
 
   const base = useCarga(async () => {
@@ -253,7 +258,7 @@ export default function Explorar() {
       seleccionar(s);
       if (s) {
         setPestana('punto');
-        setHoja('abierta');
+        setHoja((h) => (h === 'cerrada' ? 'media' : h));
       }
       if (!s || !volar || !base.valor || !terreno.valor) return;
       const p = base.valor.conjunto.porTipo[s.tipo].find((x) => x.id === s.id);
@@ -290,6 +295,13 @@ export default function Explorar() {
 
   const estandares = modelo.valor.metales[metal].estandar;
   const nombreMetal = NOMBRES_METAL[metal];
+  // Alturas de la hoja del teléfono: solo el título, la mitad, o todo. La escena deja libre lo que tapa la hoja.
+  const altoMedia = Math.round(Math.min(window.innerHeight * 0.46, 340));
+  const visibleHoja = hoja === 'cerrada' ? ALTO_HOJA_CERRADA : altoMedia;
+  const reservaEscena = telefono && hoja !== 'abierta' ? visibleHoja : 0;
+  const nombreCapa = CAPAS.find((c) => c.id === capa)?.nombre ?? '';
+  const siguienteAltura = () =>
+    setHoja(hoja === 'cerrada' ? 'media' : hoja === 'media' ? 'abierta' : 'cerrada');
   const conteo = (t: TipoPunto) => base.valor!.conjunto.porTipo[t].length;
 
   return (
@@ -321,6 +333,7 @@ export default function Explorar() {
               muestrasNuevas={introPaso === 2 ? muestrasIntro : undefined}
               alClicTerreno={introPaso === 2 ? clicTerreno : undefined}
               movil={movil}
+              reservaInferior={reservaEscena}
               alPerderContexto={() => undefined}
             />
           ) : (
@@ -330,40 +343,58 @@ export default function Explorar() {
       </div>
 
       <div className="aviso-relieve">
-        {relieveExagerado ? 'Relieve exagerado 1.5 veces' : 'Relieve real'}
-        <Boton onClick={() => setRelieveExagerado(!relieveExagerado)}>
-          {relieveExagerado ? 'Ver relieve real' : 'Exagerar 1.5 veces'}
+        <span className="aviso-relieve__txt">
+          {relieveExagerado ? 'Relieve exagerado 1.5 veces' : 'Relieve real'}
+        </span>
+        <Boton presionado={relieveExagerado} onClick={() => setRelieveExagerado(!relieveExagerado)}>
+          <span className="t-largo">Exagerar 1.5 veces</span>
+          <span className="t-corto">Relieve ×1.5</span>
         </Boton>
       </div>
 
-      <div className="explorar__ui" data-hoja={hoja}>
+      <div
+        className="explorar__ui"
+        data-hoja={hoja}
+        style={{ ['--vis' as string]: hoja === 'abierta' ? '100%' : `${visibleHoja}px` }}
+      >
         <div className="hoja__pestanas">
           <button
             type="button"
             className="asa"
-            aria-label={hoja === 'abierta' ? 'Bajar el panel' : 'Subir el panel'}
-            aria-expanded={hoja === 'abierta'}
-            onClick={() => setHoja(hoja === 'abierta' ? 'cerrada' : 'abierta')}
+            aria-label={
+              hoja === 'cerrada'
+                ? 'Subir el panel'
+                : hoja === 'media'
+                  ? 'Abrir todo el panel'
+                  : 'Bajar el panel'
+            }
+            aria-expanded={hoja !== 'cerrada'}
+            onClick={siguienteAltura}
           />
-          <Boton
-            aria-pressed={pestana === 'capas'}
-            onClick={() => {
-              setPestana('capas');
-              setHoja('abierta');
-            }}
-          >
+          <button type="button" className="hoja__resumen" onClick={siguienteAltura} tabIndex={-1}>
+            <b>{nombreCapa}</b>
+            <span className="hoja__linea">{lectura.ves}</span>
+          </button>
+        </div>
+        <div className="hoja__tabs" role="group" aria-label="Qué mostrar en el panel">
+          <Boton aria-pressed={pestana === 'capas'} onClick={() => setPestana('capas')}>
             Capas
           </Boton>
-          <Boton
-            aria-pressed={pestana === 'punto'}
-            onClick={() => {
-              setPestana('punto');
-              setHoja('abierta');
-            }}
-          >
+          <Boton aria-pressed={pestana === 'punto'} onClick={() => setPestana('punto')}>
             Punto
           </Boton>
         </div>
+        {pestana === 'capas' && (
+          <div className="capas-fila">
+            <Conmutador
+              forma="fila"
+              etiqueta="Capa del mapa"
+              valor={capa}
+              alCambiar={(c) => setCapa(c)}
+              opciones={CAPAS.map((c) => ({ id: c.id, texto: c.nombre }))}
+            />
+          </div>
+        )}
 
         <aside className="panel panel--izq" data-activa={pestana === 'capas'} aria-label="Controles del mapa">
           <div className="panel__cab">
@@ -372,14 +403,16 @@ export default function Explorar() {
               Introducción
             </Boton>
           </div>
-          <h3>Capa</h3>
-          <Conmutador
-            forma="columna"
-            etiqueta="Capa del mapa"
-            valor={capa}
-            alCambiar={(c) => setCapa(c)}
-            opciones={CAPAS.map((c) => ({ id: c.id, texto: c.nombre }))}
-          />
+          <div className="capa-columna">
+            <h3>Capa</h3>
+            <Conmutador
+              forma="columna"
+              etiqueta="Capa del mapa"
+              valor={capa}
+              alCambiar={(c) => setCapa(c)}
+              opciones={CAPAS.map((c) => ({ id: c.id, texto: c.nombre }))}
+            />
+          </div>
           <h3>Estándar</h3>
           <Conmutador
             forma="ancho"

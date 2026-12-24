@@ -10,6 +10,7 @@ import { BarraLeyenda } from './BarraLeyenda.tsx';
 import { MapaPlano, RELACION, valorEn } from './MapaPlano.tsx';
 import { PALETA_PROBABILIDAD } from '../ui/paletas.ts';
 import { Conmutador, Deslizador } from '../ui/controles.tsx';
+import { useTelefono } from '../ui/medidas.ts';
 import { opcionesMetal } from '../ui/opcionesMetal.ts';
 import { cambioPuntos, conc, dec, pct, pctDe } from '../ui/formato.ts';
 import type { PuntoMapa } from './MapaPlano.tsx';
@@ -27,6 +28,9 @@ function celdasQueCambian(a: Float32Array, ref: Float32Array): number {
 }
 
 function anchoMapa(): number {
+  // en el teléfono se ve un solo mapa grande, con las cifras al lado
+  if (window.matchMedia('(max-width: 760px), (max-height: 500px) and (pointer: coarse)').matches)
+    return Math.round(Math.min(Math.max(window.innerWidth * 0.55, 150), 260));
   const w = Math.min(window.innerWidth, 1240);
   const lateral = w >= 900 ? 400 : 0;
   const porAncho = (w - 56 - lateral - 32) / 3;
@@ -41,6 +45,8 @@ export function DatosInvisibles({ metalInicial, alCerrar }: { metalInicial: Meta
   const [error, setError] = useState<string | null>(null);
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
   const [ancho, setAncho] = useState(anchoMapa);
+  const telefono = useTelefono();
+  const [metodoVisto, setMetodoVisto] = useState<'censurado' | 'l2' | 'kriging'>('censurado');
   const calc = useRef<Calculador | null>(null);
 
   const modelo = useCarga(() => datos.modelo(), []);
@@ -161,52 +167,67 @@ export function DatosInvisibles({ metalInicial, alCerrar }: { metalInicial: Meta
           archivados.
         </span>
       </div>
+      {telefono && (
+        <Conmutador
+          forma="ancho"
+          etiqueta="Método que se ve en el mapa"
+          valor={metodoVisto}
+          alCambiar={setMetodoVisto}
+          opciones={[
+            { id: 'censurado', texto: 'Censurado', nombre: ROTULO_MODELO[MODELOS[0]] },
+            { id: 'l2', texto: 'GP con L/2', nombre: ROTULO_MODELO[MODELOS[1]] },
+            { id: 'kriging', texto: 'Kriging', nombre: ROTULO_MODELO[MODELOS[2]] },
+          ]}
+        />
+      )}
       {error && <p role="alert">No se pudo calcular: {error}</p>}
       {!res && !error && <p className="lab__resumen">Calculando…</p>}
       <div className="lab__cuerpo">
         {res && metodos && (
-          <div className="lab__mapas">
-            {metodos.map(([clave, m]) => {
-              const propia = res.referencias[clave];
-              const cambio = celdasQueCambian(m.p, propia.p);
-              return (
-                <figure key={clave} className="lab__mapa">
-                  <figcaption>
-                    <b>{ROTULO_MODELO[MODELOS[clave === 'censurado' ? 0 : clave === 'l2' ? 1 : 2]]}</b>
-                  </figcaption>
-                  <MapaPlano
-                    columnas={res.columnas}
-                    filas={res.filas}
-                    valores={m.p}
-                    modo="prob"
-                    puntos={puntos}
-                    veloKm={veloKm}
-                    ancho={ancho}
-                    cursor={cursor}
-                    alMover={setCursor}
-                    descripcion={`Mapa de la probabilidad de que una muestra nueva supere el estándar de ${nombre}, ${ROTULO_MODELO[MODELOS[clave === 'censurado' ? 0 : clave === 'l2' ? 1 : 2]]}. ${m.pctClase.toFixed(0)} por ciento de las celdas con probabilidad mayor que 0.5.`}
-                  />
-                  <p className="lab__cifras">
-                    Celdas con P &gt; 0.5: <b className="cifra">{pctDe(m.pctClase, 0)}</b>
-                    <br />
-                    Con todos los datos, este método:{' '}
-                    <span className="cifra">{pctDe(propia.pctClase, 0)}</span>
-                    <br />
-                    Cambio respecto a su propio mapa:{' '}
-                    <b className="cifra">{cambioPuntos(m.pctClase - propia.pctClase, 0)}</b>
-                    <br />
-                    Celdas que cambian de clase: <span className="cifra">{pctDe(cambio, 0)}</span>
-                    {cursor && (
-                      <>
-                        <br />
-                        En el cursor:{' '}
-                        <b className="cifra">{valorEn(m.p, res.columnas, res.filas, cursor).toFixed(2)}</b>
-                      </>
-                    )}
-                  </p>
-                </figure>
-              );
-            })}
+          <div className={`lab__mapas${telefono ? ' lab__mapas--uno' : ''}`}>
+            {metodos
+              .filter(([clave]) => !telefono || clave === metodoVisto)
+              .map(([clave, m]) => {
+                const propia = res.referencias[clave];
+                const cambio = celdasQueCambian(m.p, propia.p);
+                return (
+                  <figure key={clave} className="lab__mapa">
+                    <figcaption>
+                      <b>{ROTULO_MODELO[MODELOS[clave === 'censurado' ? 0 : clave === 'l2' ? 1 : 2]]}</b>
+                    </figcaption>
+                    <MapaPlano
+                      columnas={res.columnas}
+                      filas={res.filas}
+                      valores={m.p}
+                      modo="prob"
+                      puntos={puntos}
+                      veloKm={veloKm}
+                      ancho={ancho}
+                      cursor={cursor}
+                      alMover={setCursor}
+                      descripcion={`Mapa de la probabilidad de que una muestra nueva supere el estándar de ${nombre}, ${ROTULO_MODELO[MODELOS[clave === 'censurado' ? 0 : clave === 'l2' ? 1 : 2]]}. ${m.pctClase.toFixed(0)} por ciento de las celdas con probabilidad mayor que 0.5.`}
+                    />
+                    <p className="lab__cifras">
+                      Celdas con P &gt; 0.5: <b className="cifra">{pctDe(m.pctClase, 0)}</b>
+                      <br />
+                      Con todos los datos, este método:{' '}
+                      <span className="cifra">{pctDe(propia.pctClase, 0)}</span>
+                      <br />
+                      Cambio respecto a su propio mapa:{' '}
+                      <b className="cifra">{cambioPuntos(m.pctClase - propia.pctClase, 0)}</b>
+                      <br />
+                      Celdas que cambian de clase: <span className="cifra">{pctDe(cambio, 0)}</span>
+                      {cursor && (
+                        <>
+                          <br />
+                          En el cursor:{' '}
+                          <b className="cifra">{valorEn(m.p, res.columnas, res.filas, cursor).toFixed(2)}</b>
+                        </>
+                      )}
+                    </p>
+                  </figure>
+                );
+              })}
           </div>
         )}
         <div className="lab__lado">

@@ -85,34 +85,69 @@ export function construirBusqueda(): string {
 }
 
 let pendiente = 0;
-export function escribirUrl() {
-  if (typeof window === 'undefined') return;
+/** Marca cuando la dirección se está leyendo (al volver atrás), para no volver a escribirla. */
+let leyendo = false;
+
+function aplicarUrl(nuevaEntrada: boolean) {
+  const nueva = `${window.location.pathname}${construirBusqueda()}`;
+  if (nueva === `${window.location.pathname}${window.location.search}`) return;
+  if (nuevaEntrada) window.history.pushState(window.history.state, '', nueva);
+  else window.history.replaceState(window.history.state, '', nueva);
+}
+
+/**
+ * Cambiar de sección o de pestaña crea una entrada nueva en el historial, para que «atrás» vuelva a la anterior.
+ * Mover un deslizador, la cámara o el metal solo corrige la dirección actual.
+ */
+export function escribirUrl(nuevaEntrada = false) {
+  if (typeof window === 'undefined' || leyendo) return;
   window.clearTimeout(pendiente);
-  pendiente = window.setTimeout(() => {
-    const nueva = `${window.location.pathname}${construirBusqueda()}`;
-    if (nueva !== `${window.location.pathname}${window.location.search}`)
-      window.history.replaceState(window.history.state, '', nueva);
-  }, 150);
+  if (nuevaEntrada) {
+    aplicarUrl(true);
+    return;
+  }
+  pendiente = window.setTimeout(() => aplicarUrl(false), 150);
+}
+
+function estadoDesdeUrl() {
+  const p = parsearBusqueda(window.location.search);
+  return {
+    metal: p.metal ?? 'Hg',
+    capa: p.capa ?? 'satelite',
+    estandar: p.estandar ?? 'agricola',
+    seleccion: p.seleccion ?? null,
+    lab: p.lab ?? null,
+    hilo: p.hilo ?? HILO_INICIAL,
+    seccion: p.seccion ?? 1,
+    pagina: p.pagina ?? 'lugar',
+    relieveExagerado: p.relieveExagerado ?? true,
+  } as const;
 }
 
 /** Lee la dirección al abrir y la mantiene al día cuando cambia el almacén. */
 export function useSincronizarUrl() {
   useEffect(() => {
+    useAlmacen.getState().reiniciar(estadoDesdeUrl());
     const p = parsearBusqueda(window.location.search);
-    useAlmacen.getState().reiniciar({
-      metal: p.metal ?? 'Hg',
-      capa: p.capa ?? 'satelite',
-      estandar: p.estandar ?? 'agricola',
-      seleccion: p.seleccion ?? null,
-      lab: p.lab ?? null,
-      hilo: p.hilo ?? HILO_INICIAL,
-      seccion: p.seccion ?? 1,
-      pagina: p.pagina ?? 'lugar',
-      relieveExagerado: p.relieveExagerado ?? true,
-    });
     if (p.camara) camaraActual = p.camara;
-    const baja = useAlmacen.subscribe(escribirUrl);
+    const baja = useAlmacen.subscribe((s, antes) => {
+      escribirUrl(s.seccion !== antes.seccion || s.pagina !== antes.pagina);
+    });
+    // al volver atrás o adelante, el estado se lee de la dirección
+    const alVolver = () => {
+      window.clearTimeout(pendiente);
+      leyendo = true;
+      try {
+        useAlmacen.getState().reiniciar(estadoDesdeUrl());
+      } finally {
+        leyendo = false;
+      }
+    };
+    window.addEventListener('popstate', alVolver);
     escribirUrl();
-    return baja;
+    return () => {
+      baja();
+      window.removeEventListener('popstate', alVolver);
+    };
   }, []);
 }

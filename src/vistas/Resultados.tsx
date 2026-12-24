@@ -9,6 +9,8 @@ import { Comparacion, Resumen, Supuestos } from './resultados/p1a3.tsx';
 import { AreaSobre, CostoError, SupuestosCd } from './resultados/p4a6.tsx';
 import { Conclusiones, Juntos, Pruebas } from './resultados/p7a9.tsx';
 import { Boton } from '../ui/controles.tsx';
+import { PasosMovil } from '../ui/PasosMovil.tsx';
+import { useTelefono } from '../ui/medidas.ts';
 
 function Contenido({ n, r }: { n: number; r: TipoResultados }): ReactNode {
   switch (n) {
@@ -42,6 +44,7 @@ export default function Resultados() {
   const s = SECCIONES[n - 1]!;
   const ant = SECCIONES[n - 2];
   const sig = SECCIONES[n];
+  const telefono = useTelefono();
   const titulo = useRef<HTMLHeadingElement>(null);
   const previa = useRef(n);
 
@@ -53,7 +56,7 @@ export default function Resultados() {
   }, [n]);
 
   return (
-    <div className="estacion resultados">
+    <div key={n} className={`estacion resultados${telefono ? ' estacion--tel' : ''}`}>
       <header className="estacion__cab">
         <p className="estacion__num">
           Sección {n} de {SECCIONES.length}
@@ -68,39 +71,49 @@ export default function Resultados() {
         {res.valor ? <Contenido n={n} r={res.valor} /> : <Cargando texto="Cargando los resultados…" />}
         {res.error && <p role="alert">No se pudieron cargar los resultados: {res.error}</p>}
       </div>
-      <footer className="estacion__pie">
-        <nav aria-label="Secciones de resultados" className="estacion__nav">
-          {ant ? (
-            <Boton onClick={() => setSeccion(n - 1)} rel="prev">
-              ← {ant.corto}
-            </Boton>
-          ) : (
-            <span />
-          )}
-          <ol className="puntos-ruta">
-            {SECCIONES.map((x) => (
-              <li key={x.n}>
-                <button
-                  type="button"
-                  onClick={() => setSeccion(x.n)}
-                  aria-current={x.n === n ? 'step' : undefined}
-                  aria-label={`Sección ${x.n}: ${x.corto}`}
-                  title={x.corto}
-                >
-                  {x.n}
-                </button>
-              </li>
-            ))}
-          </ol>
-          {sig ? (
-            <Boton variante="primario" onClick={() => setSeccion(n + 1)} rel="next">
-              {sig.corto} →
-            </Boton>
-          ) : (
-            <span />
-          )}
-        </nav>
-      </footer>
+      {telefono && (
+        <PasosMovil
+          actual={n}
+          pasos={SECCIONES.map((x) => ({ n: x.n, titulo: x.corto }))}
+          nombre="sección"
+          alIr={setSeccion}
+        />
+      )}
+      {!telefono && (
+        <footer className="estacion__pie">
+          <nav aria-label="Secciones de resultados" className="estacion__nav">
+            {ant ? (
+              <Boton onClick={() => setSeccion(n - 1)} rel="prev">
+                ← {ant.corto}
+              </Boton>
+            ) : (
+              <span />
+            )}
+            <ol className="puntos-ruta">
+              {SECCIONES.map((x) => (
+                <li key={x.n}>
+                  <button
+                    type="button"
+                    onClick={() => setSeccion(x.n)}
+                    aria-current={x.n === n ? 'step' : undefined}
+                    aria-label={`Sección ${x.n}: ${x.corto}`}
+                    title={x.corto}
+                  >
+                    <span className="punto">{x.n}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+            {sig ? (
+              <Boton variante="primario" onClick={() => setSeccion(n + 1)} rel="next">
+                {sig.corto} →
+              </Boton>
+            ) : (
+              <span />
+            )}
+          </nav>
+        </footer>
+      )}
     </div>
   );
 }

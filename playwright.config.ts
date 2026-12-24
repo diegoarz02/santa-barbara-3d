@@ -1,4 +1,4 @@
-import { defineConfig } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
 
 /**
  * Pruebas de navegador sobre la versión construida (vite preview). Corre antes: npm run build.
@@ -25,10 +25,16 @@ export default defineConfig({
     locale: 'es-PE',
   },
   projects: [
-    { name: 'escritorio', use: { viewport: { width: 1280, height: 720 } } },
+    { name: 'escritorio', use: { viewport: { width: 1280, height: 720 } }, testIgnore: /movil\.spec/ },
     {
       name: 'movil',
       use: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+    },
+    // el motor de Safari: los botones, los gráficos y las barras tienen que verse igual que en Chromium
+    {
+      name: 'webkit',
+      testMatch: /(movil|historial|navegacion)\.spec/,
+      use: { ...devices['iPhone 13'], launchOptions: {} },
     },
   ],
   webServer: URL_WEB

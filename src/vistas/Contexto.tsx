@@ -76,9 +76,10 @@ function Noticias() {
           <>
             <ListaNoticias noticias={c.noticias} />
             <p className="nota">
-              Solo se muestra el titular, el medio, la fecha y el enlace a la nota. El filtro busca minería,
-              relave, mercurio, plomo, suelo, remediación, pasivos o Huancavelica, y deja fuera lo de minería
-              ilegal.
+              Solo se muestra el titular, el medio, la fecha y el enlace a la nota. El filtro busca
+              contaminación, relaves, pasivos, remediación, suelos, mercurio, plomo, metales pesados, OEFA,
+              estándares ambientales o Huancavelica. Deja fuera la minería ilegal y las notas de otros países.
+              Si ninguna pasa, la lista queda más corta.
             </p>
           </>
         )}

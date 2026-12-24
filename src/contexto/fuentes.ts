@@ -71,6 +71,9 @@ export function urlHttps(entrada: string): string | null {
     const u = new URL(texto);
     // sin datos de acceso incrustados (https://alguien@sitio)
     if (u.protocol !== 'https:' || /^https:\/\/[^/?#]*@/i.test(texto)) return null;
+    // los parámetros de seguimiento (utm_, fbclid, gclid...) no aportan nada al enlace
+    for (const k of [...u.searchParams.keys()])
+      if (/^(utm_|mc_|fbclid$|gclid$|igshid$|ref_src$)/i.test(k)) u.searchParams.delete(k);
     return u.href;
   } catch {
     return null;
@@ -120,16 +123,22 @@ const normalizar = (s: string) =>
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
 
+/** Temas del estudio: contaminación, relaves, pasivos, remediación, suelos, mercurio, plomo, metales pesados, OEFA, estándares y Huancavelica. */
 const TEMA =
-  /(mineri|minero|minera|relave|mercurio|plomo|\bsuelos?\b|remediaci|pasivo|huancavelica|contaminaci)/;
-const EXCLUIR = /(ilegal|ilicit)/;
+  /(contamina|relave|pasivos? ambiental|pasivos? minero|remediaci|\bsuelos?\b|mercurio|\bplomo\b|metales? pesados?|\boefa\b|estandares? (de calidad )?ambiental|\beca\b|huancavelica|santa barbara)/;
+/** Minería ilegal, y notas de otros países: el estudio es de un lugar de Perú. */
+const EXCLUIR =
+  /(ilegal|ilicit|\b(chile|chilen[oa]s?|argentin[oa]s?|colombia\w*|ecuador\w*|bolivia\w*|mexic\w*|brasil\w*|panam[aá]\w*|canad[aá]\w*|australia\w*|china|chin[oa]s?|congo|ghana|indonesia\w*|filipinas|estados unidos|ee\.? ?uu\.?|espana|espanol\w*|sudafrica\w*|guatemala\w*|honduras|nicaragua|venezuel\w*|paraguay\w*|uruguay\w*|rusia|india|mongolia|zambia|tanzania|nigeria|mali)\b)/;
 
-/** Mantiene los titulares sobre el tema del estudio y quita los de minería ilegal. */
+/** ¿El titular (y su resumen, si se tiene) habla del tema del estudio, en Perú y sin minería ilegal? */
+export function esDelTema(titulo: string, resumen = ''): boolean {
+  const t = normalizar(`${titulo} ${resumen}`);
+  return TEMA.test(t) && !EXCLUIR.test(t);
+}
+
+/** Mantiene los titulares sobre el tema del estudio y quita los de minería ilegal y los de otros países. */
 export function filtrarPorTema(items: ItemRss[]): ItemRss[] {
-  return items.filter((i) => {
-    const t = normalizar(`${i.titulo} ${i.resumen}`);
-    return TEMA.test(t) && !EXCLUIR.test(t);
-  });
+  return items.filter((i) => esDelTema(i.titulo, i.resumen));
 }
 
 export function comoNoticia(i: ItemRss, medio: string): Noticia {
@@ -307,7 +316,8 @@ export function aContexto(copia: CopiaKV): Contexto {
     limpios[medio] = lista.flatMap((n) => {
       const url = urlHttps(n.url);
       const titulo = limpiarTexto(n.titulo);
-      return url && titulo && !Number.isNaN(Date.parse(n.fecha))
+      // lo guardado antes de afinar el filtro se vuelve a revisar con el título
+      return url && titulo && esDelTema(titulo) && !Number.isNaN(Date.parse(n.fecha))
         ? [{ titulo, medio, fecha: n.fecha, url }]
         : [];
     });

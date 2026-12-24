@@ -60,7 +60,7 @@ interface PropsConmutador<T extends string> {
   alCambiar: (id: T) => void;
   etiqueta: string;
   /** `ancho`: ocupa todo el ancho y reparte las opciones en partes iguales. `columna`: una opción por fila. */
-  forma?: 'compacto' | 'ancho' | 'columna';
+  forma?: 'compacto' | 'ancho' | 'columna' | 'fila';
 }
 
 /** Grupo de opciones donde se elige una. Lo elegido se ve por relleno y por peso de la letra, no solo por color. */

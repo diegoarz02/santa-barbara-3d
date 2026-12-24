@@ -38,7 +38,7 @@ interface Obs {
 
 function Histograma({ logs, obs, ancho }: { logs: Float64Array; obs: Obs; ancho: number }) {
   const alto = 138;
-  const m = { l: 10, r: 10, t: 8, b: 30 };
+  const m = { l: 22, r: 22, t: 8, b: 30 };
   const lo = Math.log(0.01);
   const hi = Math.log(1e8);
   const x = scaleLinear()
@@ -84,11 +84,11 @@ function Histograma({ logs, obs, ancho }: { logs: Float64Array; obs: Obs; ancho:
       ))}
       <line x1={m.l} x2={ancho - m.r} y1={alto - m.b} y2={alto - m.b} stroke="#3a4048" />
       {[0.01, 1, 100, 1e4, 1e6].map((t) => (
-        <text key={t} x={x(Math.log(t))} y={alto - 14} textAnchor="middle" fill="#b5b0a6" fontSize="10">
+        <text key={t} x={x(Math.log(t))} y={alto - 14} textAnchor="middle" fill="#b5b0a6" fontSize="12">
           {t >= 1000 ? potencia10(Math.log10(t)) : t}
         </text>
       ))}
-      <text x={(m.l + ancho - m.r) / 2} y={alto - 2} textAnchor="middle" fill="#b5b0a6" fontSize="10">
+      <text x={(m.l + ancho - m.r) / 2} y={alto - 2} textAnchor="middle" fill="#b5b0a6" fontSize="12">
         concentración (mg/kg), escala logarítmica
       </text>
       {[
@@ -105,12 +105,12 @@ function Histograma({ logs, obs, ancho }: { logs: Float64Array; obs: Obs; ancho:
             stroke={l.c}
             strokeWidth="1.5"
           />
-          <text x={x(Math.log(l.v)) + 3} y={m.t + 9 + 11 * i} fill={l.c} fontSize="10">
+          <text x={x(Math.log(l.v)) + 3} y={m.t + 9 + 11 * i} fill={l.c} fontSize="12">
             {l.t}
           </text>
         </g>
       ))}
-      <text x={ancho - m.r - 3} y={alto - m.b - 4} textAnchor="end" fill="#e8927f" fontSize="10">
+      <text x={ancho - m.r - 3} y={alto - m.b - 4} textAnchor="end" fill="#e8927f" fontSize="12">
         imposible (más de {potencia10(6)})
       </text>
     </svg>
@@ -126,7 +126,8 @@ export default function E4Priors() {
   const [sS, setSS] = useState(0.7);
   const [semilla, setSemilla] = useState(0);
   const [pestana, setPestana] = useState('lab');
-  const [ref, anchoCaja] = useAncho<HTMLDivElement>(480);
+  const [ref] = useAncho<HTMLDivElement>(480);
+  const [refHisto, anchoHisto] = useAncho<HTMLDivElement>(300);
 
   const sitios = useMemo(() => (modelo.valor ? sitiosDe(modelo.valor) : null), [modelo.valor]);
   const campo = useMemo(() => new CampoPrior(20261223), []);
@@ -185,7 +186,6 @@ export default function E4Priors() {
   if (!modelo.valor || !res.valor || !calc || !archivado?.inicial || !archivado.calibrado)
     return <Cargando texto="Cargando los priors…" />;
   const obs = archivado.calibrado.obs;
-  const ancho = Math.max(260, anchoCaja);
   const criterios = (r: (typeof calc)['tuyo']) => [
     {
       t: 'El percentil 99 predictivo llega al percentil 95 observado',
@@ -326,7 +326,9 @@ export default function E4Priors() {
                 </div>
                 <div className="lab-priors__cuerpo">
                   <div>
-                    <Histograma logs={calc.tuyo.logs} obs={obs} ancho={Math.max(200, ancho - 170)} />
+                    <div ref={refHisto}>
+                      <Histograma logs={calc.tuyo.logs} obs={obs} ancho={Math.max(200, anchoHisto)} />
+                    </div>
                     <ul className="criterios">
                       {crit.map((c) => (
                         <li key={c.t} data-ok={c.ok}>

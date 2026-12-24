@@ -283,14 +283,21 @@
   display: none;
 }
 
-/* ---------- celular: escena arriba y hoja deslizante de dos alturas ---------- */
-@media (max-width: 760px) {
+/* ---------- celular: escena arriba y hoja deslizante de tres alturas ---------- */
+.hoja__tabs,
+.capas-fila,
+.hoja__resumen,
+.aviso-relieve .t-corto {
+  display: none;
+}
+
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
   .explorar__ui {
     inset: auto 0 0 0;
-    height: min(62vh, 600px);
-    transform: translateY(calc(100% - 190px));
+    height: min(86%, 640px);
+    transform: translateY(calc(100% - var(--vis, 68px)));
     transition: transform 0.25s ease;
-    background: #111315f2;
+    background: #111315f7;
     border-top: 1px solid var(--borde);
     border-radius: 14px 14px 0 0;
     pointer-events: auto;
@@ -299,24 +306,27 @@
     gap: 8px;
     padding: 0 12px 12px;
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
-  .explorar__ui[data-hoja='abierta'] {
-    transform: none;
+  .explorar__ui[data-hoja='cerrada'] {
+    overflow: hidden;
   }
   .hoja__pestanas {
     display: flex;
     align-items: center;
     gap: 6px;
+    flex: none;
     position: sticky;
     top: 0;
     z-index: 2;
-    padding: 8px 0;
+    min-height: 60px;
+    padding: 4px 0;
     background: #111315;
   }
   .hoja__pestanas .asa {
     flex: none;
-    width: 38px;
-    height: 24px;
+    width: 44px;
+    height: 44px;
     background: transparent;
     border: 0;
     cursor: pointer;
@@ -325,15 +335,53 @@
   .hoja__pestanas .asa::after {
     content: '';
     position: absolute;
-    left: 6px;
-    right: 6px;
-    top: 10px;
+    left: 8px;
+    right: 8px;
+    top: 20px;
     height: 4px;
     border-radius: 2px;
     background: #4a525b;
   }
-  .hoja__pestanas .boton {
+  .hoja__resumen {
+    display: grid;
+    min-height: 44px;
+    align-content: center;
     flex: 1;
+    gap: 1px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--texto);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .hoja__resumen b {
+    font-size: 14px;
+  }
+  .hoja__linea {
+    overflow: hidden;
+    color: var(--texto-2);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hoja__tabs {
+    display: flex;
+    gap: 6px;
+    flex: none;
+    order: 2;
+  }
+  .hoja__tabs .boton {
+    flex: 1;
+  }
+  .capas-fila {
+    display: block;
+    flex: none;
+  }
+  .capa-columna {
+    display: none;
   }
   .panel--izq,
   .panel--der,
@@ -343,6 +391,7 @@
     max-height: none;
     overflow: visible;
     backdrop-filter: none;
+    flex: none;
   }
   .leyenda {
     order: 1;
@@ -350,16 +399,33 @@
   }
   .panel--izq,
   .panel--der {
-    order: 2;
+    order: 3;
     display: none;
   }
   .panel--izq[data-activa='true'],
   .panel--der[data-activa='true'] {
     display: block;
   }
+  /* con una muestra elegida, su ficha va antes que la leyenda */
+  .panel--der[data-activa='true'] {
+    order: 0;
+  }
   .aviso-relieve {
     top: 8px;
-    font-size: 12.5px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+  .aviso-relieve .boton {
+    background: #111315e6;
+    color: var(--texto);
+  }
+  .aviso-relieve__txt,
+  .aviso-relieve .t-largo {
+    display: none;
+  }
+  .aviso-relieve .t-corto {
+    display: inline;
   }
 }
 

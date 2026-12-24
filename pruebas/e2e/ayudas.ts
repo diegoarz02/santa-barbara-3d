@@ -1,7 +1,13 @@
 import type { ConsoleMessage, Page } from '@playwright/test';
 
-/** Avisos conocidos y sin efecto: el reloj de Three.js y los mensajes del controlador gráfico por software. */
-const IGNORAR = [/THREE\.Clock/, /GPU stall/, /GL Driver Message/, /swiftshader/i];
+/** Avisos conocidos y sin efecto: el reloj de Three.js, los mensajes del controlador gráfico por software y el aviso de precarga de WebKit. */
+const IGNORAR = [
+  /THREE\.Clock/,
+  /GPU stall/,
+  /GL Driver Message/,
+  /swiftshader/i,
+  /was preloaded using link preload but not used/,
+];
 
 /** Junta los errores y avisos de la consola y los errores de la página. */
 export function vigilarConsola(page: Page): string[] {

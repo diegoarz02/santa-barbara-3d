@@ -38,13 +38,13 @@ function GraficoCobertura({ resultados }: { resultados: Resultados }) {
         {[0, 0.5, 1].map((v) => (
           <g key={v}>
             <line x1={x0} x2={W - 8} y1={y(v)} y2={y(v)} stroke="#2B3036" />
-            <text x={x0 - 5} y={y(v) + 4} textAnchor="end" fill="#B5B0A6" fontSize="10">
+            <text x={x0 - 5} y={y(v) + 4} textAnchor="end" fill="#B5B0A6" fontSize="12">
               {v * 100} %
             </text>
           </g>
         ))}
         <line x1={x0} x2={W - 8} y1={y(0.95)} y2={y(0.95)} stroke="#E8927F" strokeDasharray="4 3" />
-        <text x={W - 10} y={y(0.95) - 3} textAnchor="end" fill="#E8927F" fontSize="10">
+        <text x={W - 10} y={y(0.95) - 3} textAnchor="end" fill="#E8927F" fontSize="12">
           meta 95 %
         </text>
         {datosGrafico.map((g, i) => (
@@ -59,7 +59,7 @@ function GraficoCobertura({ resultados }: { resultados: Resultados }) {
                 fill={COLORES_BARRA[k]}
               />
             ))}
-            <text x={31} y={y(0) + 14} textAnchor="middle" fill="#EAE6DF" fontSize="11">
+            <text x={31} y={y(0) + 14} textAnchor="middle" fill="#EAE6DF" fontSize="12">
               {g.metal}
             </text>
           </g>

@@ -1,6 +1,7 @@
-import { useCallback } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { useCallback, useEffect } from 'react';
+import { Canvas, useThree } from '@react-three/fiber';
 import { ACESFilmicToneMapping } from 'three';
+import type { PerspectiveCamera } from 'three';
 import type { MapaMetal, Metal } from '../datos/tipos.ts';
 import type { ConjuntoPuntos } from '../datos/puntos.ts';
 import type { Capa, Estandar, Seleccion, TipoPunto } from '../estado/almacen.ts';
@@ -34,7 +35,27 @@ export interface EscenaProps {
   /** Muestras nuevas de ejercicio (UTM), dibujadas como marcas de color de acento. */
   muestrasNuevas?: Array<{ e: number; n: number }>;
   movil: boolean;
+  /** Alto (px) que tapa la hoja del teléfono: el centro de la imagen se sube para que nada quede detrás. */
+  reservaInferior?: number;
   alPerderContexto: () => void;
+}
+
+/** Sube el centro de la imagen para dejar libre la parte de abajo, que tapa la hoja del teléfono. */
+function ReservaInferior({ px }: { px: number }) {
+  const camara = useThree((t) => t.camera) as PerspectiveCamera;
+  const tam = useThree((t) => t.size);
+  const invalidar = useThree((t) => t.invalidate);
+  useEffect(() => {
+    if (px > 0) camara.setViewOffset(tam.width, tam.height, 0, Math.round(px / 2), tam.width, tam.height);
+    else camara.clearViewOffset();
+    camara.updateProjectionMatrix();
+    invalidar();
+    return () => {
+      camara.clearViewOffset();
+      camara.updateProjectionMatrix();
+    };
+  }, [px, tam.width, tam.height, camara, invalidar]);
+  return null;
 }
 
 export default function Escena(p: EscenaProps) {
@@ -58,6 +79,7 @@ export default function Escena(p: EscenaProps) {
       }}
     >
       <Cielo />
+      <ReservaInferior px={p.reservaInferior ?? 0} />
       <Terreno
         terreno={p.terreno}
         mapa={p.mapa}

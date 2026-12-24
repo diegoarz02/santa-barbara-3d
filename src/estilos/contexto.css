@@ -236,6 +236,13 @@
     margin-bottom: 8px;
   }
 
+  .fuentes a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    overflow-wrap: anywhere;
+  }
+
   .tabla--conexiones,
   .tabla--conexiones tbody,
   .tabla--conexiones tr,

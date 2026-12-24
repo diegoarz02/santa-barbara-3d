@@ -194,6 +194,7 @@ export function Conclusiones({ r }: { r: Resultados }) {
   const maximo = Math.max(...otros.map((x) => x.pct_celdas_p_gt_0_5));
   return (
     <Pagina
+      plegable={false}
       texto={
         <>
           <ol className="lista-pasos">

@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { Plegable } from '../../ui/Plegable.tsx';
+import { useTelefono } from '../../ui/medidas.ts';
 import type { Metal } from '../../datos/tipos.ts';
 import type { FilaCob } from './graficos.tsx';
 
@@ -7,8 +9,35 @@ export const FRASE_METODOLOGICA =
 
 export { dec, pct } from '../../ui/formato.ts';
 
-/** Una página de Resultados: texto a la izquierda y figura a la derecha (en el teléfono, la figura va primero). */
-export function Pagina({ texto, visual }: { texto: ReactNode; visual: ReactNode }) {
+/**
+ * Una página de Resultados: texto a la izquierda y figura a la derecha. En el teléfono la figura va primero
+ * y el texto queda en «Cómo funciona», cerrado; si el texto es lo principal (resumen y conclusiones), va abierto.
+ */
+export function Pagina({
+  texto,
+  visual,
+  plegable = true,
+}: {
+  texto: ReactNode;
+  visual: ReactNode;
+  plegable?: boolean;
+}) {
+  const telefono = useTelefono();
+  if (telefono)
+    return (
+      <>
+        <section className="estacion__visual" aria-label="Figura">
+          {visual}
+        </section>
+        {plegable ? (
+          <Plegable titulo="Cómo funciona">{texto}</Plegable>
+        ) : (
+          <section className="estacion__texto" aria-label="Explicación">
+            {texto}
+          </section>
+        )}
+      </>
+    );
   return (
     <>
       <section className="estacion__texto" aria-label="Explicación">

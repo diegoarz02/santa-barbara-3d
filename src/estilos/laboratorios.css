@@ -321,7 +321,7 @@
   min-height: 2.9em;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
   .explorar[data-intro='true'] .explorar__ui {
     display: none;
   }
@@ -334,7 +334,7 @@
     right: 8px;
     bottom: 8px;
     left: 8px;
-    max-height: 66vh;
+    max-height: 40dvh;
     overflow-y: auto;
   }
 }
@@ -373,4 +373,91 @@
 
 .lectura[data-estado='limite'] {
   border-left-color: var(--acento-claro);
+}
+
+/* ---------- teléfono: laboratorios a pantalla completa, un mapa grande y tablas en tarjetas ---------- */
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .modal {
+    padding: 0;
+  }
+
+  .modal__caja {
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .modal__cab {
+    padding: 8px 12px;
+  }
+
+  .lab__mapas--uno .lab__mapa {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 12px;
+    align-items: start;
+  }
+
+  .lab__mapas--uno figcaption {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
+
+  .lab__mapas--uno .lab__cifras {
+    min-height: 0;
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  .tabla[data-tarjetas]:not(.tabla--conexiones),
+  .tabla[data-tarjetas]:not(.tabla--conexiones) tbody,
+  .tabla[data-tarjetas]:not(.tabla--conexiones) tr,
+  .tabla[data-tarjetas]:not(.tabla--conexiones) td,
+  .tabla[data-tarjetas]:not(.tabla--conexiones) th {
+    display: block;
+  }
+
+  .tabla[data-tarjetas]:not(.tabla--conexiones) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .tabla[data-tarjetas]:not(.tabla--conexiones) tr {
+    margin: 0 0 8px;
+    padding: 6px 10px;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    background: #14171a;
+  }
+
+  .tabla[data-tarjetas]:not(.tabla--conexiones) th[scope='row'],
+  .tabla[data-tarjetas]:not(.tabla--conexiones) td:first-child {
+    padding: 2px 0 4px;
+    border: 0;
+    color: var(--texto);
+    font-weight: 700;
+  }
+
+  .tabla[data-tarjetas]:not(.tabla--conexiones) td:not(:first-child) {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 3px 0;
+    border: 0;
+    text-align: right;
+  }
+
+  .tabla[data-tarjetas]:not(.tabla--conexiones) td:not(:first-child)::before {
+    content: attr(data-th);
+    flex: 0 1 58%;
+    color: var(--texto-2);
+    font-weight: 400;
+    text-align: left;
+  }
 }

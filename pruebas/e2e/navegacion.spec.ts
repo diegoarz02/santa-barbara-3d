@@ -41,7 +41,7 @@ test('Método: el botón de siguiente recorre las estaciones en orden', async ({
   const consola = vigilarConsola(page);
   await page.goto('/metodo/1');
   for (let i = 1; i < 4; i++) {
-    await page.getByRole('navigation', { name: 'Estaciones' }).locator('[rel="next"]').click();
+    await page.locator('[rel="next"]:visible').click();
     await expect(page).toHaveURL(new RegExp(`/metodo/${i + 1}`));
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(ESTACIONES[i]!);
   }
@@ -100,7 +100,7 @@ test('las rutas se abren directo, también al recargar', async ({ page }) => {
 });
 
 test('la barra marca la vista activa y el metal elegido viaja entre vistas', async ({ page }, info) => {
-  const movil = info.project.name === 'movil';
+  const movil = info.project.name !== 'escritorio';
   const vistas = page.getByRole('navigation', { name: movil ? 'Vistas, barra inferior' : 'Vistas' });
   await page.goto('/?intro=0');
   if (movil) {
@@ -118,7 +118,7 @@ test('la barra marca la vista activa y el metal elegido viaja entre vistas', asy
 });
 
 test('el selector de metal aparece solo donde cambia algo', async ({ page }, info) => {
-  const movil = info.project.name === 'movil';
+  const movil = info.project.name !== 'escritorio';
   const selector = movil
     ? page.getByRole('button', { name: /^Metal: / })
     : page.getByRole('group', { name: 'Metal' });
@@ -154,4 +154,36 @@ test('el selector de metal aparece solo donde cambia algo', async ({ page }, inf
     await page.goto(ruta);
     await expect(selector, ruta).toHaveCount(0);
   }
+});
+
+test('una dirección que no existe muestra su propia página, con enlaces a las cuatro vistas', async ({
+  page,
+}) => {
+  await page.goto('/no-existe?webgl=0');
+  await expect(page.getByRole('heading', { level: 1, name: 'Esa página no existe' })).toBeVisible();
+  const lista = page.locator('.no-encontrada__lista');
+  for (const v of ['Explorar', 'Método', 'Resultados', 'Contexto'])
+    await expect(lista.getByRole('link', { name: v })).toBeVisible();
+  await expect(page).toHaveTitle(/Página no encontrada · Santa Bárbara 3D/);
+  // una estación que no existe lleva al recorrido del Método
+  await page.goto('/metodo/9');
+  await expect(page).toHaveURL(/\/metodo(\?|$)/);
+});
+
+test('cada página tiene su propio título de pestaña', async ({ page }) => {
+  const casos: Array<[string, RegExp]> = [
+    ['/?intro=0&webgl=0', /^Explorar · Santa Bárbara 3D$/],
+    ['/metodo', /^El Método · Santa Bárbara 3D$/],
+    ['/metodo/6', /^El hamiltoniano · Santa Bárbara 3D$/],
+    ['/resultados?s=4', /^Resultados: Área sobre el estándar · Santa Bárbara 3D$/],
+    ['/contexto?t=noticias', /^Contexto: Noticias · Santa Bárbara 3D$/],
+  ];
+  for (const [ruta, titulo] of casos) {
+    await page.goto(ruta);
+    await expect(page, ruta).toHaveTitle(titulo);
+  }
+  // al cambiar de sección, el título la sigue
+  await page.goto('/resultados?s=1');
+  await page.locator('button[rel="next"]:visible').click();
+  await expect(page).toHaveTitle(/Resultados: Bayesiano frente a clásico/);
 });

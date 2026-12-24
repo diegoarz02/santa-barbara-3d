@@ -18,23 +18,11 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border: 1px solid var(--borde);
-  border-radius: 50%;
+  padding: 0;
+  border: 0;
   background: transparent;
-  font: 500 12px var(--fuente-cifras);
   color: var(--texto-2);
   cursor: pointer;
-}
-
-.puntos-ruta button:hover {
-  border-color: #4a525b;
-  color: var(--texto);
-}
-
-.puntos-ruta button[aria-current='step'] {
-  background: var(--acento);
-  border-color: var(--acento);
-  color: #fff;
 }
 
 .resultados .estacion__cab h1:focus {

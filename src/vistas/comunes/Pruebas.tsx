@@ -81,7 +81,7 @@ export function Chequeo({ r }: { r: Resultados }) {
               className="histo"
               aria-label={`${ESTAD[e]}: dato observado frente al intervalo del 95 % de los datos replicados`}
             >
-              <text x={4} y={11} fill="#eae6df" fontSize="11">
+              <text x={4} y={11} fill="#eae6df" fontSize="12">
                 {ESTAD[e]}
               </text>
               {rows.map((d, i) => {
@@ -96,7 +96,7 @@ export function Chequeo({ r }: { r: Resultados }) {
                       y={y + 3}
                       textAnchor="end"
                       fill={d.metal === metal ? '#eae6df' : '#b5b0a6'}
-                      fontSize="10.5"
+                      fontSize="12"
                       fontWeight={d.metal === metal ? 700 : 400}
                     >
                       {d.metal}
@@ -129,7 +129,7 @@ export function Chequeo({ r }: { r: Resultados }) {
               })}
               <line x1={34} x2={w - 8} y1={alto - 10} y2={alto - 10} stroke="#3a4048" />
               {x.ticks(4).map((t) => (
-                <text key={t} x={x(t)} y={alto} textAnchor="middle" fill="#b5b0a6" fontSize="9.5">
+                <text key={t} x={x(t)} y={alto} textAnchor="middle" fill="#b5b0a6" fontSize="12">
                   {t}
                 </text>
               ))}
@@ -210,7 +210,7 @@ export function Calibracion({ r }: { r: Resultados }) {
               role="img"
               aria-label={`Rango de la verdad entre las réplicas para ${nombres[f.id] ?? f.id}: χ² ${f.chi2}, p ${f.p}`}
             >
-              <text x={4} y={10} fill="#eae6df" fontSize="10.5">
+              <text x={4} y={10} fill="#eae6df" fontSize="12">
                 {nombres[f.id] ?? f.id}
               </text>
               {f.cuentas.map((c, i) => (
@@ -231,7 +231,7 @@ export function Calibracion({ r }: { r: Resultados }) {
                 stroke="#eae6df"
                 strokeDasharray="3 3"
               />
-              <text x={4} y={alto - 2} fill="#b5b0a6" fontSize="9.5">
+              <text x={4} y={alto - 2} fill="#b5b0a6" fontSize="12">
                 χ² {f.chi2} · p = {f.p < 0.001 ? f.p.toExponential(0) : f.p.toFixed(2)}
               </text>
             </svg>

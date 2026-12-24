@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 
 /** Zonas que pueden desplazarse con el teclado cuando su contenido no cabe. */
 const SELECTOR =
-  '.estacion__cuerpo, .estacion__texto, .estacion__visual, .tabla--chica, .figura__tabla, .galeria__tiras, .sim, .guia';
+  '.estacion--tel, .estacion__cuerpo, .estacion__texto, .estacion__visual, .tabla--chica, .figura__tabla, .galeria__tiras, .sim, .guia';
 const MARCA = 'data-desplazable';
 
 function revisar() {

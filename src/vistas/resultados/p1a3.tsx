@@ -26,7 +26,7 @@ const METALES_CENSURA: Metal[] = ['As', 'Hg', 'Pb'];
 function Barras80({ filas, ancho }: { filas: FilaCob[]; ancho: number }) {
   const w = Math.max(300, ancho);
   const alto = 300;
-  const m = { l: 34, r: 8, t: 26, b: 28 };
+  const m = { l: 42, r: 8, t: 26, b: 28 };
   const x0 = scaleLinear()
     .domain([0, METALES_CENSURA.length])
     .range([m.l, w - m.r]);
@@ -42,19 +42,21 @@ function Barras80({ filas, ancho }: { filas: FilaCob[]; ancho: number }) {
       role="img"
       aria-label="Cobertura del intervalo de 95 % cuando se censura el 80 % de los datos, para arsénico, mercurio y plomo, con tres métodos. El modelo censurado cubre más, pero ninguno llega a 95 %."
     >
-      <text x={4} y={12} fill="#b5b0a6" fontSize="10.5">
-        Cobertura del intervalo de 95 % con 80 % de datos censurados
+      <text x={4} y={12} fill="#b5b0a6" fontSize="12">
+        {w < 440
+          ? 'Cobertura del 95 % con 80 % censurado'
+          : 'Cobertura del intervalo de 95 % con 80 % de datos censurados'}
       </text>
       {[0, 0.25, 0.5, 0.75, 1].map((t) => (
         <g key={t}>
           <line x1={m.l} x2={w - m.r} y1={y(t)} y2={y(t)} stroke="#2b3036" />
-          <text x={m.l - 4} y={y(t) + 3} textAnchor="end" fill="#b5b0a6" fontSize="9.5">
+          <text x={m.l - 4} y={y(t) + 3} textAnchor="end" fill="#b5b0a6" fontSize="12">
             {Math.round(t * 100)} %
           </text>
         </g>
       ))}
       <line x1={m.l} x2={w - m.r} y1={y(0.95)} y2={y(0.95)} stroke="#eae6df" strokeDasharray="4 3" />
-      <text x={w - m.r} y={y(0.95) - 4} textAnchor="end" fill="#eae6df" fontSize="10">
+      <text x={w - m.r} y={y(0.95) - 4} textAnchor="end" fill="#eae6df" fontSize="12">
         objetivo 95 %
       </text>
       {METALES_CENSURA.map((metal, i) => (
@@ -70,7 +72,7 @@ function Barras80({ filas, ancho }: { filas: FilaCob[]; ancho: number }) {
                   y={y(f.picp95) - 4}
                   textAnchor="middle"
                   fill="#eae6df"
-                  fontSize="10.5"
+                  fontSize="12"
                   className="cifra"
                 >
                   {cobertura(f.picp95, 'grafico')}
@@ -78,7 +80,7 @@ function Barras80({ filas, ancho }: { filas: FilaCob[]; ancho: number }) {
               </g>
             );
           })}
-          <text x={(x0(i) + x0(i + 1)) / 2} y={alto - 9} textAnchor="middle" fill="#eae6df" fontSize="11">
+          <text x={(x0(i) + x0(i + 1)) / 2} y={alto - 9} textAnchor="middle" fill="#eae6df" fontSize="12">
             {NOMBRES_METAL[metal]}
           </text>
         </g>
@@ -95,6 +97,7 @@ export function Resumen({ r }: { r: Resultados }) {
   const cd = puntos ? puntos.filter((p) => esNoDetectado(p.valores.Cd)).length : null;
   return (
     <Pagina
+      plegable={false}
       texto={
         <>
           <dl className="resumen4">

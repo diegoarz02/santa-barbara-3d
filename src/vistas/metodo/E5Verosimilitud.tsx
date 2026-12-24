@@ -193,11 +193,11 @@ export default function E5Verosimilitud() {
               />
             )}
             {marcas.map((t) => (
-              <text key={t} x={x(Math.log(t))} y={alto - 22} textAnchor="middle" fill="#b5b0a6" fontSize="10">
+              <text key={t} x={x(Math.log(t))} y={alto - 22} textAnchor="middle" fill="#b5b0a6" fontSize="12">
                 {t}
               </text>
             ))}
-            <text x={(m.l + ancho - m.r) / 2} y={alto - 6} textAnchor="middle" fill="#b5b0a6" fontSize="10.5">
+            <text x={(m.l + ancho - m.r) / 2} y={alto - 6} textAnchor="middle" fill="#b5b0a6" fontSize="12">
               concentración (mg/kg), escala logarítmica
             </text>
           </svg>

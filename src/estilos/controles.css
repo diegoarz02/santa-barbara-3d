@@ -124,6 +124,25 @@ html {
   width: 100%;
 }
 
+/* una sola fila que se desliza hacia los lados (teléfono) */
+.conmutador--fila {
+  display: flex;
+  width: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.conmutador--fila::-webkit-scrollbar {
+  display: none;
+}
+
+.conmutador--fila .conmutador__op {
+  flex: none;
+  white-space: nowrap;
+  scroll-snap-align: start;
+}
+
 .conmutador__op {
   min-height: var(--alto-ctl);
   min-width: var(--alto-ctl);

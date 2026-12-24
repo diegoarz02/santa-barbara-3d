@@ -3,7 +3,7 @@ import { scaleLinear } from 'd3-scale';
 import { datos, useCarga } from '../../datos/instancia.ts';
 import { NOMBRES_METAL } from '../../datos/tipos.ts';
 import { ESTANDARES, useAlmacen } from '../../estado/almacen.ts';
-import { Conmutador, Deslizador } from '../../ui/controles.tsx';
+import { Boton, Conmutador, Deslizador } from '../../ui/controles.tsx';
 import { cuantil, ordenar } from '../../modelo/matematica.ts';
 import { Cargando } from '../../ui/Cargando.tsx';
 import { pct } from '../../ui/formato.ts';
@@ -60,7 +60,7 @@ export default function E7Prediccion() {
   const altoDot = 64;
   const xd = scaleLinear()
     .domain([0, Math.max(0.01, ...calc.fracciones) * 1.15])
-    .range([30, ancho - 10])
+    .range([30, ancho - 26])
     .nice();
   const apilados = calc.fracciones
     .map((f, i) => ({ f, i }))
@@ -177,6 +177,14 @@ export default function E7Prediccion() {
                 alCambiar={(v) => setK(v - 1)}
                 formato={(v) => `${v} de 30`}
               />
+              <div className="acciones-fila solo-tel">
+                <Boton disabled={sel === 0} onClick={() => setK(sel - 1)} aria-label="Mapa anterior">
+                  ← Mapa anterior
+                </Boton>
+                <Boton disabled={sel === 29} onClick={() => setK(sel + 1)} aria-label="Mapa siguiente">
+                  Mapa siguiente →
+                </Boton>
+              </div>
               <table className="tabla tabla--chica">
                 <caption>Dos cantidades distintas</caption>
                 <tbody>
@@ -209,9 +217,9 @@ export default function E7Prediccion() {
             role="img"
             aria-label={`Fracción del área sobre el estándar en cada uno de los 30 mapas del campo de ${nombre}, sin ruido de medición`}
           >
-            <line x1={30} x2={ancho - 10} y1={altoDot - 22} y2={altoDot - 22} stroke="#3a4048" />
+            <line x1={30} x2={ancho - 26} y1={altoDot - 22} y2={altoDot - 22} stroke="#3a4048" />
             {xd.ticks(5).map((t) => (
-              <text key={t} x={xd(t)} y={altoDot - 9} textAnchor="middle" fill="#b5b0a6" fontSize="10">
+              <text key={t} x={xd(t)} y={altoDot - 9} textAnchor="middle" fill="#b5b0a6" fontSize="12">
                 {Math.round(t * 100)} %
               </text>
             ))}
@@ -225,7 +233,7 @@ export default function E7Prediccion() {
                 stroke={d.i === sel ? '#eae6df' : 'none'}
               />
             ))}
-            <text x={ancho - 10} y={10} textAnchor="end" fill="#b5b0a6" fontSize="10">
+            <text x={ancho - 10} y={10} textAnchor="end" fill="#b5b0a6" fontSize="12">
               área sobre el estándar en cada mapa del campo
             </text>
           </svg>

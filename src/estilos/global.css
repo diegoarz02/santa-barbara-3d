@@ -183,7 +183,7 @@ button {
 }
 
 /* ---------- teléfono: barra de arriba delgada y barra de abajo con las vistas ---------- */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
   :root {
     --lateral: 12px;
     --barra: 48px;
@@ -354,7 +354,7 @@ button {
   border-top: 1px solid var(--borde);
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
   .guia__sitio {
     top: auto;
     bottom: calc(var(--barra-inf) + 8px);
@@ -365,4 +365,72 @@ button {
   .guia {
     max-height: calc(100dvh - var(--barra) - var(--barra-inf) - 24px);
   }
+}
+
+/* teléfono acostado: las barras se hacen más bajas para que quede lugar para el contenido */
+@media (max-height: 500px) and (pointer: coarse) {
+  :root {
+    --barra: 44px;
+    --barra-inf: calc(48px + env(safe-area-inset-bottom, 0px));
+  }
+  .barra-inf a,
+  .barra-inf__guia {
+    flex-direction: row;
+    gap: 6px;
+  }
+}
+
+/* pantalla táctil de cualquier tamaño: todo lo que se toca mide al menos 44 px */
+@media (pointer: coarse) {
+  .barra__marca,
+  .estacion__volver {
+    min-height: 44px;
+  }
+  .puntos-ruta {
+    gap: 0;
+  }
+  ol.puntos-ruta li > :is(a, button) {
+    width: 44px;
+    height: 44px;
+  }
+  div.miniaturas {
+    display: none;
+  }
+  .acciones-fila.solo-tel {
+    display: flex;
+  }
+}
+
+/* ---------- dirección que no existe ---------- */
+.no-encontrada {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 56px var(--lateral);
+}
+
+.no-encontrada h1 {
+  font-size: 1.6rem;
+}
+
+.no-encontrada p {
+  margin: 0;
+  color: var(--texto-2);
+}
+
+.no-encontrada .no-encontrada__num {
+  color: var(--acento-claro);
+  font-size: 0.95rem;
+  letter-spacing: 0.1em;
+}
+
+.no-encontrada__lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
 }

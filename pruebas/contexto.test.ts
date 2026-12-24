@@ -50,6 +50,12 @@ describe('texto y enlaces que vienen de fuera', () => {
     expect(limpiarTexto('Hola\u0000\u202e mundo\u200b')).toBe('Hola mundo');
   });
 
+  it('quita los parámetros de seguimiento y deja los demás', () => {
+    expect(urlHttps('https://a.pe/nota?utm_source=rss&utm_medium=feed&id=7')).toBe('https://a.pe/nota?id=7');
+    expect(urlHttps('https://a.pe/nota?utm_source=rss')).toBe('https://a.pe/nota');
+    expect(urlHttps('https://a.pe/nota?fbclid=abc')).toBe('https://a.pe/nota');
+  });
+
   it('acepta solo enlaces https sin usuario ni clave', () => {
     expect(urlHttps('https://rumbominero.com/nota?x=1')).toBe('https://rumbominero.com/nota?x=1');
     expect(urlHttps('http://rumbominero.com/nota')).toBeNull();
@@ -116,9 +122,9 @@ describe('filtro por tema', () => {
     url: 'https://a.pe/x',
     fecha: '2026-12-22T00:00:00.000Z',
   });
-  it('deja minería, relaves, mercurio, plomo, suelo, remediación, pasivos y Huancavelica', () => {
+  it('deja contaminación, relaves, pasivos, remediación, suelos, mercurio, plomo, metales pesados, OEFA y Huancavelica', () => {
     for (const t of [
-      'Nueva MINERÍA de cobre',
+      'Contaminación del río Ichu',
       'Relaves en 2027',
       'Mercurio en el río',
       'Plomo en niños',
@@ -126,8 +132,21 @@ describe('filtro por tema', () => {
       'Remediación de pasivos',
       'Pasivos ambientales mineros',
       'Huancavelica aprueba plan',
+      'OEFA multa a una minera',
+      'Metales pesados en el agua',
+      'Reducen los estándares ambientales',
     ])
       expect(filtrarPorTema([mk(t)]), t).toHaveLength(1);
+  });
+  it('quita la minería que no toca el tema y las notas de otros países', () => {
+    for (const t of [
+      'Nueva minería de cobre en Cañete',
+      'Rio2 amplía su mina',
+      'Derrame de relaves en Chile',
+      'Contaminación por mercurio en Colombia',
+      'China evalúa restricciones a las tierras raras',
+    ])
+      expect(filtrarPorTema([mk(t)]), t).toHaveLength(0);
   });
   it('quita lo que no es del tema y la minería ilegal', () => {
     expect(filtrarPorTema([mk('Final de la Copa Libertadores')])).toHaveLength(0);

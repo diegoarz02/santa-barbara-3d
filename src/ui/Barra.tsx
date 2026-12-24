@@ -10,6 +10,7 @@ import { IconoVista } from './Iconos.tsx';
 import type { VistaIcono } from './Iconos.tsx';
 import { opcionesMetal } from './opcionesMetal.ts';
 import { anunciar } from '../lectura/anuncios.ts';
+import { Hoja } from './Hoja.tsx';
 
 const Guia = lazy(() => import('../guia/Guia.tsx'));
 
@@ -24,39 +25,21 @@ const VISTAS: ReadonlyArray<{ a: string; texto: string; icono: VistaIcono }> = [
 function HojaMetal({ alCerrar }: { alCerrar: () => void }) {
   const metal = useAlmacen((s) => s.metal);
   const setMetal = useAlmacen((s) => s.setMetal);
-  const lista = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    lista.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
-    const alTeclear = (e: KeyboardEvent) => e.key === 'Escape' && alCerrar();
-    window.addEventListener('keydown', alTeclear);
-    return () => window.removeEventListener('keydown', alTeclear);
-  }, [alCerrar]);
   return (
-    <div className="hoja-metal" role="presentation" onClick={alCerrar}>
-      <div
-        className="hoja-metal__caja"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Elegir el metal"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <p className="hoja-metal__titulo">Metal</p>
-        <div ref={lista} className="hoja-metal__lista">
-          {METALES.map((m) => (
-            <Boton
-              key={m}
-              presionado={metal === m}
-              onClick={() => {
-                setMetal(m);
-                alCerrar();
-              }}
-            >
-              {NOMBRES_METAL[m]} <span className="cifra">({m})</span>
-            </Boton>
-          ))}
-        </div>
-      </div>
-    </div>
+    <Hoja titulo="Metal" etiqueta="Elegir el metal" alCerrar={alCerrar}>
+      {METALES.map((m) => (
+        <Boton
+          key={m}
+          presionado={metal === m}
+          onClick={() => {
+            setMetal(m);
+            alCerrar();
+          }}
+        >
+          {NOMBRES_METAL[m]} <span className="cifra">({m})</span>
+        </Boton>
+      ))}
+    </Hoja>
   );
 }
 

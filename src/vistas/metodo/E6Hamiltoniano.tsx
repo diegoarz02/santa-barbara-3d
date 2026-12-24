@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { scaleLinear } from 'd3-scale';
 import { line as d3line } from 'd3-shape';
 import { datos, useCarga } from '../../datos/instancia.ts';
@@ -14,6 +14,7 @@ import { Formula } from '../../ui/Formula.tsx';
 import { Pestanas } from '../../ui/Pestanas.tsx';
 import { useAncho } from '../../ui/medidas.ts';
 import { Contorno } from './Contorno.tsx';
+import { hayWebGL } from '../../ui/webgl.ts';
 import { Marco } from './Marco.tsx';
 import { Boton, Casilla, Conmutador, Deslizador } from '../../ui/controles.tsx';
 import { Lectura } from '../../lectura/Lectura.tsx';
@@ -26,6 +27,8 @@ const fmtE = (v: number) =>
       ? v.toExponential(1)
       : v.toFixed(2);
 
+const Superficie3D = lazy(() => import('./Superficie3D.tsx'));
+
 // ---------------------------------------------------------------------------------------------
 // 1. Una trayectoria
 // ---------------------------------------------------------------------------------------------
@@ -33,7 +36,9 @@ function UnaTrayectoria({ sup }: { sup: SuperficieHMC }) {
   const [eps, setEps] = useState(0.1);
   const [pasos, setPasos] = useState(10);
   const [semilla, setSemilla] = useState(3);
-  const [modo, setModo] = useState<'montana' | 'valle'>('montana');
+  const [vista, setVista] = useState<'montana' | 'valle' | 'plano'>('montana');
+  const [con3D] = useState(hayWebGL);
+  const modo = vista === 'valle' ? 'valle' : 'montana';
   const [ref, anchoCaja] = useAncho<HTMLDivElement>(520);
   const ancho = Math.max(280, anchoCaja);
 
@@ -90,11 +95,12 @@ function UnaTrayectoria({ sup }: { sup: SuperficieHMC }) {
         <Boton onClick={() => setSemilla((s) => s + 1)}>Lanzar con otro momento</Boton>
         <Conmutador
           etiqueta="Cómo mirar la superficie"
-          valor={modo}
-          alCambiar={setModo}
+          valor={vista}
+          alCambiar={setVista}
           opciones={[
             { id: 'montana', texto: 'Montaña' },
             { id: 'valle', texto: 'Valle' },
+            ...(con3D ? [{ id: 'plano' as const, texto: 'Plano' }] : []),
           ]}
         />
       </div>
@@ -126,20 +132,39 @@ function UnaTrayectoria({ sup }: { sup: SuperficieHMC }) {
           formato={(v) => String(v)}
         />
       </div>
-      <Contorno
-        sup={sup}
-        ancho={ancho}
-        alto={150}
-        modo={modo}
-        trayectoria={r.t.q}
-        inicio={q0}
-        descripcion={`Superficie de la posterior de log σtot y log ℓE con una trayectoria de ${pasos} pasos de tamaño ${eps}. ${r.acepta ? 'Se acepta.' : 'Se rechaza.'}`}
-      />
+      {con3D && vista !== 'plano' ? (
+        <Suspense fallback={<Cargando texto="Preparando la superficie en 3D…" />}>
+          <Superficie3D
+            sup={sup}
+            modo={modo}
+            trayectoria={r.t.q}
+            inicio={q0}
+            alto={Math.round(Math.min(300, Math.max(210, ancho * 0.62)))}
+            descripcion={`Superficie en 3D de la posterior de log σtot y log ℓE con una trayectoria de ${pasos} pasos de tamaño ${eps}. ${r.acepta ? 'Se acepta.' : 'Se rechaza.'}`}
+          />
+        </Suspense>
+      ) : (
+        <Contorno
+          sup={sup}
+          ancho={ancho}
+          alto={150}
+          modo={modo}
+          trayectoria={r.t.q}
+          inicio={q0}
+          descripcion={`Superficie de la posterior de log σtot y log ℓE con una trayectoria de ${pasos} pasos de tamaño ${eps}. ${r.acepta ? 'Se acepta.' : 'Se rechaza.'}`}
+        />
+      )}
       <p className="leyenda-var">
-        {modo === 'montana'
-          ? 'Más claro = más densidad (montaña).'
-          : 'Más oscuro = menos energía, −log p (valle).'}{' '}
-        Punto: inicio. Círculo: final. Cruz: media exacta.
+        {con3D && vista !== 'plano'
+          ? modo === 'montana'
+            ? 'La altura es la densidad: la cima es lo más probable.'
+            : 'La altura es la energía, −log p: el fondo es lo más probable.'
+          : modo === 'montana'
+            ? 'Más claro = más densidad (montaña).'
+            : 'Más oscuro = menos energía, −log p (valle).'}{' '}
+        {con3D && vista !== 'plano'
+          ? 'Punto claro: inicio. Bola: final. Rombo: media exacta. Gira con el dedo o el mouse.'
+          : 'Punto: inicio. Círculo: final. Cruz: media exacta.'}
       </p>
       <div className="sim__dos">
         <svg
@@ -152,16 +177,16 @@ function UnaTrayectoria({ sup }: { sup: SuperficieHMC }) {
           <g>
             <line x1={m.l} x2={aH - m.r} y1={ys(0)} y2={ys(0)} stroke="#3a4048" />
             <path d={lineaH} fill="none" stroke="#c24531" strokeWidth="2" />
-            <text x={m.l - 4} y={ys(tope) + 4} textAnchor="end" fill="#b5b0a6" fontSize="10">
+            <text x={m.l - 4} y={ys(tope) + 4} textAnchor="end" fill="#b5b0a6" fontSize="12">
               +{tope}
             </text>
-            <text x={m.l - 4} y={ys(0) + 4} textAnchor="end" fill="#b5b0a6" fontSize="10">
+            <text x={m.l - 4} y={ys(0) + 4} textAnchor="end" fill="#b5b0a6" fontSize="12">
               0
             </text>
-            <text x={m.l - 4} y={ys(-tope) + 4} textAnchor="end" fill="#b5b0a6" fontSize="10">
+            <text x={m.l - 4} y={ys(-tope) + 4} textAnchor="end" fill="#b5b0a6" fontSize="12">
               −{tope}
             </text>
-            <text x={(m.l + aH - m.r) / 2} y={alto - 3} textAnchor="middle" fill="#b5b0a6" fontSize="10">
+            <text x={(m.l + aH - m.r) / 2} y={alto - 3} textAnchor="middle" fill="#b5b0a6" fontSize="12">
               paso · cambio de H
             </text>
           </g>
@@ -440,13 +465,13 @@ function Comparacion({ sup }: { sup: SuperficieHMC }) {
             <line x1={30} x2={ancho - 8} y1={ya(0)} y2={ya(0)} stroke="#3a4048" />
             <path d={trazo(res.met.acf)} fill="none" stroke="#8a949e" strokeWidth="1.8" />
             <path d={trazo(res.hmc.acf)} fill="none" stroke="#c24531" strokeWidth="1.8" />
-            <text x={26} y={ya(1) + 4} textAnchor="end" fill="#b5b0a6" fontSize="10">
+            <text x={26} y={ya(1) + 4} textAnchor="end" fill="#b5b0a6" fontSize="12">
               1
             </text>
-            <text x={26} y={ya(0) + 4} textAnchor="end" fill="#b5b0a6" fontSize="10">
+            <text x={26} y={ya(0) + 4} textAnchor="end" fill="#b5b0a6" fontSize="12">
               0
             </text>
-            <text x={(30 + ancho - 8) / 2} y={altoAcf - 3} textAnchor="middle" fill="#b5b0a6" fontSize="10">
+            <text x={(30 + ancho - 8) / 2} y={altoAcf - 3} textAnchor="middle" fill="#b5b0a6" fontSize="12">
               rezago (iteraciones) · autocorrelación de log ℓE: rojo hamiltoniano, gris Metropolis
             </text>
           </svg>
@@ -517,16 +542,16 @@ function CadenasReales() {
                 opacity="0.85"
               />
             ))}
-            <text x={36} y={12} fill="#eae6df" fontSize="10.5">
+            <text x={36} y={12} fill="#eae6df" fontSize="12">
               {t.titulo}
             </text>
-            <text x={32} y={y.range()[1]! + 4} textAnchor="end" fill="#b5b0a6" fontSize="10">
+            <text x={32} y={y.range()[1]! + 4} textAnchor="end" fill="#b5b0a6" fontSize="12">
               {y.domain()[1]!.toFixed(2)}
             </text>
-            <text x={32} y={y.range()[0]! + 4} textAnchor="end" fill="#b5b0a6" fontSize="10">
+            <text x={32} y={y.range()[0]! + 4} textAnchor="end" fill="#b5b0a6" fontSize="12">
               {y.domain()[0]!.toFixed(2)}
             </text>
-            <text x={(36 + ancho - 8) / 2} y={alto - 2} textAnchor="middle" fill="#b5b0a6" fontSize="10">
+            <text x={(36 + ancho - 8) / 2} y={alto - 2} textAnchor="middle" fill="#b5b0a6" fontSize="12">
               iteración
             </text>
           </svg>

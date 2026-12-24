@@ -49,7 +49,7 @@ function Histograma({
     <svg viewBox={`0 0 ${ancho} ${alto}`} width="100%" role="img" aria-label={titulo} className="histo">
       <line x1={m.l} x2={ancho - m.r} y1={alto - m.b} y2={alto - m.b} stroke="#3a4048" />
       {[0, 2, 4, 6].map((t) => (
-        <text key={t} x={x(t)} y={alto - 4} textAnchor="middle" fill="#b5b0a6" fontSize="10">
+        <text key={t} x={x(t)} y={alto - 4} textAnchor="middle" fill="#b5b0a6" fontSize="12">
           {t}
         </text>
       ))}
@@ -72,7 +72,7 @@ function Histograma({
             height={y(0) - y(Math.min(extra.n, maxN))}
             fill="#c24531"
           />
-          <text x={x(extra.x) + w + 4} y={y(Math.min(extra.n, maxN)) + 10} fill="#e8927f" fontSize="10.5">
+          <text x={x(extra.x) + w + 4} y={y(Math.min(extra.n, maxN)) + 10} fill="#e8927f" fontSize="12">
             {extra.etiqueta}
           </text>
         </g>
@@ -87,7 +87,7 @@ function Histograma({
           strokeDasharray="4 3"
         />
       )}
-      <text x={m.l - 4} y={m.t + 8} textAnchor="end" fill="#b5b0a6" fontSize="10">
+      <text x={m.l - 4} y={m.t + 8} textAnchor="end" fill="#b5b0a6" fontSize="12">
         n
       </text>
     </svg>

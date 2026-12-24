@@ -28,6 +28,10 @@ function Serie({ p, k, ancho }: { p: Precios; k: number; ancho: number }) {
     .x((_, i) => x(i))
     .y((v) => y(v))(vals);
   const ultimo = vals.length - 1;
+  // fechas del eje: siempre la primera y la última; las de en medio, solo si caben sin pisarse
+  const marcas = [0, ultimo];
+  for (const i of [12, 6, 18])
+    if (i > 0 && i < ultimo && marcas.every((j) => Math.abs(x(i) - x(j)) >= 70)) marcas.push(i);
   const fmt = (v: number) => (v >= 1000 ? Math.round(v).toString() : v >= 100 ? v.toFixed(0) : v.toFixed(1));
   return (
     <svg
@@ -37,11 +41,11 @@ function Serie({ p, k, ancho }: { p: Precios; k: number; ancho: number }) {
       role="img"
       aria-label={`${s.nombre}, ${s.unidad}: de ${fmt(vals[0] ?? 0)} en ${mesDe(p.periodos[0]!)} a ${fmt(vals[ultimo] ?? 0)} en ${mesDe(p.periodos[ultimo]!)}`}
     >
-      <text x={4} y={11} fill="#eae6df" fontSize="11" fontWeight="600">
+      <text x={4} y={11} fill="#eae6df" fontSize="12" fontWeight="600">
         {s.nombre}
       </text>
-      <text x={w - m.r} y={11} textAnchor="end" fill="#b5b0a6" fontSize="9.5">
-        <tspan fill="#eae6df" fontSize="11" fontWeight="600" className="cifra">
+      <text x={w - m.r} y={11} textAnchor="end" fill="#b5b0a6" fontSize="12">
+        <tspan fill="#eae6df" fontSize="12" fontWeight="600" className="cifra">
           {fmt(vals[ultimo] ?? 0)}
         </tspan>{' '}
         {s.unidad}
@@ -49,19 +53,19 @@ function Serie({ p, k, ancho }: { p: Precios; k: number; ancho: number }) {
       {[lo, hi].map((v) => (
         <g key={v}>
           <line x1={m.l} x2={w - m.r} y1={y(v)} y2={y(v)} stroke="#2b3036" />
-          <text x={m.l - 4} y={y(v) + 3} textAnchor="end" fill="#b5b0a6" fontSize="9.5">
+          <text x={m.l - 4} y={y(v) + 3} textAnchor="end" fill="#b5b0a6" fontSize="12">
             {fmt(v)}
           </text>
         </g>
       ))}
-      {[0, 6, 12, 18, ultimo].map((i) => (
+      {marcas.map((i) => (
         <text
           key={i}
           x={x(i)}
           y={alto - 5}
           textAnchor={i === ultimo ? 'end' : i === 0 ? 'start' : 'middle'}
           fill="#b5b0a6"
-          fontSize="9"
+          fontSize="12"
         >
           {mesDe(p.periodos[i]!)}
         </text>

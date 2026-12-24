@@ -98,7 +98,7 @@ export function CoberturaLineas({
 }) {
   const col = ancho >= 520 ? metales.length : ancho >= 340 ? 2 : 1;
   const w = Math.floor((ancho - (col - 1) * 10) / col);
-  const m = { l: 34, r: 8, t: 20, b: 26 };
+  const m = { l: 42, r: 10, t: 20, b: 26 };
   const x = scaleLinear()
     .domain([0.15, 0.85])
     .range([m.l, w - m.r]);
@@ -116,7 +116,7 @@ export function CoberturaLineas({
           role="img"
           aria-label={`Cobertura del intervalo de 95 % del ${NOMBRES_METAL[metal].toLowerCase()} según el porcentaje censurado`}
         >
-          <text x={4} y={12} fill="#eae6df" fontSize="11.5" fontWeight="600">
+          <text x={4} y={12} fill="#eae6df" fontSize="12" fontWeight="600">
             {NOMBRES_METAL[metal]}
           </text>
           <line
@@ -128,21 +128,21 @@ export function CoberturaLineas({
             strokeDasharray="3 3"
             opacity="0.7"
           />
-          <text x={w - m.r} y={y(0.95) - 3} textAnchor="end" fill="#b5b0a6" fontSize="9">
+          <text x={w - m.r} y={y(0.95) - 3} textAnchor="end" fill="#b5b0a6" fontSize="12">
             95 %
           </text>
           {[0.4, 0.6, 0.8, 1].map((t) => (
             <g key={t}>
               <line x1={m.l} x2={w - m.r} y1={y(t)} y2={y(t)} stroke="#2b3036" />
               {t !== 0.95 && (
-                <text x={m.l - 4} y={y(t) + 3} textAnchor="end" fill="#b5b0a6" fontSize="9">
+                <text x={m.l - 4} y={y(t) + 3} textAnchor="end" fill="#b5b0a6" fontSize="12">
                   {Math.round(t * 100)} %
                 </text>
               )}
             </g>
           ))}
           {[0.2, 0.4, 0.6, 0.8].map((t) => (
-            <text key={t} x={x(t)} y={alto - 12} textAnchor="middle" fill="#b5b0a6" fontSize="9">
+            <text key={t} x={x(t)} y={alto - 12} textAnchor="middle" fill="#b5b0a6" fontSize="12">
               {Math.round(t * 100)} %
             </text>
           ))}
@@ -186,14 +186,30 @@ export function CoberturaLineas({
 
 /** Pares a favor, empatados y en contra, por nivel de censura y método de referencia. */
 export function ParesApilados({ pares, ancho }: { pares: FilaPar[]; ancho: number }) {
-  const fila = 17;
-  const etiqueta = 150;
+  const fila = 19;
+  const cabecera = 20;
+  const etiqueta = 50;
   const w = Math.max(280, ancho);
   const refs = ['GP con L/2', 'kriging con L/2'];
-  const filas = refs.flatMap((r) =>
-    pares.filter((p) => p.referencia === r).sort((a, b) => a.nivel - b.nivel),
-  );
-  const alto = filas.length * fila + 40;
+  // un bloque por método de referencia, con su título; así las filas solo llevan el nivel de censura
+  const bloques = refs.map((r) => ({
+    ref: r,
+    filas: pares.filter((p) => p.referencia === r).sort((a, b) => a.nivel - b.nivel),
+  }));
+  const posicion = new Map<string, number>();
+  let y = 26;
+  const titulos: Array<{ ref: string; y: number }> = [];
+  for (const b of bloques) {
+    titulos.push({ ref: b.ref, y: y + 11 });
+    y += cabecera;
+    for (const p of b.filas) {
+      posicion.set(`${p.referencia}${p.nivel}`, y);
+      y += fila;
+    }
+    y += 4;
+  }
+  const filas = bloques.flatMap((b) => b.filas);
+  const alto = y + 22;
   const x = scaleLinear()
     .domain([0, 15])
     .range([0, w - etiqueta - 92]);
@@ -205,11 +221,16 @@ export function ParesApilados({ pares, ancho }: { pares: FilaPar[]; ancho: numbe
       role="img"
       aria-label="Pares a favor del modelo censurado, empatados y en contra, por nivel de censura"
     >
-      <text x={0} y={11} fill="#eae6df" fontSize="11" fontWeight="600">
+      <text x={0} y={11} fill="#eae6df" fontSize="12" fontWeight="600">
         15 pares metal por bloque: ¿a favor del censurado?
       </text>
-      {filas.map((p, i) => {
-        const y0 = 22 + i * fila;
+      {titulos.map((t) => (
+        <text key={t.ref} x={0} y={t.y} fill="#eae6df" fontSize="12">
+          Frente a {t.ref}
+        </text>
+      ))}
+      {filas.map((p) => {
+        const y0 = posicion.get(`${p.referencia}${p.nivel}`) ?? 0;
         let acc = 0;
         const seg = [
           { v: p.a_favor, c: '#F5E599', t: '#111315', e: 'a favor' },
@@ -218,8 +239,8 @@ export function ParesApilados({ pares, ancho }: { pares: FilaPar[]; ancho: numbe
         ];
         return (
           <g key={`${p.referencia}${p.nivel}`}>
-            <text x={etiqueta - 6} y={y0 + 11} textAnchor="end" fill="#b5b0a6" fontSize="10">
-              {Math.round(p.nivel * 100)} % frente a {p.referencia}
+            <text x={etiqueta - 6} y={y0 + 11} textAnchor="end" fill="#b5b0a6" fontSize="12">
+              {Math.round(p.nivel * 100)} %
             </text>
             {seg.map((s) => {
               const x0 = etiqueta + x(acc);
@@ -236,7 +257,7 @@ export function ParesApilados({ pares, ancho }: { pares: FilaPar[]; ancho: numbe
                       y={y0 + 11}
                       textAnchor="middle"
                       fill={s.t}
-                      fontSize="10"
+                      fontSize="12"
                       fontWeight="600"
                     >
                       {s.v}
@@ -245,22 +266,22 @@ export function ParesApilados({ pares, ancho }: { pares: FilaPar[]; ancho: numbe
                 </g>
               );
             })}
-            <text x={etiqueta + x(15) + 6} y={y0 + 11} fill="#b5b0a6" fontSize="10">
+            <text x={etiqueta + x(15) + 6} y={y0 + 11} fill="#b5b0a6" fontSize="12">
               mediana {p.mediana >= 0 ? '+' : ''}
               {p.mediana.toFixed(2)}
             </text>
           </g>
         );
       })}
-      <g transform={`translate(${etiqueta}, ${alto - 8})`}>
+      <g transform={`translate(0, ${alto - 8})`}>
         {[
-          { c: '#F5E599', e: 'a favor del censurado' },
-          { c: '#5a626b', e: 'empate' },
-          { c: '#B54B60', e: 'en contra' },
-        ].map((s, i) => (
-          <g key={s.e} transform={`translate(${i * 120}, 0)`}>
+          { c: '#F5E599', e: 'a favor del censurado', dx: 0 },
+          { c: '#5a626b', e: 'empate', dx: 168 },
+          { c: '#B54B60', e: 'en contra', dx: 238 },
+        ].map((s) => (
+          <g key={s.e} transform={`translate(${s.dx}, 0)`}>
             <rect width="9" height="9" y="-9" fill={s.c} />
-            <text x="13" y="0" fill="#b5b0a6" fontSize="9.5">
+            <text x="13" y="0" fill="#b5b0a6" fontSize="12">
               {s.e}
             </text>
           </g>
@@ -306,17 +327,17 @@ export function Intervalos({
 }) {
   const w = Math.max(260, ancho);
   const etq = Math.min(ancho_etiqueta, Math.round(w * 0.44));
-  const maxChars = Math.max(10, Math.floor(etq / 5.6));
+  const maxChars = Math.max(10, Math.floor(etq / 6.9));
   const alto = filas.length * fila + 38;
   const x = scaleLinear()
     .domain(dominio)
-    .range([etq, w - 14]);
+    .range([etq, w - 22]);
   return (
     <svg viewBox={`0 0 ${w} ${alto}`} width="100%" className="histo" role="img" aria-label={descripcion}>
       {x.ticks(w < 440 ? 3 : 5).map((t) => (
         <g key={t}>
           <line x1={x(t)} x2={x(t)} y1={4} y2={alto - 24} stroke="#2b3036" />
-          <text x={x(t)} y={alto - 12} textAnchor="middle" fill="#b5b0a6" fontSize="9.5">
+          <text x={x(t)} y={alto - 12} textAnchor="middle" fill="#b5b0a6" fontSize="12">
             {formato(t)}
           </text>
         </g>
@@ -331,12 +352,12 @@ export function Intervalos({
             stroke="#eae6df"
             strokeDasharray="3 3"
           />
-          <text x={x(referencia.v) + 3} y={12} fill="#eae6df" fontSize="9.5">
+          <text x={x(referencia.v) + 3} y={12} fill="#eae6df" fontSize="12">
             {referencia.texto}
           </text>
         </g>
       )}
-      <text x={(etq + w - 14) / 2} y={alto - 1} textAnchor="middle" fill="#b5b0a6" fontSize="9.5">
+      <text x={(etq + w - 14) / 2} y={alto - 1} textAnchor="middle" fill="#b5b0a6" fontSize="12">
         {etiquetaX}
       </text>
       {filas.map((f, i) => {
@@ -348,7 +369,7 @@ export function Intervalos({
               y={y + 3}
               textAnchor="end"
               fill={f.destacar ? '#eae6df' : '#b5b0a6'}
-              fontSize="10.5"
+              fontSize="12"
               fontWeight={f.destacar ? 600 : 400}
             >
               {f.etiqueta.length > maxChars ? `${f.etiqueta.slice(0, maxChars - 1)}…` : f.etiqueta}
