@@ -43,7 +43,7 @@
 }
 
 .resumen4 dt {
-  font: 600 11px var(--fuente-cifras);
+  font: 600 12px var(--fuente-cifras);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--texto-2);
@@ -211,10 +211,6 @@
 
   .tabla--metodos td.cifra {
     white-space: normal;
-  }
-
-  .sim .tabla--chica td:first-child {
-    white-space: nowrap;
   }
 
   .tabla--metodos td::before {

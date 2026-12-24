@@ -31,7 +31,7 @@ Una guía de botones, disponible en toda la web, mueve la cámara, cambia la cap
 
 El selector de metal aparece solo donde cambia algo. El metal, la capa, el estándar y la cámara van en la dirección, así que cada vista se puede compartir.
 
-En el celular la navegación va abajo, los botones miden al menos 44 px y el botón «atrás» del navegador vuelve a la página anterior. En escritorio, cada panel agranda su contenido para usar el alto disponible.
+En el celular la navegación va abajo, los botones miden al menos 44 px y el botón «atrás» del navegador vuelve a la página anterior. En escritorio, cada panel ajusta su contenido al alto disponible: lo agranda si sobra espacio (más en monitores grandes) y lo achica hasta 86 % si no cabe, para que nada quede cortado ni haya que desplazarse.
 
 ## Correrlo en local
 
@@ -95,6 +95,8 @@ De cada noticia solo se guarda el titular, el medio, la fecha y el enlace. Todo 
 - Vitest: motor estadístico (verosimilitud censurada, GP, kriging contra PyKrige, HMC), cifras archivadas, geografía, Contexto, guía y Worker con red simulada.
 - Playwright, en escritorio, en celular (Chromium) y en WebKit con un iPhone simulado: las cuatro vistas, las ocho estaciones, coherencia de una misma cifra entre Explorar, Método, Resultados y las lecturas, historial del navegador, Contexto con fuentes caídas, mapa plano sin WebGL, guía y accesibilidad con axe.
 - Pruebas de las lecturas: cada regla se prueba en varios estados y metales.
+- Pantallas: todas las páginas se miden en cinco tamaños de escritorio (de 1280×720 a 2560×1440) y seis de celular. Se revisa que ningún panel deje más de 20 % de su alto vacío, que nada quede cortado, que lo táctil mida 44 px y que la letra de los gráficos se lea.
+- Una prueba comprueba que cada control (deslizadores, botones, pestañas) cambia algo en la página.
 - `npm run limpieza` busca en el repositorio y en su historial cadenas que no deben estar.
 
 ## Límites de lo que se ve

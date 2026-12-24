@@ -93,6 +93,18 @@ export async function auditar(page: Page, o: OpcionesAuditoria): Promise<string[
     }
     for (const s of [...salen].slice(0, 5)) problemas.push(`se sale del ancho: ${s}`);
 
+    // 1b. contenido que obliga a deslizar de lado sin que se note (una columna fuera de la pantalla)
+    const ocultos = new Set<string>();
+    for (const el of main.querySelectorAll('table, .tabla, [class*="scroll"], div, section')) {
+      if (!visible(el)) continue;
+      const s = getComputedStyle(el);
+      if (!['auto', 'scroll'].includes(s.overflowX)) continue;
+      if (el.scrollWidth > el.clientWidth + 2)
+        ocultos.add(`${nombre(el)} (${el.scrollWidth} px en ${el.clientWidth})`);
+    }
+    for (const t of [...ocultos].slice(0, 4))
+      problemas.push(`contenido fuera de la pantalla a la derecha: ${t}`);
+
     // 2. blancos táctiles
     if (op.tactil) {
       const chicos = new Set<string>();

@@ -124,23 +124,26 @@ html {
   width: 100%;
 }
 
-/* una sola fila que se desliza hacia los lados (teléfono) */
+/* teléfono: las opciones pasan a otra fila y todas se ven, sin deslizar de lado */
 .conmutador--fila {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
   width: 100%;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-}
-
-.conmutador--fila::-webkit-scrollbar {
-  display: none;
+  background: var(--borde-ctl);
 }
 
 .conmutador--fila .conmutador__op {
-  flex: none;
-  white-space: nowrap;
-  scroll-snap-align: start;
+  background: var(--panel-solido);
+}
+
+.conmutador--fila .conmutador__op + .conmutador__op {
+  border-left: 0;
+}
+
+/* si queda una opción sola en la última fila, ocupa todo el ancho */
+.conmutador--fila .conmutador__op:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 .conmutador__op {
@@ -421,4 +424,17 @@ html {
 
 .pestanas__panel {
   padding-top: 8px;
+}
+
+/* celular: las pestañas pasan a otra fila en vez de esconderse a la derecha */
+@media (max-width: 760px) {
+  .pestanas__lista {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  .pestanas__tab {
+    flex: 1 1 auto;
+    padding: 0 10px;
+  }
 }

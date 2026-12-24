@@ -165,7 +165,7 @@
 }
 
 .fuentes dt {
-  font: 600 11px var(--fuente-cifras);
+  font: 600 12px var(--fuente-cifras);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--texto-2);
@@ -296,6 +296,7 @@
 .tabla--conexiones td.cifra {
   font-family: inherit;
   font-size: 0.85rem;
+  white-space: normal;
 }
 
 @media (max-width: 899px) {

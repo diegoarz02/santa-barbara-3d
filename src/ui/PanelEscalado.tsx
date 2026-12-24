@@ -68,6 +68,8 @@ export function PanelEscalado({ clase, etiqueta, tope: topeBase = 1.6, children 
       const sueltos = [...d.children].every((e) => /^(P|UL|OL|DL|BLOCKQUOTE)$/.test(e.tagName));
       d.toggleAttribute('data-reparto', sueltos && d.children.length >= 2);
       c.style.overflow = n > 1.001 ? 'hidden' : '';
+      // a otra escala el ancho de la maqueta (100 % / escala) puede pasarse unos píxeles: nada de barra de lado
+      c.style.overflowX = Math.abs(n - 1) > 0.001 ? 'hidden' : '';
       // si se va a mirar otra vez, el panel no se muestra ni se marca como asentado todavía
       if (definitivo) {
         listo();
@@ -92,6 +94,7 @@ export function PanelEscalado({ clase, etiqueta, tope: topeBase = 1.6, children 
             d.style.removeProperty('--min');
             d.removeAttribute('data-reparto');
             c.style.overflow = '';
+            c.style.overflowX = '';
             asentada = '';
             listo();
             asentado();

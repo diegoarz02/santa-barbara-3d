@@ -434,3 +434,8 @@ button {
   padding: 0;
   list-style: none;
 }
+
+/* la letra chica no baja de 12 px: ni en el celular ni en una caja que se achica */
+small {
+  font-size: max(0.875em, 12px);
+}
