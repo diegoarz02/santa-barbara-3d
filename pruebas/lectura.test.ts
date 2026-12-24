@@ -289,6 +289,14 @@ describe('lecturas del Método', () => {
     expect(cd.significa).toContain('puesto 1 de 10');
     const hg = lecturaE1({ nombre: 'mercurio', censurados: 0, n: 114, censuradosPorElemento: por });
     expect(hg.ves).toContain('Ninguno dice «menor que»');
+    expect(hg.significa).toContain('Es el único elemento de 10 sin ningún «menor que»');
+    const varios = lecturaE1({
+      nombre: 'mercurio',
+      censurados: 0,
+      n: 114,
+      censuradosPorElemento: [91, 0, 0, 5],
+    });
+    expect(varios.significa).toContain('uno de los 2 elementos de 4 sin ningún «menor que»');
     cabe(cd);
     cabe(hg);
   });

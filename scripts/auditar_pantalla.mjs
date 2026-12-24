@@ -31,7 +31,8 @@ for (const ruta of PAGINAS.filter((p) => p.includes(filtro))) {
   await p.goto(base + ruta, { waitUntil: 'networkidle' }).catch(() => undefined);
   await p.waitForTimeout(2200);
   const r = await auditar(p, {
-    minFuente: movil ? 11 : 12,
+    // en pantallas bajas de escritorio los paneles se achican hasta 86 % para no desplazarse: la letra baja a 10 px
+    minFuente: movil ? 11 : +h < 850 ? 10 : 12,
     tactil: movil,
     vacioMax: movil ? undefined : 0.2,
   });

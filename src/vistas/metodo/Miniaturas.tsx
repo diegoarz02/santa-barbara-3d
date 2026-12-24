@@ -5,7 +5,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { useThree } from '@react-three/fiber';
-import { Line } from '@react-three/drei';
 import {
   BufferAttribute,
   BufferGeometry,
@@ -20,6 +19,7 @@ import {
   Shape,
 } from 'three';
 import type { InstancedMesh } from 'three';
+import { Cinta } from '../../escena/Cinta.tsx';
 import { CAJON } from '../../escena/geografia.ts';
 import { PALETA_CONCENTRACION, colorEnPaleta } from '../../ui/paletas.ts';
 import type { DatosMini } from './datosMini.ts';
@@ -360,17 +360,16 @@ function M3Niveles({ d }: { d: DatosMini }) {
         <meshBasicMaterial color="#eae6df" toneMapped={false} />
       </mesh>
       {esquinas.map(([x, z], i) => (
-        <Line
+        <Cinta
           key={i}
-          points={[
+          puntos={[
             [x * 0.45, yParam, z * 0.45],
             [x, yCampo, z],
             [x, yDatos, z],
           ]}
           color="#8a949e"
-          lineWidth={1}
-          transparent
-          opacity={0.7}
+          radio={0.006}
+          opacidad={0.7}
         />
       ))}
     </group>
@@ -503,7 +502,7 @@ function M6Hamiltoniano({ d }: { d: DatosMini }) {
       <mesh geometry={g.geometria}>
         <Material />
       </mesh>
-      {tray.length > 1 && <Line points={tray} color="#c24531" lineWidth={2.5} />}
+      {tray.length > 1 && <Cinta puntos={tray} color="#c24531" radio={0.014} />}
       {fin && (
         <mesh position={fin}>
           <sphereGeometry args={[0.07, 14, 10]} />

@@ -12,7 +12,7 @@ import { SuperficieTabulada } from '../../modelo/superficie.ts';
 import { Cargando } from '../../ui/Cargando.tsx';
 import { Formula } from '../../ui/Formula.tsx';
 import { Pestanas } from '../../ui/Pestanas.tsx';
-import { useAncho } from '../../ui/medidas.ts';
+import { useAltoVentana, useAncho, useVentanaMinima } from '../../ui/medidas.ts';
 import { Contorno } from './Contorno.tsx';
 import { hayWebGL } from '../../ui/webgl.ts';
 import { Marco } from './Marco.tsx';
@@ -41,6 +41,14 @@ function UnaTrayectoria({ sup }: { sup: SuperficieHMC }) {
   const modo = vista === 'valle' ? 'valle' : 'montana';
   const [ref, anchoCaja] = useAncho<HTMLDivElement>(520);
   const ancho = Math.max(280, anchoCaja);
+  const altoVentana = useAltoVentana();
+  // en una ventana ancha, la superficie y la curva van a la izquierda y las cifras y la lectura a la derecha;
+  // se decide por la ventana y no por el panel, porque el panel se agranda o achica para llenar su alto
+  const dos = useVentanaMinima(1180);
+  const colAncho = dos ? Math.floor((ancho - 12) / 2) : ancho;
+  const alto3d = dos
+    ? Math.round(Math.min(320, Math.max(150, Math.min(colAncho * 0.8, altoVentana - 600))))
+    : Math.round(Math.min(300, Math.max(210, ancho * 0.62)));
 
   const q0 = useMemo<Theta>(() => [sup.media[0] + 1.5 * sup.sd[0], sup.media[1] - 1.5 * sup.sd[1]], [sup]);
   const r = useMemo(() => {
@@ -58,7 +66,7 @@ function UnaTrayectoria({ sup }: { sup: SuperficieHMC }) {
     setEps(e);
     setPasos(l);
   };
-  const aH = Math.max(150, Math.floor((ancho - 10) / 2));
+  const aH = dos ? colAncho : Math.max(150, Math.floor((ancho - 10) / 2));
   const alto = 112;
   const m = { l: 30, r: 6, t: 6, b: 18 };
   const xs = scaleLinear()
@@ -85,6 +93,109 @@ function UnaTrayectoria({ sup }: { sup: SuperficieHMC }) {
     acepta: r.acepta,
     distancia,
   });
+
+  const superficie =
+    con3D && vista !== 'plano' ? (
+      <Suspense fallback={<Cargando texto="Preparando la superficie en 3D…" />}>
+        <Superficie3D
+          sup={sup}
+          modo={modo}
+          trayectoria={r.t.q}
+          inicio={q0}
+          alto={alto3d}
+          descripcion={`Superficie en 3D de la posterior de log σtot y log ℓE con una trayectoria de ${pasos} pasos de tamaño ${eps}. ${r.acepta ? 'Se acepta.' : 'Se rechaza.'}`}
+        />
+      </Suspense>
+    ) : (
+      <Contorno
+        sup={sup}
+        ancho={ancho}
+        alto={150}
+        modo={modo}
+        trayectoria={r.t.q}
+        inicio={q0}
+        descripcion={`Superficie de la posterior de log σtot y log ℓE con una trayectoria de ${pasos} pasos de tamaño ${eps}. ${r.acepta ? 'Se acepta.' : 'Se rechaza.'}`}
+      />
+    );
+  const leyenda = (
+    <p className="leyenda-var">
+      {con3D && vista !== 'plano'
+        ? modo === 'montana'
+          ? 'La altura es la densidad: la cima es lo más probable.'
+          : 'La altura es la energía, −log p: el fondo es lo más probable.'
+        : modo === 'montana'
+          ? 'Más claro = más densidad (montaña).'
+          : 'Más oscuro = menos energía, −log p (valle).'}{' '}
+      {con3D && vista !== 'plano'
+        ? 'Punto claro: inicio. Bola: final. Rombo: media exacta. Gira con el dedo o el mouse.'
+        : 'Punto: inicio. Círculo: final. Cruz: media exacta.'}
+    </p>
+  );
+  const grafico = (
+    <svg
+      viewBox={`0 0 ${aH} ${alto}`}
+      role="img"
+      aria-label="Cambio de la energía total H a lo largo de la trayectoria"
+      className="histo"
+      width="100%"
+    >
+      <g>
+        <line x1={m.l} x2={aH - m.r} y1={ys(0)} y2={ys(0)} stroke="#3a4048" />
+        <path d={lineaH} fill="none" stroke="#c24531" strokeWidth="2" />
+        <text x={m.l - 4} y={ys(tope) + 4} textAnchor="end" fill="#b5b0a6" fontSize="14">
+          +{tope}
+        </text>
+        <text x={m.l - 4} y={ys(0) + 4} textAnchor="end" fill="#b5b0a6" fontSize="14">
+          0
+        </text>
+        <text x={m.l - 4} y={ys(-tope) + 4} textAnchor="end" fill="#b5b0a6" fontSize="14">
+          −{tope}
+        </text>
+        <text x={(m.l + aH - m.r) / 2} y={alto - 3} textAnchor="middle" fill="#b5b0a6" fontSize="14">
+          paso · cambio de H
+        </text>
+      </g>
+    </svg>
+  );
+  const tabla = (
+    <table className="tabla tabla--chica">
+      <caption className="solo-lector">Energía y aceptación de la trayectoria</caption>
+      <tbody>
+        <tr>
+          <td>H al inicio, H al final</td>
+          <td className="cifra">
+            {fmtE(r.t.H[0]!)}, {fmtE(r.t.H[r.t.H.length - 1]!)}
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <Formula tex="\Delta H" />
+          </td>
+          <td className="cifra">{fmtE(r.dH)}</td>
+        </tr>
+        <tr>
+          <td>Probabilidad de aceptar</td>
+          <td className="cifra">{(r.prob * 100).toFixed(r.prob < 0.01 ? 4 : 1)} %</td>
+        </tr>
+        <tr>
+          <td>Resultado</td>
+          <td>
+            <b>{r.acepta ? 'Se acepta' : 'Se rechaza'}</b>
+          </td>
+        </tr>
+        <tr>
+          <td>Evaluaciones de la densidad</td>
+          <td className="cifra">{r.evaluaciones}</td>
+        </tr>
+      </tbody>
+    </table>
+  );
+  const aviso = fuera && (
+    <p className="nota">
+      La curva sale de la escala: con este paso la energía no se conserva y la trayectoria casi nunca se
+      acepta.
+    </p>
+  );
 
   return (
     <div ref={ref} className="sim">
@@ -132,104 +243,31 @@ function UnaTrayectoria({ sup }: { sup: SuperficieHMC }) {
           formato={(v) => String(v)}
         />
       </div>
-      {con3D && vista !== 'plano' ? (
-        <Suspense fallback={<Cargando texto="Preparando la superficie en 3D…" />}>
-          <Superficie3D
-            sup={sup}
-            modo={modo}
-            trayectoria={r.t.q}
-            inicio={q0}
-            alto={Math.round(Math.min(300, Math.max(210, ancho * 0.62)))}
-            descripcion={`Superficie en 3D de la posterior de log σtot y log ℓE con una trayectoria de ${pasos} pasos de tamaño ${eps}. ${r.acepta ? 'Se acepta.' : 'Se rechaza.'}`}
-          />
-        </Suspense>
+      {dos ? (
+        <div className="hmc-cols">
+          <div>
+            {superficie}
+            {leyenda}
+            {grafico}
+          </div>
+          <div>
+            {tabla}
+            {aviso}
+            <Lectura lectura={lectura} />
+          </div>
+        </div>
       ) : (
-        <Contorno
-          sup={sup}
-          ancho={ancho}
-          alto={150}
-          modo={modo}
-          trayectoria={r.t.q}
-          inicio={q0}
-          descripcion={`Superficie de la posterior de log σtot y log ℓE con una trayectoria de ${pasos} pasos de tamaño ${eps}. ${r.acepta ? 'Se acepta.' : 'Se rechaza.'}`}
-        />
+        <>
+          {superficie}
+          {leyenda}
+          <div className="sim__dos">
+            {grafico}
+            {tabla}
+          </div>
+          {aviso}
+          <Lectura lectura={lectura} />
+        </>
       )}
-      <p className="leyenda-var">
-        {con3D && vista !== 'plano'
-          ? modo === 'montana'
-            ? 'La altura es la densidad: la cima es lo más probable.'
-            : 'La altura es la energía, −log p: el fondo es lo más probable.'
-          : modo === 'montana'
-            ? 'Más claro = más densidad (montaña).'
-            : 'Más oscuro = menos energía, −log p (valle).'}{' '}
-        {con3D && vista !== 'plano'
-          ? 'Punto claro: inicio. Bola: final. Rombo: media exacta. Gira con el dedo o el mouse.'
-          : 'Punto: inicio. Círculo: final. Cruz: media exacta.'}
-      </p>
-      <div className="sim__dos">
-        <svg
-          viewBox={`0 0 ${aH} ${alto}`}
-          role="img"
-          aria-label="Cambio de la energía total H a lo largo de la trayectoria"
-          className="histo"
-          width="100%"
-        >
-          <g>
-            <line x1={m.l} x2={aH - m.r} y1={ys(0)} y2={ys(0)} stroke="#3a4048" />
-            <path d={lineaH} fill="none" stroke="#c24531" strokeWidth="2" />
-            <text x={m.l - 4} y={ys(tope) + 4} textAnchor="end" fill="#b5b0a6" fontSize="12">
-              +{tope}
-            </text>
-            <text x={m.l - 4} y={ys(0) + 4} textAnchor="end" fill="#b5b0a6" fontSize="12">
-              0
-            </text>
-            <text x={m.l - 4} y={ys(-tope) + 4} textAnchor="end" fill="#b5b0a6" fontSize="12">
-              −{tope}
-            </text>
-            <text x={(m.l + aH - m.r) / 2} y={alto - 3} textAnchor="middle" fill="#b5b0a6" fontSize="12">
-              paso · cambio de H
-            </text>
-          </g>
-        </svg>
-        <table className="tabla tabla--chica">
-          <caption className="solo-lector">Energía y aceptación de la trayectoria</caption>
-          <tbody>
-            <tr>
-              <td>H al inicio, H al final</td>
-              <td className="cifra">
-                {fmtE(r.t.H[0]!)}, {fmtE(r.t.H[r.t.H.length - 1]!)}
-              </td>
-            </tr>
-            <tr>
-              <td>
-                <Formula tex="\Delta H" />
-              </td>
-              <td className="cifra">{fmtE(r.dH)}</td>
-            </tr>
-            <tr>
-              <td>Probabilidad de aceptar</td>
-              <td className="cifra">{(r.prob * 100).toFixed(r.prob < 0.01 ? 4 : 1)} %</td>
-            </tr>
-            <tr>
-              <td>Resultado</td>
-              <td>
-                <b>{r.acepta ? 'Se acepta' : 'Se rechaza'}</b>
-              </td>
-            </tr>
-            <tr>
-              <td>Evaluaciones de la densidad</td>
-              <td className="cifra">{r.evaluaciones}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      {fuera && (
-        <p className="nota">
-          La curva sale de la escala: con este paso la energía no se conserva y la trayectoria casi nunca se
-          acepta.
-        </p>
-      )}
-      <Lectura lectura={lectura} />
     </div>
   );
 }

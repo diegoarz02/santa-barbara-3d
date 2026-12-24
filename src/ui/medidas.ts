@@ -60,3 +60,27 @@ export function usePantallaChica(): boolean {
   }, []);
   return chica;
 }
+
+/** Alto de la ventana, para ajustar lo que debe caber en pantallas bajas. */
+export function useAltoVentana(): number {
+  const [alto, setAlto] = useState(() => window.innerHeight);
+  useEffect(() => {
+    const alCambiar = () => setAlto(window.innerHeight);
+    window.addEventListener('resize', alCambiar);
+    return () => window.removeEventListener('resize', alCambiar);
+  }, []);
+  return alto;
+}
+
+/** ¿La ventana mide al menos `px` de ancho? Sigue al cambio de tamaño. */
+export function useVentanaMinima(px: number): boolean {
+  const consulta = `(min-width: ${px}px)`;
+  const [ok, setOk] = useState(() => window.matchMedia(consulta).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(consulta);
+    const alCambiar = () => setOk(mq.matches);
+    mq.addEventListener('change', alCambiar);
+    return () => mq.removeEventListener('change', alCambiar);
+  }, [consulta]);
+  return ok;
+}

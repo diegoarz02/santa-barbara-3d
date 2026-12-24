@@ -20,13 +20,18 @@ export interface EntradaE1 {
 export function lecturaE1(e: EntradaE1): Lectura {
   const puesto = 1 + e.censuradosPorElemento.filter((c) => c > e.censurados).length;
   const total = e.censuradosPorElemento.length;
-  if (e.censurados === 0)
+  if (e.censurados === 0) {
+    const sin = e.censuradosPorElemento.filter((c) => c === 0).length;
     return {
       estado: 'normal',
       ves: `Los ${e.n} puntos tienen una medida de ${e.nombre}. Ninguno dice «menor que».`,
-      significa: `Es el elemento con menos datos acotados: puesto ${puesto} de ${total}.`,
+      significa:
+        sin <= 1
+          ? `Es el único elemento de ${total} sin ningún «menor que».`
+          : `Es uno de los ${sin} elementos de ${total} sin ningún «menor que».`,
       cuidado: 'Medir en todos los puntos no hace al mapa igual de seguro en todas partes.',
     };
+  }
   return {
     estado: 'normal',
     ves: `El ${e.nombre} tiene ${e.censurados} de ${e.n} puntos con «menor que» (${pctDe((100 * e.censurados) / e.n, 0)}).`,

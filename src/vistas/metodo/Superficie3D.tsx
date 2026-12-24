@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
-import { Line, OrbitControls } from '@react-three/drei';
+import { OrbitControls } from '@react-three/drei';
 import { Vector3 } from 'three';
 import type { PerspectiveCamera } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type { SuperficieHMC } from '../../datos/tipos.ts';
 import type { Theta } from '../../modelo/hmc.ts';
+import { Cinta } from '../../escena/Cinta.tsx';
 import { geometriaSuperficie } from './superficieGeom.ts';
 import type { ModoSuperficie } from './superficieGeom.ts';
 
@@ -122,7 +123,7 @@ export default function Superficie3D({ sup, modo, trayectoria, inicio, alto, des
         <mesh geometry={g.geometria}>
           <meshStandardMaterial vertexColors roughness={0.85} metalness={0} flatShading={false} />
         </mesh>
-        {puntos.length > 1 && <Line points={puntos} color="#c24531" lineWidth={4} />}
+        {puntos.length > 1 && <Cinta puntos={puntos} color="#c24531" radio={0.022} />}
         {puntos.map((p, i) => (
           <mesh key={i} position={p}>
             <sphereGeometry args={[0.05, 10, 8]} />

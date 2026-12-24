@@ -11,11 +11,14 @@ interface Props {
   children: ReactNode;
 }
 
+/** Lo más que se achica un contenido que no cabe: más abajo la letra dejaría de leerse bien. */
+const PISO = 0.86;
+
 /**
  * Un panel de escritorio que usa su alto: si el contenido es más bajo que la caja, lo agranda parejo
- * (letra, figuras y controles) hasta llenarla, con un tope. Si el contenido ya llena la caja, no hace nada
- * y la caja se desplaza como siempre. En pantallas donde la caja crece con su contenido (teléfono, tableta
- * en vertical) no cambia nada.
+ * (letra, figuras y controles) hasta llenarla, con un tope. Si no cabe, lo achica parejo hasta un piso de
+ * 86 %; si ni así cabe, la caja se desplaza como siempre. En pantallas donde la caja crece con su contenido
+ * (teléfono, tableta en vertical) no cambia nada.
  */
 export function PanelEscalado({ clase, etiqueta, tope: topeBase = 1.6, children }: Props) {
   const caja = useRef<HTMLElement>(null);
@@ -29,6 +32,10 @@ export function PanelEscalado({ clase, etiqueta, tope: topeBase = 1.6, children 
     let ocupado = false;
     let pendiente = false;
     let asentada = '';
+    // si el primer cálculo cayó en un momento en que el contenido aún se acomodaba, se mira otra vez
+    let reintentos = 0;
+    let baseVista = '';
+    let temporizador = 0;
     const chica = window.matchMedia('(max-width: 899px), (max-height: 500px) and (pointer: coarse)');
 
     const medir = () => {
@@ -52,14 +59,20 @@ export function PanelEscalado({ clase, etiqueta, tope: topeBase = 1.6, children 
         paso(cuadros);
       });
     const listo = () => d.setAttribute('data-listo', '');
-    const cerrar = (n: number, alto: number) => {
+    // «asentado» solo lo pone el cálculo terminado (no el respaldo por tiempo): las pruebas lo esperan
+    const asentado = () => d.setAttribute('data-asentado', '');
+    const cerrar = (n: number, alto: number, definitivo = true) => {
       // la caja de adentro llega hasta el fondo: lo último (nota o lectura) queda pegado abajo
       d.style.setProperty('--min', `${(alto / n).toFixed(1)}px`);
       // si todo son párrafos o listas, el espacio que sobra se reparte entre ellos
       const sueltos = [...d.children].every((e) => /^(P|UL|OL|DL|BLOCKQUOTE)$/.test(e.tagName));
       d.toggleAttribute('data-reparto', sueltos && d.children.length >= 2);
       c.style.overflow = n > 1.001 ? 'hidden' : '';
-      listo();
+      // si se va a mirar otra vez, el panel no se muestra ni se marca como asentado todavía
+      if (definitivo) {
+        listo();
+        asentado();
+      }
     };
     const asentar = async () => {
       if (ocupado) {
@@ -81,6 +94,7 @@ export function PanelEscalado({ clase, etiqueta, tope: topeBase = 1.6, children 
             c.style.overflow = '';
             asentada = '';
             listo();
+            asentado();
             break;
           }
           if (asentada && huella() === asentada) break;
@@ -90,30 +104,75 @@ export function PanelEscalado({ clase, etiqueta, tope: topeBase = 1.6, children 
             const actual = Number(d.style.getPropertyValue('--esc')) || 1;
             const m = medir();
             const visual = m.natural * actual;
+            // al agrandar se deja un respiro; al achicar basta con que quepa
+            const limite = actual > 1.001 ? m.alto * 0.985 : m.alto + 2;
             if (
               m.alto > 0 &&
-              visual <= m.alto * 0.985 &&
-              (visual >= m.alto * 0.85 || actual >= tope - 0.001)
+              visual <= limite &&
+              (visual >= m.alto * 0.85 || actual >= tope - 0.001 || actual <= PISO + 0.001)
             ) {
               cerrar(actual, m.alto);
               asentada = huella();
               break;
             }
           }
+          // empieza un cálculo nuevo: lo que se vea hasta que termine no es la escala final
+          d.removeAttribute('data-asentado');
+          const base = `${c.clientWidth}x${c.clientHeight}|${factorPantalla()}`;
+          if (base !== baseVista) {
+            baseVista = base;
+            reintentos = 0;
+          }
           let { alto } = medir();
           if (alto <= 0) break;
           // Se busca la escala más grande que cabe, probando y midiendo ya acomodado todo: el texto y los
           // gráficos cambian de ancho al cambiar la escala, así que no basta con calcularla de una vez.
-          const cabe = (e: number) => {
+          const cabe = (e: number, margen = 0.985) => {
             const m = medir();
             alto = m.alto;
-            return m.natural * e <= alto * 0.985;
+            return m.natural * e <= alto * margen + (margen === 1 ? 2 : 0);
           };
           let e = 1;
           aplicar(e);
           await esperar();
           if (!vivo) return;
-          if (cabe(1)) {
+          if (!cabe(1, 1)) {
+            // desborda: se busca la escala más grande, entre el piso y 1, con la que sí cabe
+            aplicar(PISO);
+            await esperar(3);
+            if (!vivo) return;
+            if (!cabe(PISO, 1)) e = PISO;
+            else {
+              let lo = PISO;
+              let hi = 1;
+              for (let i = 0; i < 5; i++) {
+                const mitad = (lo + hi) / 2;
+                aplicar(mitad);
+                await esperar(3);
+                if (!vivo) return;
+                if (cabe(mitad, 1)) lo = mitad;
+                else hi = mitad;
+              }
+              e = lo;
+            }
+            aplicar(e);
+            await esperar(3);
+            if (!vivo) return;
+            // el contenido cambia de forma al cambiar el ancho: se prueba subir de a poco mientras siga cabiendo
+            for (let k = 0; k < 4 && e < 1; k++) {
+              const arriba = Math.min(1, e + 0.02);
+              aplicar(arriba);
+              await esperar(3);
+              if (!vivo) return;
+              if (!cabe(arriba, 1)) {
+                aplicar(e);
+                await esperar(3);
+                if (!vivo) return;
+                break;
+              }
+              e = arriba;
+            }
+          } else if (cabe(1)) {
             aplicar(tope);
             await esperar(1);
             if (!vivo) return;
@@ -139,15 +198,26 @@ export function PanelEscalado({ clase, etiqueta, tope: topeBase = 1.6, children 
           for (let k = 0; k < 6; k++) {
             const m = medir();
             alto = m.alto;
-            if (e <= 1.001 || m.natural * e <= alto * 0.985) break;
-            e = k === 5 ? 1 : Math.max(1, e * 0.95);
+            const agranda = e > 1.001;
+            if (e <= PISO + 0.001 || m.natural * e <= (agranda ? alto * 0.985 : alto + 2)) break;
+            const suelo = agranda ? 1 : PISO;
+            e = k === 5 ? suelo : Math.max(suelo, e * (agranda ? 0.95 : 0.97));
             aplicar(e);
             await esperar();
             if (!vivo) return;
           }
           aplicar(e);
-          cerrar(e, alto);
+          // un panel que quedó a menos de 88 % de su alto y podía crecer se calcula otra vez, hasta dos veces
+          const reintentar =
+            reintentos < 2 && alto > 0 && medir().natural * e < alto * 0.88 && e < tope - 0.01;
+          cerrar(e, alto, !reintentar);
           asentada = huella();
+          if (reintentar) {
+            reintentos++;
+            asentada = '';
+            window.clearTimeout(temporizador);
+            temporizador = window.setTimeout(pedir, 350);
+          }
         } while (pendiente && vivo);
       } finally {
         ocupado = false;
@@ -164,10 +234,11 @@ export function PanelEscalado({ clase, etiqueta, tope: topeBase = 1.6, children 
     ro.observe(c);
     ro.observe(d);
     pedir();
-    const respaldo = window.setTimeout(listo, 1500);
+    const respaldo = window.setTimeout(listo, 2500);
     return () => {
       vivo = false;
       window.clearTimeout(respaldo);
+      window.clearTimeout(temporizador);
       ro.disconnect();
       if (cuadro) cancelAnimationFrame(cuadro);
     };

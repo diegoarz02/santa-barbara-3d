@@ -29,9 +29,21 @@ export interface OpcionesAuditoria {
  * - blancos táctiles menores de 44 px,
  * - letra de gráficos más chica que el mínimo (se mide ya escalada),
  * - área útil (pantalla menos barras fijas),
- * - contenido tapado por las barras fijas al llegar al final.
+ * - contenido tapado por las barras fijas al llegar al final,
+ * - en escritorio, contenido de un panel que queda cortado por el borde de su caja.
  */
 export async function auditar(page: Page, o: OpcionesAuditoria): Promise<string[]> {
+  // los paneles de escritorio calculan su escala en unos cuadros: se espera a que terminen todos los visibles
+  await page
+    .waitForFunction(
+      () =>
+        [...document.querySelectorAll('.panel-esc')]
+          .filter((p) => (p as HTMLElement).offsetParent !== null)
+          .every((p) => p.hasAttribute('data-asentado')),
+      null,
+      { timeout: 20_000 },
+    )
+    .catch(() => undefined);
   return page.evaluate((op) => {
     const problemas: string[] = [];
     const W = window.innerWidth;
@@ -229,6 +241,35 @@ export async function auditar(page: Page, o: OpcionesAuditoria): Promise<string[
             `panel ${String(panel.className).split(' ')[0]} con ${Math.round(vacio * 100)} % de alto vacío (${Math.round(r.height)} px)`,
           );
       }
+    }
+
+    // 7. contenido de un panel de escritorio que el borde de su caja deja cortado
+    if (op.vacioMax !== undefined) {
+      const tapado = new Set<string>();
+      for (const panel of main.querySelectorAll('.panel-esc')) {
+        if (!visible(panel)) continue;
+        let caja: Element | null = panel.parentElement;
+        while (
+          caja &&
+          caja !== document.body &&
+          !['hidden', 'clip', 'auto', 'scroll'].includes(getComputedStyle(caja).overflowY)
+        )
+          caja = caja.parentElement;
+        const limite = caja && caja !== document.body ? caja.getBoundingClientRect().bottom : H;
+        for (const el of panel.querySelectorAll('*')) {
+          if (!visible(el)) continue;
+          const hoja =
+            el.matches('svg, canvas, img, input, button, table, a') ||
+            (el.children.length === 0 && (el.textContent ?? '').trim() !== '');
+          if (!hoja) continue;
+          const q = el.getBoundingClientRect();
+          if (q.bottom > Math.min(limite, H) + 2)
+            tapado.add(
+              `${nombre(el)} baja hasta ${Math.round(q.bottom)} y el límite es ${Math.round(Math.min(limite, H))}`,
+            );
+        }
+      }
+      for (const t of [...tapado].slice(0, 4)) problemas.push(`contenido cortado: ${t}`);
     }
     return problemas;
   }, o);
