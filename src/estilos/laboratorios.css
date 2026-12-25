@@ -420,6 +420,12 @@
     display: block;
   }
 
+  .tabla[data-tarjetas]:not(.tabla--conexiones) caption {
+    display: block;
+    width: 100%;
+    padding: 2px 0 6px;
+  }
+
   .tabla[data-tarjetas]:not(.tabla--conexiones) thead {
     position: absolute;
     width: 1px;

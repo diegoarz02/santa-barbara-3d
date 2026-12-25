@@ -75,7 +75,9 @@ function Barras80({ filas, ancho }: { filas: FilaCob[]; ancho: number }) {
                   fontSize="12"
                   className="cifra"
                 >
-                  {cobertura(f.picp95, 'grafico')}
+                  {bw < 34
+                    ? cobertura(f.picp95, 'grafico').replace(/\s/g, '')
+                    : cobertura(f.picp95, 'grafico')}
                 </text>
               </g>
             );

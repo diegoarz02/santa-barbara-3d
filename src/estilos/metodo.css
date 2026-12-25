@@ -1173,10 +1173,11 @@
   }
 }
 
-/* celular: las cifras de las tablas chicas pueden pasar a otra línea en vez de salirse de la pantalla */
+/* celular: las cifras de las tablas chicas pueden pasar a otra línea en vez de salirse de la pantalla.
+   «break-word» (y no «anywhere») para que una cifra como 0.032 nunca se parta en dos líneas. */
 @media (max-width: 760px) {
   .tabla--chica td.cifra {
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 }

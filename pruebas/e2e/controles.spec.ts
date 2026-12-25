@@ -43,6 +43,8 @@ async function huella(page: Page): Promise<string> {
 for (const ruta of PAGINAS) {
   test(`cada control hace algo: ${ruta}`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'se prueba en escritorio; en el celular los mismos controles van en hojas');
+    // Cada botón se pulsa y la página se recarga: con unos 35 botones (Método 7) pasa de 90 s.
+    test.setTimeout(240_000);
     await page.goto(ruta);
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(1500);
