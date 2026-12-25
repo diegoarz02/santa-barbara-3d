@@ -343,13 +343,16 @@ export default function Explorar() {
       </div>
 
       <div className="aviso-relieve">
-        <span className="aviso-relieve__txt">
-          {relieveExagerado ? 'Relieve exagerado 1.5 veces' : 'Relieve real'}
-        </span>
-        <Boton presionado={relieveExagerado} onClick={() => setRelieveExagerado(!relieveExagerado)}>
-          <span className="t-largo">Exagerar 1.5 veces</span>
-          <span className="t-corto">Relieve ×1.5</span>
-        </Boton>
+        <span className="aviso-relieve__txt">Relieve</span>
+        <Conmutador
+          etiqueta="Relieve"
+          valor={relieveExagerado ? 'x15' : 'real'}
+          alCambiar={(v) => setRelieveExagerado(v === 'x15')}
+          opciones={[
+            { id: 'real', texto: 'Real', nombre: 'Relieve a escala real' },
+            { id: 'x15', texto: '×1.5', nombre: 'Relieve exagerado 1.5 veces' },
+          ]}
+        />
       </div>
 
       <div

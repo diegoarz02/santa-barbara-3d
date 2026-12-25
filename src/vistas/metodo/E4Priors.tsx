@@ -39,7 +39,8 @@ interface Obs {
 }
 
 function Histograma({ logs, obs, ancho }: { logs: Float64Array; obs: Obs; ancho: number }) {
-  const alto = 172;
+  // en celular, más bajo: así el histograma y los tres deslizadores caben juntos en la pantalla
+  const alto = ancho < 420 ? 150 : 172;
   // arriba queda una franja para los rótulos de las tres líneas observadas, fuera de las barras
   const m = { l: 22, r: 22, t: 46, b: 30 };
   const lo = Math.log(0.01);
@@ -354,7 +355,7 @@ export default function E4Priors() {
                 </div>
                 <div className="lab-priors__cuerpo">
                   <div>
-                    <div ref={refHisto}>
+                    <div ref={refHisto} className="lab-priors__histo">
                       <Histograma logs={calc.tuyo.logs} obs={obs} ancho={Math.max(200, anchoHisto)} />
                     </div>
                     <ul className="criterios">

@@ -367,16 +367,33 @@ describe('lecturas del Método', () => {
     cabe(lecturaE5({ ...e, masa: 0.5, masaAnterior: 0.3 }));
   });
 
-  it('estación 6: trayectoria aceptada, rechazada y con energía fuera de escala', () => {
+  it('estación 6: la frase sale del cambio de energía |ΔH|, no de la probabilidad', () => {
     const base = { eps: 0.1, pasos: 10, distancia: 1.4 };
-    const ok = lecturaTrayectoria({ ...base, dH: 0.01, prob: 0.99, acepta: true });
-    expect(ok.significa).toContain('se acepta');
-    expect(ok.cuidado).toContain('no habla de convergencia');
-    const no = lecturaTrayectoria({ ...base, eps: 0.2, dH: 8, prob: 0.0003, acepta: false });
-    expect(no.significa).toContain('se rechaza');
+    // |ΔH| < 0.5: la energía casi se conserva
+    const casi = lecturaTrayectoria({ ...base, dH: 0.01, prob: 0.99, acepta: true });
+    expect(casi.significa).toBe('La energía casi se conserva.');
+    expect(casi.cuidado).toContain('no habla de convergencia');
+    // ΔH ≤ −0.5: bajó, la probabilidad de aceptar es 1 (el caso del paso bueno: ΔH = −1.04)
+    const baja = lecturaTrayectoria({ ...base, dH: -1.04, prob: 1, acepta: true });
+    expect(baja.significa).toBe('La energía bajó 1.04: la probabilidad de aceptar es 1.');
+    expect(baja.significa).not.toContain('casi se conserva');
+    expect(baja.ves).toContain('ΔH vale −1.04');
+    expect(baja.ves).not.toContain('-1.04');
+    // ΔH ≥ 0.5 y se acepta
+    const sube = lecturaTrayectoria({ ...base, dH: 0.9, prob: 0.41, acepta: true });
+    expect(sube.significa).toBe('La energía subió 0.90, pero esta vez se aceptó.');
+    // ΔH ≥ 0.5 y se rechaza: «demasiado grande» solo si la probabilidad es menor que 0.2
+    const rechazaAlta = lecturaTrayectoria({ ...base, dH: 0.9, prob: 0.41, acepta: false });
+    expect(rechazaAlta.significa).toBe('La energía subió 0.90 y se rechazó.');
+    expect(rechazaAlta.significa).not.toContain('demasiado grande');
+    const rechazaBaja = lecturaTrayectoria({ ...base, eps: 0.2, dH: 8, prob: 0.0003, acepta: false });
+    expect(rechazaBaja.significa).toBe('La energía subió 8.00 y se rechazó. El paso es demasiado grande.');
+    // justo en el umbral de 0.5 ya no «casi se conserva»
+    expect(lecturaTrayectoria({ ...base, dH: 0.5, prob: 0.6, acepta: true }).significa).toContain('subió');
+    expect(lecturaTrayectoria({ ...base, dH: -0.5, prob: 1, acepta: true }).significa).toContain('bajó');
     const inf = lecturaTrayectoria({ ...base, dH: Infinity, prob: 0, acepta: false });
     expect(inf.estado).toBe('limite');
-    [ok, no, inf].forEach(cabe);
+    [casi, baja, sube, rechazaAlta, rechazaBaja, inf].forEach(cabe);
   });
 
   it('estación 6: HMC y Metropolis casi iguales si difieren menos de 10 %', () => {
@@ -450,6 +467,10 @@ describe('lecturas del Método', () => {
     });
     expect(cal.ves).toContain('1 de 2');
     expect(cal.ves).toContain('3e-6');
+    expect(cal.significa).toBe(
+      'No sale uniforme en ese parámetro: el simulador y el ajuste usaron centros distintos para el prior del intercepto.',
+    );
+    expect(cal.significa).not.toContain('defecto conocido');
     [cd, hg, cal].forEach(cabe);
   });
 
@@ -483,6 +504,8 @@ describe('lecturas de los laboratorios', () => {
     expect(l.ves).toContain('+10 puntos');
     expect(l.ves).toContain('+14 puntos');
     expect(l.significa).toContain('kriging');
+    expect(l.cuidado).toBe('Cambiar no es equivocarse: en cada celda no se conoce el valor verdadero.');
+    expect(l.cuidado).not.toContain('No hay datos reales');
     cabe(l);
   });
   it('Datos invisibles: 0 % oculto, ningún cambio y empate', () => {
@@ -544,9 +567,14 @@ describe('lecturas de Resultados y Precios', () => {
       mediana: 0.355,
       lo: 0.2,
       hi: 0.5,
+      sorteos: 4000,
     });
     expect(l.ves).toContain('38.2 %');
     expect(l.significa).toContain('1.2 puntos sobre la esperada');
+    expect(l.cuidado).toBe(
+      'Las dos primeras salen del mapa de probabilidad y la mediana, de 4000 simulaciones. Ninguna mide daño a la salud.',
+    );
+    expect(l.cuidado).not.toContain('del mismo mapa');
     cabe(l);
   });
   it('sección 5: umbral, aviso y cambio frente a t = 0.5', () => {
@@ -579,5 +607,18 @@ describe('lecturas de Resultados y Precios', () => {
     expect(l.cuidado).toContain('no dice nada del suelo');
     cabe(l);
     expect(lecturaPrecios([]).estado).toBe('sin-resultado');
+  });
+  it('precios: solo baja la primera letra y conserva las siglas', () => {
+    const series = [
+      { nombre: 'Cobre (LME)', primero: 100, ultimo: 148, desde: 'dic 2024', hasta: 'nov 2026' },
+      { nombre: 'Oro (LBMA)', primero: 100, ultimo: 145, desde: 'dic 2024', hasta: 'nov 2026' },
+      { nombre: 'Plata (H. Harman)', primero: 100, ultimo: 154, desde: 'dic 2024', hasta: 'nov 2026' },
+    ];
+    const l = lecturaPrecios(series);
+    expect(l.ves).toContain('cobre (LME) +48 %');
+    expect(l.ves).toContain('oro (LBMA) +45 %');
+    expect(l.ves).toContain('plata (H. Harman) +54 %');
+    expect(l.ves).not.toMatch(/\(lme\)|\(lbma\)|h\. harman/);
+    expect(l.significa).toContain('plata (H. Harman)');
   });
 });

@@ -363,6 +363,14 @@
   padding: 3px 6px;
 }
 
+/* La aclaración de una celda va en su propia línea: sin esto el texto queda pegado («mediciónmenor»). */
+.tabla th small,
+.tabla td small {
+  display: block;
+  margin-top: 1px;
+  font-weight: 400;
+}
+
 .tabla caption {
   text-align: left;
   color: var(--texto-2);
@@ -453,6 +461,11 @@
   content: '→';
   margin-left: 8px;
   color: var(--texto-2);
+}
+
+.grupo-barras {
+  display: grid;
+  gap: 6px;
 }
 
 .varbarra {
@@ -914,6 +927,85 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+  }
+
+  /*
+   * Priors y modelo por niveles: el gráfico arriba y los deslizadores justo debajo, para que al mover uno
+   * el gráfico siga a la vista. Solo cambia el orden en que se dibujan; el orden de lectura y de teclado
+   * (deslizadores, botones, resto) es el mismo.
+   */
+  .estacion--tel .lab-priors__pagina {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .estacion--tel .lab-priors__cuerpo,
+  .estacion--tel .lab-priors__cuerpo > div:first-child {
+    display: contents;
+  }
+
+  .estacion--tel .lab-priors__histo {
+    order: 0;
+  }
+
+  .estacion--tel .lab-priors__pagina > .controles-fila {
+    order: 1;
+  }
+
+  .estacion--tel .lab-priors__pagina > .acciones-fila {
+    order: 2;
+  }
+
+  .estacion--tel .criterios {
+    order: 3;
+  }
+
+  .estacion--tel .campo-prior {
+    order: 4;
+  }
+
+  .estacion--tel .modelo-der > .grupo-barras {
+    order: -2;
+  }
+
+  .estacion--tel .modelo-der > .controles-fila {
+    order: -1;
+  }
+
+  /*
+   * El gráfico se queda fijo arriba mientras se mueven los deslizadores, para que siempre se vea el efecto.
+   * Con la pantalla baja (celular de lado) no se fija: ocuparía casi toda la zona.
+   */
+  .estacion--tel .lab-priors__histo,
+  .estacion--tel .grupo-barras {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-bottom: 6px;
+    background: var(--panel-solido);
+    box-shadow: 0 8px 8px -8px #000c;
+  }
+
+  .estacion--tel:has(.lab-priors__histo) {
+    scroll-padding-top: 168px;
+  }
+
+  .estacion--tel:has(.grupo-barras) {
+    scroll-padding-top: 96px;
+  }
+}
+
+@media (max-height: 520px) {
+  .estacion--tel .lab-priors__histo,
+  .estacion--tel .grupo-barras {
+    position: static;
+    box-shadow: none;
+  }
+
+  .estacion--tel:has(.lab-priors__histo),
+  .estacion--tel:has(.grupo-barras) {
+    scroll-padding-top: 0;
   }
 }
 

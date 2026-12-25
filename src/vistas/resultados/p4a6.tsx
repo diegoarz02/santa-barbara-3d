@@ -157,6 +157,7 @@ export function AreaSobre() {
         mediana: elegido.med,
         lo: elegido.lo,
         hi: elegido.hi,
+        sorteos: elegido.draws.length,
       })
     : null;
   return (

@@ -116,6 +116,13 @@ function Fuentes() {
     <div className="contexto__dos contexto__dos--iguales">
       <PanelEscalado clase="estacion__texto" etiqueta="El informe y los datos" tope={1.4}>
         <dl className="fuentes">
+          <dt>El autor</dt>
+          <dd>
+            <a href="https://github.com/diegoarz02" target="_blank" rel="noopener noreferrer">
+              Diego Araujo
+            </a>
+            , estadístico (UNMSM, Lima).
+          </dd>
           <dt>El informe</dt>
           <dd>
             OEFA, Informe 00341-2018-OEFA/DEAM-STEC: muestreo de suelo, agua y sedimento. De ahí salen las 114

@@ -1,9 +1,10 @@
 /** Lecturas de las ocho estaciones del Método. Cada función es pura: estado de los controles más cifras. */
 import type { Lectura } from './tipos.ts';
-import { ACEPTACION_ALTA, ACEPTACION_BAJA, ESS_POR_CADENA, RHAT_MAXIMO, casiIgual } from './umbrales.ts';
+import { ACEPTACION_BAJA, DH_PEQUENO, ESS_POR_CADENA, RHAT_MAXIMO, casiIgual } from './umbrales.ts';
 import { cambioRelativo, conc, factor, pctDe } from '../ui/formato.ts';
 
-const n2 = (v: number, d = 2) => v.toFixed(d);
+/** Número con d decimales; los negativos llevan el signo «−», como en el resto de la web. */
+const n2 = (v: number, d = 2) => v.toFixed(d).replace('-', '−');
 
 // ---------------------------------------------------------------------------------------------
 // Estación 1: los datos
@@ -174,13 +175,16 @@ export function lecturaTrayectoria(e: EntradaTrayectoria): Lectura {
       significa: 'El paso es demasiado grande para esta superficie.',
       cuidado: 'Una sola trayectoria no habla de convergencia.',
     };
-  const significa = e.acepta
-    ? e.prob >= ACEPTACION_ALTA
-      ? 'La energía casi se conserva: se acepta.'
-      : 'Se acepta, pero la energía se movió bastante.'
-    : e.prob < ACEPTACION_BAJA
-      ? 'La energía no se conserva y se rechaza: el paso es demasiado grande.'
-      : 'Se rechaza esta vez, aunque otro momento inicial la aceptaría.';
+  // La regla mira el cambio de energía, no la probabilidad: un ΔH muy negativo también «cambió» la energía.
+  const salto = Math.abs(e.dH);
+  const significa =
+    salto < DH_PEQUENO
+      ? 'La energía casi se conserva.'
+      : e.dH <= -DH_PEQUENO
+        ? `La energía bajó ${n2(salto)}: la probabilidad de aceptar es 1.`
+        : e.acepta
+          ? `La energía subió ${n2(salto)}, pero esta vez se aceptó.`
+          : `La energía subió ${n2(salto)} y se rechazó.${e.prob < ACEPTACION_BAJA ? ' El paso es demasiado grande.' : ''}`;
   return {
     estado: 'normal',
     ves: `Con ε = ${n2(e.eps)} y ${e.pasos} pasos, ΔH vale ${n2(e.dH)}: aceptar tiene probabilidad ${pctDe(100 * e.prob, e.prob < 0.01 ? 2 : 0)}. Recorre ${n2(e.distancia, 1)} desviaciones.`,
@@ -295,7 +299,7 @@ export function lecturaCalibracion(e: EntradaCalibracion): Lectura {
     significa:
       malos.length === 0
         ? 'La calibración de los parámetros es buena.'
-        : 'La calibración falla en ese parámetro. Es un defecto conocido de la prueba.',
+        : 'No sale uniforme en ese parámetro: el simulador y el ajuste usaron centros distintos para el prior del intercepto.',
     cuidado: 'Esta prueba usa datos simulados: no cambia con el metal.',
   };
 }

@@ -23,6 +23,7 @@ import { Cinta } from '../../escena/Cinta.tsx';
 import { CAJON } from '../../escena/geografia.ts';
 import { PALETA_CONCENTRACION, colorEnPaleta } from '../../ui/paletas.ts';
 import type { DatosMini } from './datosMini.ts';
+import { geometriasCampana } from './campanaGeom.ts';
 import { geometriaSuperficie, trayectoriaInicial } from './superficieGeom.ts';
 
 /** Altura máxima de lo que se dibuja sobre cada base. */
@@ -451,30 +452,7 @@ function M4Priors({ d }: { d: DatosMini }) {
 // 5. La verosimilitud: campana y área bajo el límite
 // ---------------------------------------------------------------------------------------------
 function M5Campana({ d }: { d: DatosMini }) {
-  const { campana, roja } = useMemo(() => {
-    const { mu, sigma, limiteLog } = d.campana;
-    const a = Math.min(mu - 3.2 * sigma, limiteLog - 0.4 * sigma);
-    const b = Math.max(mu + 3.2 * sigma, limiteLog + 0.4 * sigma);
-    const dens = (v: number) => Math.exp(-0.5 * ((v - mu) / sigma) ** 2);
-    const X = (v: number) => ((v - a) / (b - a) - 0.5) * U;
-    const Y = (v: number) => dens(v) * 1.1;
-    const N = 70;
-    const xs = Array.from({ length: N + 1 }, (_, i) => a + ((b - a) * i) / N);
-    const forma = (hasta: number) => {
-      const s = new Shape();
-      s.moveTo(X(a), 0);
-      for (const v of xs) if (v <= hasta) s.lineTo(X(v), Y(v));
-      s.lineTo(X(Math.min(hasta, b)), Y(Math.min(hasta, b)));
-      s.lineTo(X(Math.min(hasta, b)), 0);
-      s.closePath();
-      return s;
-    };
-    const g1 = new ExtrudeGeometry(forma(b), { depth: 0.5, bevelEnabled: false });
-    g1.translate(0, 0, -0.25);
-    const g2 = new ExtrudeGeometry(forma(limiteLog), { depth: 0.54, bevelEnabled: false });
-    g2.translate(0, 0, -0.27);
-    return { campana: g1, roja: g2 };
-  }, [d]);
+  const { campana, roja } = useMemo(() => geometriasCampana(d.campana, U), [d]);
   return (
     <group>
       <mesh geometry={campana}>

@@ -286,8 +286,7 @@
 /* ---------- celular: escena arriba y hoja deslizante de tres alturas ---------- */
 .hoja__tabs,
 .capas-fila,
-.hoja__resumen,
-.aviso-relieve .t-corto {
+.hoja__resumen {
   display: none;
 }
 
@@ -416,16 +415,11 @@
     background: transparent;
     border: 0;
   }
-  .aviso-relieve .boton {
+  .aviso-relieve .conmutador {
     background: #111315e6;
-    color: var(--texto);
   }
-  .aviso-relieve__txt,
-  .aviso-relieve .t-largo {
+  .aviso-relieve__txt {
     display: none;
-  }
-  .aviso-relieve .t-corto {
-    display: inline;
   }
 }
 

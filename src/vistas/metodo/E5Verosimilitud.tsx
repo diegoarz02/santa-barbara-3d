@@ -233,10 +233,7 @@ export default function E5Verosimilitud() {
               Una es una probabilidad y la otra una densidad. No se restan ni se comparan entre sí.
             </p>
           )}
-          <p className="nota">
-            Mueve μ a la derecha: el área baja y el aporte se vuelve más negativo. Los valores de μ y σ son de
-            ejemplo, no los del ajuste.
-          </p>
+          <p className="nota">Mueve μ a la derecha: el área baja y el aporte se vuelve más negativo.</p>
         </div>
       }
     />

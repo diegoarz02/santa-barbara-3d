@@ -24,8 +24,12 @@ export const DEPENDE_DE_DATOS_PUNTOS = 10;
 /** Una celda se clasifica como «probable» si su probabilidad de superar el estándar pasa de este valor. */
 export const UMBRAL_CLASE = 0.5;
 
-/** Una trayectoria de HMC se acepta casi siempre si la probabilidad de aceptar pasa de este valor. */
-export const ACEPTACION_ALTA = 0.65;
+/**
+ * Cambio de energía de una trayectoria de HMC (ΔH) por debajo del cual «la energía casi se conserva».
+ * La probabilidad de aceptar es min(1, e^−ΔH): con |ΔH| = 0.5 vale 1 si baja y 0.61 si sube, todavía una
+ * trayectoria que casi siempre se acepta. Más allá, la energía sí cambió y el texto lo dice con su signo.
+ */
+export const DH_PEQUENO = 0.5;
 
 /** Una aceptación menor que esta no sirve: casi todas las trayectorias se rechazan. */
 export const ACEPTACION_BAJA = 0.2;

@@ -12,6 +12,8 @@ export interface EntradaArea {
   mediana: number;
   lo: number;
   hi: number;
+  /** Cantidad de simulaciones de las que sale la mediana del área. */
+  sorteos: number;
 }
 
 export function lecturaArea(e: EntradaArea): Lectura {
@@ -24,8 +26,8 @@ export function lecturaArea(e: EntradaArea): Lectura {
     significa:
       Math.abs(dif) < CASI_IGUAL_PUNTOS
         ? 'Aquí las dos primeras cifras casi coinciden.'
-        : `La clasificada queda ${Math.abs(dif).toFixed(1)} puntos ${dif > 0 ? 'sobre' : 'bajo'} la esperada: cuenta celdas enteras, no probabilidades parciales.`,
-    cuidado: 'Son tres resúmenes del mismo mapa. Ninguno mide daño a la salud.',
+        : `La clasificada queda ${Math.abs(dif).toFixed(1)} puntos ${dif > 0 ? 'sobre' : 'bajo'} la esperada.`,
+    cuidado: `Las dos primeras salen del mapa de probabilidad y la mediana, de ${e.sorteos} simulaciones. Ninguna mide daño a la salud.`,
   };
 }
 
@@ -65,10 +67,13 @@ export interface SerieLectura {
   hasta: string;
 }
 
+/** Baja solo la primera letra: «Cobre (LME)» queda «cobre (LME)» y las siglas se conservan. */
+const minusculaInicial = (t: string): string => t.charAt(0).toLowerCase() + t.slice(1);
+
 export function lecturaPrecios(series: SerieLectura[]): Lectura {
   if (series.length === 0)
     return { estado: 'sin-resultado', ves: 'No hay precios guardados todavía.', significa: '' };
-  const partes = series.map((s) => `${s.nombre.toLowerCase()} ${cambioRelativo(s.primero, s.ultimo)}`);
+  const partes = series.map((s) => `${minusculaInicial(s.nombre)} ${cambioRelativo(s.primero, s.ultimo)}`);
   const mayor = [...series].sort(
     (a, b) => Math.abs(b.ultimo / b.primero - 1) - Math.abs(a.ultimo / a.primero - 1),
   )[0]!;
@@ -76,7 +81,7 @@ export function lecturaPrecios(series: SerieLectura[]): Lectura {
   return {
     estado: 'normal',
     ves: `De ${series[0]!.desde} a ${series[0]!.hasta}: ${partes.join(', ')}.`,
-    significa: `El mayor cambio es el de ${mayor.nombre.toLowerCase()}, que ${sube ? 'sube' : 'baja'}.`,
+    significa: `El mayor cambio es el de ${minusculaInicial(mayor.nombre)}, que ${sube ? 'sube' : 'baja'}.`,
     cuidado: 'El precio internacional no dice nada del suelo de Santa Bárbara.',
   };
 }

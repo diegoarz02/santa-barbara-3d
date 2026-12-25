@@ -222,8 +222,10 @@ export default function E3Modelo() {
                     </Boton>
                   )}
                 </p>
-                <Barra titulo="Muestra simple" campo={sf2} ruido={sn2} />
-                <Barra titulo="Muestra compuesta" campo={sf2} ruido={compuesto} />
+                <div className="grupo-barras">
+                  <Barra titulo="Muestra simple" campo={sf2} ruido={sn2} />
+                  <Barra titulo="Muestra compuesta" campo={sf2} ruido={compuesto} />
+                </div>
                 <p className="leyenda-var">
                   <i className="varbarra__campo" /> campo espacial <i className="varbarra__ruido" /> ruido.
                   Con ρ más alto, el mapa explica más y el ruido menos.

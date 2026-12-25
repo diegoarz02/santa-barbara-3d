@@ -88,8 +88,7 @@ export default function E7Prediccion() {
           En el mapa de probabilidad, la celda de {h.punto.nombre} tiene{' '}
           {h.p.Cd !== undefined ? <b className="cifra">{pct(h.p.Cd)}</b> : '…'} de probabilidad de que una
           muestra nueva supere el estándar agrícola de cadmio y{' '}
-          {h.p.Hg !== undefined ? <b className="cifra">{pct(h.p.Hg)}</b> : '…'} en el de mercurio, para una
-          muestra nueva.
+          {h.p.Hg !== undefined ? <b className="cifra">{pct(h.p.Hg)}</b> : '…'} en el de mercurio.
         </>
       )}
       izquierda={

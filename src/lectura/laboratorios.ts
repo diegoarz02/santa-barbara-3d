@@ -42,14 +42,14 @@ export function lecturaInvisibles(e: EntradaInvisibles): Lectura {
   let significa: string;
   if (mayor <= CASI_IGUAL_PUNTOS) significa = 'Los tres casi no cambian respecto de su propio mapa.';
   else if (mayor - segundo < 1) significa = 'Varios métodos se mueven parecido.';
-  else significa = `El que más cambia es ${NOMBRE_METODO[orden[0]!]}.`;
+  else significa = `Cambia más ${NOMBRE_METODO[orden[0]!]}.`;
   const relleno = e.limite / 2 > e.estandar;
   if (relleno) significa += ` L/2 (${conc(e.limite / 2)} mg/kg) ya pasa el estándar.`;
   return {
     estado: 'normal',
     ves: `Se ocultan ${e.nOcultos} de ${e.nPuntos} puntos. Contra su propio mapa: censurado ${cambioPuntos(cambio.censurado, 0)}, L/2 ${cambioPuntos(cambio.l2, 0)}, kriging ${cambioPuntos(cambio.kriging, 0)}.`,
     significa,
-    cuidado: 'Cambiar no es equivocarse: no hay datos reales con qué comparar.',
+    cuidado: 'Cambiar no es equivocarse: en cada celda no se conoce el valor verdadero.',
   };
 }
 
