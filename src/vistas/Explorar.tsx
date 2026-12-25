@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Cargando } from '../ui/Cargando.tsx';
 import { datos, useCarga } from '../datos/instancia.ts';
@@ -9,8 +10,21 @@ import { useTelefono } from '../ui/medidas.ts';
 import { CAPAS, ESTANDARES, useAlmacen } from '../estado/almacen.ts';
 import type { Capa, Seleccion, TipoPunto } from '../estado/almacen.ts';
 import { IconoPunto } from '../ui/Iconos.tsx';
+import { BotonVentana } from '../ui/controles.tsx';
 import { QUE_ESTOY_VIENDO } from '../textos/capas.ts';
+import { BarraMapa } from './explorar/BarraMapa.tsx';
 import { FichaPunto } from './explorar/FichaPunto.tsx';
+import { PastillaControles, PastillaFicha, PastillaLeyenda } from './explorar/Pastillas.tsx';
+import {
+  TODO_ABIERTO,
+  alternar,
+  cargarPaneles,
+  guardarPaneles,
+  mostrarPaneles,
+  soloMapa,
+  todosMinimizados,
+} from './explorar/paneles.ts';
+import type { PanelId } from './explorar/paneles.ts';
 import { Leyenda } from './explorar/Leyenda.tsx';
 import { QueEstoyViendo } from './explorar/QueEstoyViendo.tsx';
 import { MAX_MUESTRAS } from './explorar/introTipos.ts';
@@ -18,6 +32,7 @@ import { celdaAUtm, celdaMasCercana } from '../datos/malla100.ts';
 import type { PasoIntro, SdVivo } from './explorar/introTipos.ts';
 import { ROTULO_TIPO } from '../datos/puntos.ts';
 import { Boton, Casilla, Conmutador } from '../ui/controles.tsx';
+import { anunciar } from '../lectura/anuncios.ts';
 import { sinFoco, useFocoExplorar } from '../lectura/foco.ts';
 import { lecturaCapa, lecturaPunto, lecturaPuntos, lecturaRelieve } from '../lectura/explorar.ts';
 import { porcentajeApagado, rangoConc, rangoSd, resumirMetal } from '../lectura/resumen.ts';
@@ -93,6 +108,29 @@ export default function Explorar() {
   const previo = useRef<{ metal: typeof metal; capa: Capa } | null>(null);
   const [hoja, setHoja] = useState<'abierta' | 'media' | 'cerrada'>('cerrada');
   const [pestana, setPestana] = useState<'capas' | 'punto'>('capas');
+  // Paneles de escritorio: abiertos o minimizados. Minimizar no desmonta nada: el contenido sigue vivo.
+  const [paneles, setPaneles] = useState(cargarPaneles);
+  const refPastillas = useRef<Record<PanelId, HTMLButtonElement | null>>({
+    controles: null,
+    ficha: null,
+    leyenda: null,
+  });
+  const refRayas = useRef<Record<PanelId, HTMLButtonElement | null>>({
+    controles: null,
+    ficha: null,
+    leyenda: null,
+  });
+  useEffect(() => guardarPaneles(paneles), [paneles]);
+  // El foco pasa a la pastilla al minimizar y vuelve a la raya al restaurar. Se mueve cuando el panel ya cambió,
+  // y sin desplazar nada: enfocar la raya llevaría el panel hasta arriba y se perdería el lugar donde iba.
+  const minimizar = useCallback((id: PanelId) => {
+    flushSync(() => setPaneles((e) => alternar(e, id)));
+    refPastillas.current[id]?.focus({ preventScroll: true });
+  }, []);
+  const restaurar = useCallback((id: PanelId) => {
+    flushSync(() => setPaneles((e) => alternar(e, id)));
+    refRayas.current[id]?.focus({ preventScroll: true });
+  }, []);
 
   const base = useCarga(async () => {
     const [suelo, labores, agua, sedimento, dist] = await Promise.all([
@@ -104,6 +142,21 @@ export default function Explorar() {
     ]);
     return { conjunto: construirPuntos(suelo, labores, agua, sedimento), dist, agua, labores, sedimento };
   }, []);
+
+  // Tocar un punto con la ficha minimizada no la abre: el cambio se anuncia en la región viva de la página.
+  const claveSeleccion = seleccion ? `${seleccion.tipo}:${seleccion.id}` : null;
+  const seleccionPrevia = useRef(claveSeleccion);
+  const fichaMinimizada = !telefono && paneles.minimizados.ficha;
+  const conjunto = base.valor?.conjunto;
+  useEffect(() => {
+    const cambio = seleccionPrevia.current !== claveSeleccion;
+    seleccionPrevia.current = claveSeleccion;
+    if (!cambio || !claveSeleccion || !fichaMinimizada) return;
+    const [tipo, ...resto] = claveSeleccion.split(':') as [TipoPunto, ...string[]];
+    const id = resto.join(':');
+    const nombre = conjunto?.porTipo[tipo].find((x) => x.id === id)?.nombre ?? id;
+    anunciar(`Punto elegido: ${nombre}, ${ROTULO_TIPO[tipo]}.`);
+  }, [claveSeleccion, fichaMinimizada, conjunto]);
   // La escena 3D (la parte más pesada) se pide cuando la página ya pintó el marco y el texto.
   const [escenaLista, setEscenaLista] = useState(false);
   // El relieve y la imagen satelital (y Three.js con ellos) se piden recién cuando la escena puede montarse.
@@ -295,6 +348,17 @@ export default function Explorar() {
 
   const estandares = modelo.valor.metales[metal].estandar;
   const nombreMetal = NOMBRES_METAL[metal];
+  // En el celular los paneles van en la hoja de tres alturas: allí no se minimiza nada.
+  const min = telefono ? TODO_ABIERTO.minimizados : paneles.minimizados;
+  const puntoElegido = seleccion
+    ? {
+        tipo: seleccion.tipo,
+        id: seleccion.id,
+        nombre:
+          base.valor.conjunto.porTipo[seleccion.tipo].find((x) => x.id === seleccion.id)?.nombre ??
+          seleccion.id,
+      }
+    : null;
   // Alturas de la hoja del teléfono: solo el título, la mitad, o todo. La escena deja libre lo que tapa la hoja.
   const altoMedia = Math.round(Math.min(window.innerHeight * 0.46, 340));
   const visibleHoja = hoja === 'cerrada' ? ALTO_HOJA_CERRADA : altoMedia;
@@ -342,22 +406,19 @@ export default function Explorar() {
         </Suspense>
       </div>
 
-      <div className="aviso-relieve">
-        <span className="aviso-relieve__txt">Relieve</span>
-        <Conmutador
-          etiqueta="Relieve"
-          valor={relieveExagerado ? 'x15' : 'real'}
-          alCambiar={(v) => setRelieveExagerado(v === 'x15')}
-          opciones={[
-            { id: 'real', texto: 'Real', nombre: 'Relieve a escala real' },
-            { id: 'x15', texto: '×1.5', nombre: 'Relieve exagerado 1.5 veces' },
-          ]}
-        />
-      </div>
+      <BarraMapa
+        relieveExagerado={relieveExagerado}
+        alCambiarRelieve={setRelieveExagerado}
+        todosMinimizados={todosMinimizados(paneles)}
+        alSoloMapa={() => setPaneles(soloMapa)}
+        alMostrar={() => setPaneles(mostrarPaneles)}
+      />
 
       <div
         className="explorar__ui"
         data-hoja={hoja}
+        data-min-controles={min.controles}
+        data-min-ficha={min.ficha}
         style={{ ['--vis' as string]: hoja === 'abierta' ? '100%' : `${visibleHoja}px` }}
       >
         <div className="hoja__pestanas">
@@ -399,12 +460,26 @@ export default function Explorar() {
           </div>
         )}
 
-        <aside className="panel panel--izq" data-activa={pestana === 'capas'} aria-label="Controles del mapa">
+        <aside
+          className="panel panel--izq"
+          id="panel-controles"
+          data-activa={pestana === 'capas'}
+          data-min={min.controles ? 'true' : undefined}
+          inert={min.controles}
+          aria-label="Controles del mapa"
+        >
           <div className="panel__cab">
             <h2>Explorar</h2>
-            <Boton onClick={iniciarIntro} disabled={introPaso !== null}>
-              Introducción
-            </Boton>
+            <BotonVentana
+              tipo="minimizar"
+              nombre="Minimizar panel"
+              onClick={() => minimizar('controles')}
+              ref={(el) => {
+                refRayas.current.controles = el;
+              }}
+              aria-expanded={true}
+              aria-controls="panel-controles"
+            />
           </div>
           <div className="capa-columna">
             <h3>Capa</h3>
@@ -445,17 +520,27 @@ export default function Explorar() {
             ))}
           </div>
           <h3>Laboratorios</h3>
-          <div className="acciones acciones--fila">
-            <Boton onClick={() => setLab('invisibles')}>Datos invisibles</Boton>
-            <Boton onClick={() => setLab('medir')}>¿Dónde medirías?</Boton>
-          </div>
           <div className="acciones">
+            <div className="acciones__labs">
+              <Boton onClick={() => setLab('invisibles')}>Datos invisibles</Boton>
+              <Boton onClick={() => setLab('medir')}>¿Dónde medirías?</Boton>
+            </div>
+            <Boton onClick={iniciarIntro} disabled={introPaso !== null}>
+              Introducción
+            </Boton>
             <Boton onClick={() => escenaApi.reiniciarCamara?.()}>Volver a la vista inicial</Boton>
+            <QueEstoyViendo simple={QUE_ESTOY_VIENDO[capa].simple} tecnica={QUE_ESTOY_VIENDO[capa].tecnica} />
           </div>
-          <QueEstoyViendo simple={QUE_ESTOY_VIENDO[capa].simple} tecnica={QUE_ESTOY_VIENDO[capa].tecnica} />
         </aside>
 
-        <aside className="panel panel--der" data-activa={pestana === 'punto'} aria-label="Ficha del punto">
+        <aside
+          className="panel panel--der"
+          id="panel-ficha"
+          data-activa={pestana === 'punto'}
+          data-min={min.ficha ? 'true' : undefined}
+          inert={min.ficha}
+          aria-label="Ficha del punto"
+        >
           <FichaPunto
             seleccion={seleccion}
             conjunto={base.valor.conjunto}
@@ -464,6 +549,11 @@ export default function Explorar() {
             sedimento={base.valor.sedimento}
             metal={metal}
             alElegir={(s) => elegir(s, true)}
+            idPanel="panel-ficha"
+            alMinimizar={() => minimizar('ficha')}
+            refRaya={(el) => {
+              refRayas.current.ficha = el;
+            }}
           />
         </aside>
 
@@ -476,7 +566,54 @@ export default function Explorar() {
             concRango={rangos.conc}
             sdRango={vivo ? vivo.rango : rangos.sd}
             lectura={lectura}
+            id="panel-leyenda"
+            minimizado={min.leyenda}
+            alMinimizar={() => minimizar('leyenda')}
+            refRaya={(el) => {
+              refRayas.current.leyenda = el;
+            }}
           />
+        )}
+
+        {!telefono && (
+          <>
+            <PastillaControles
+              visible={min.controles}
+              capa={nombreCapa}
+              metal={metal}
+              estandar={estandar}
+              controla="panel-controles"
+              alAbrir={() => restaurar('controles')}
+              ref={(el) => {
+                refPastillas.current.controles = el;
+              }}
+            />
+            <PastillaFicha
+              visible={min.ficha}
+              punto={puntoElegido}
+              controla="panel-ficha"
+              alAbrir={() => restaurar('ficha')}
+              ref={(el) => {
+                refPastillas.current.ficha = el;
+              }}
+            />
+            {introPaso === null && (
+              <PastillaLeyenda
+                visible={min.leyenda}
+                capa={capa}
+                metal={metal}
+                estandar={estandar}
+                valorEstandar={estandares[estandar]}
+                concRango={rangos.conc}
+                sdRango={vivo ? vivo.rango : rangos.sd}
+                controla="panel-leyenda"
+                alAbrir={() => restaurar('leyenda')}
+                ref={(el) => {
+                  refPastillas.current.leyenda = el;
+                }}
+              />
+            )}
+          </>
         )}
       </div>
       {introPaso !== null && (

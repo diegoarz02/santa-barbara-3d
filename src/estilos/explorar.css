@@ -39,6 +39,15 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* lo que ocupan, a cada lado, los paneles abiertos: la leyenda y su pastilla se corren si se minimizan */
+  --izq: 284px;
+  --der: 346px;
+}
+.explorar__ui[data-min-controles='true'] {
+  --izq: 0px;
+}
+.explorar__ui[data-min-ficha='true'] {
+  --der: 0px;
 }
 .explorar__ui > * {
   pointer-events: auto;
@@ -61,9 +70,9 @@
 }
 .leyenda {
   position: absolute;
-  left: calc(var(--lateral) + 268px + 16px);
+  left: calc(var(--lateral) + var(--izq));
   bottom: 18px;
-  width: min(430px, calc(100% - 268px - 330px - 4 * var(--lateral)));
+  width: min(430px, calc(100% - var(--izq) - var(--der) - 2 * var(--lateral)));
   background: var(--panel);
   border: 1px solid var(--borde);
   border-radius: var(--radio);
@@ -71,15 +80,28 @@
   padding: 12px 16px 10px;
   font-size: 14px;
 }
-.leyenda__titulo {
+.leyenda__cab {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   margin: 0 0 8px;
 }
+.leyenda__cab .boton-ventana {
+  margin: -6px -10px -6px 0;
+}
+.leyenda__titulo {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
 .leyenda__barra {
+  display: block;
   height: 11px;
   border-radius: 2px;
 }
 .leyenda__marcas {
   position: relative;
+  display: block;
   height: 20px;
   font-size: 13px;
   color: var(--texto-2);
@@ -149,21 +171,19 @@
   gap: 6px;
   margin-top: 8px;
 }
+/* los cinco botones del final: mismo ancho, alto, alineación y separación */
 .acciones .boton {
-  justify-content: flex-start;
-}
-.acciones--fila {
-  grid-template-columns: 1fr 1fr;
-}
-.acciones--fila .boton {
+  width: 100%;
   justify-content: center;
-  padding: 0 6px;
 }
-.que {
-  margin-top: 12px;
+/* los dos laboratorios van lado a lado solo si caben; si no, uno debajo del otro */
+.acciones__labs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 6px;
 }
 .que__caja {
-  margin-top: 8px;
+  margin-top: 6px;
   padding: 10px 12px;
   background: #0d0f11;
   border: 1px solid var(--borde);
@@ -188,11 +208,22 @@
   margin-top: 5px;
   flex: none;
 }
-.ficha__cab > div {
+.ficha__cab > div:not(.ficha__vent),
+.ficha__cab > h2 {
   flex: 1;
+  min-width: 0;
 }
 .ficha__cab h2 {
   margin: 0;
+}
+.ficha__vent {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  margin: -6px -8px 0 0;
+}
+.ficha__vent:empty {
+  display: none;
 }
 .ficha__tipo {
   margin: 0;
@@ -263,21 +294,202 @@
   font-size: 14px;
 }
 
-.aviso-relieve {
+/* ---------- barra de arriba del mapa: relieve y «Solo mapa» ---------- */
+.barra-mapa {
   position: absolute;
   top: 16px;
   left: 50%;
-  transform: translateX(-50%);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 6px 4px 16px;
   background: var(--panel);
   border: 1px solid var(--borde);
   border-radius: 999px;
-  padding: 5px 6px 5px 14px;
-  font-size: 13.5px;
+  backdrop-filter: blur(8px);
   color: var(--texto-2);
+  font-size: 13.5px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.barra-mapa__sep {
+  width: 1px;
+  height: 20px;
+  background: var(--borde-ctl);
+}
+.barra-mapa__solo {
+  border-radius: 999px;
+  color: var(--texto);
+}
+.barra-mapa__solo svg {
+  flex: none;
+}
+/* con poco ancho se quita la palabra «Relieve»: el grupo conserva su nombre para los lectores de pantalla */
+@media (max-width: 1180px) {
+  .barra-mapa__txt {
+    display: none;
+  }
+  .barra-mapa {
+    padding-left: 6px;
+  }
+}
+
+/* ---------- pastillas: los paneles minimizados ---------- */
+.pastilla {
+  position: absolute;
   display: flex;
   align-items: center;
   gap: 10px;
+  min-height: 44px;
+  padding: 0 10px 0 14px;
+  background: rgb(21 23 26 / 0.96);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  color: var(--texto);
+  font: 500 14px/1.2 var(--fuente-texto);
+  text-align: left;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    visibility 0s linear 0.18s;
+}
+.pastilla[data-visible='true'] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+.pastilla:hover {
+  border-color: #6a727b;
+  background: rgb(30 33 38 / 0.98);
+}
+.pastilla > svg {
+  flex: none;
+  color: var(--texto-2);
+}
+.pastilla:hover > svg {
+  color: var(--texto);
+}
+.pastilla__cuerpo {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+}
+.pastilla__cuerpo b {
+  font-weight: 600;
+}
+.pastilla__cuerpo > svg {
+  margin-right: 7px;
+  vertical-align: -2px;
+}
+.pastilla__gris {
+  color: var(--texto-2);
+  font-weight: 400;
+}
+/* el nombre del punto se resalta un momento cuando cambia con la ficha minimizada */
+.pastilla__nombre {
+  margin: -1px -4px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  animation: resalte 0.9s ease-out;
+}
+@keyframes resalte {
+  from {
+    background: #e8927f66;
+  }
+  to {
+    background: transparent;
+  }
+}
+/* nunca se montan sobre la barra del centro: se acortan con puntos suspensivos */
+.pastilla--controles {
+  top: 18px;
+  left: var(--lateral);
+  max-width: calc(50% - var(--lateral) - 190px);
+}
+.pastilla--ficha {
+  top: 18px;
+  right: var(--lateral);
+  max-width: calc(50% - var(--lateral) - 190px);
+}
+/* la leyenda minimizada conserva título, barra de color y marcas; si falta espacio, manda la escala */
+.pastilla--leyenda {
+  display: block;
+  bottom: 18px;
+  left: calc(var(--lateral) + var(--izq));
+  width: min(430px, calc(100% - var(--izq) - 2 * var(--lateral)));
+  padding: 11px 14px 4px;
+  transform: translateY(4px);
+}
+.pastilla--leyenda[data-visible='true'] {
+  transform: none;
+}
+.pastilla--leyenda > svg {
+  position: absolute;
+  top: 14px;
+  right: 12px;
+}
+.pastilla--leyenda .pastilla__cuerpo {
+  display: block;
+  overflow: visible;
+  white-space: normal;
+}
+.pastilla__titulo {
+  display: block;
+  margin: 0 28px 8px 0;
+  overflow: hidden;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pastilla--leyenda .leyenda__marcas {
+  height: 22px;
+}
+
+/* un panel minimizado queda montado (conserva todo) pero fuera de la vista y del teclado */
+.panel--izq,
+.panel--der,
+.leyenda {
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    visibility 0s;
+}
+.panel--izq[data-min='true'],
+.panel--der[data-min='true'],
+.leyenda[data-min='true'] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    visibility 0s linear 0.18s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel--izq,
+  .panel--der,
+  .leyenda,
+  .panel--izq[data-min='true'],
+  .panel--der[data-min='true'],
+  .leyenda[data-min='true'],
+  .pastilla {
+    transition: none;
+  }
+  .pastilla__nombre {
+    animation: none;
+  }
 }
 .hoja__pestanas {
   display: none;
@@ -409,17 +621,41 @@
   .panel--der[data-activa='true'] {
     order: 0;
   }
-  .aviso-relieve {
+  .barra-mapa {
     top: 8px;
+    min-height: 0;
     padding: 0;
     background: transparent;
     border: 0;
+    backdrop-filter: none;
   }
-  .aviso-relieve .conmutador {
+  .barra-mapa .conmutador {
     background: #111315e6;
   }
-  .aviso-relieve__txt {
+  /* el prefijo `.explorar` gana a `.boton` y `.boton-ventana`, que se cargan después */
+  .explorar .barra-mapa__txt,
+  .explorar .barra-mapa__sep,
+  .explorar .barra-mapa__solo,
+  .explorar .pastilla,
+  .explorar .boton-ventana--minimizar {
     display: none;
+  }
+  .panel__cab,
+  .panel--izq .panel__cab,
+  .panel--der .ficha__cab {
+    position: static;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+  .panel--der .ficha__cab {
+    margin-bottom: 6px;
+  }
+  .ficha__vent {
+    margin: 0;
+  }
+  .leyenda__cab .boton-ventana {
+    margin: 0;
   }
 }
 
@@ -428,6 +664,24 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  margin: -4px -8px 0 0;
+}
+/* Con poco alto el panel se desplaza: la cabecera se queda arriba para que la raya siempre se alcance. */
+.panel--izq .panel__cab,
+.panel--der .ficha__cab {
+  position: sticky;
+  top: -16px; /* el relleno del panel cuenta: así la cabecera queda pegada al borde y no se corre */
+  z-index: 2;
+  margin: -16px -18px 0;
+  padding: 16px 18px 6px;
+  background: var(--panel-solido);
+}
+.panel--izq .panel__cab {
+  padding-right: 10px;
+}
+.panel--der .ficha__cab {
+  margin-bottom: 0;
+  padding-right: 10px;
 }
 .panel__cab h2 {
   margin: 0;

@@ -68,3 +68,38 @@ export function IconoVista({ vista }: { vista: VistaIcono }) {
     </svg>
   );
 }
+
+export type TipoVentana = 'minimizar' | 'restaurar' | 'cerrar' | 'expandir' | 'contraer';
+
+/**
+ * Iconos de ventana, de línea: 16 px y trazo de 1.5.
+ * La raya minimiza; el cuadrado con el borde superior grueso restaura (un cuadrado simple se confunde con una
+ * casilla); la equis quita; las flechas hacia afuera y hacia adentro son «Solo mapa» y «Mostrar paneles».
+ */
+export function IconoVentana({ tipo }: { tipo: TipoVentana }) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      focusable="false"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {tipo === 'minimizar' && <path d="M3.5 8h9" />}
+      {tipo === 'restaurar' && (
+        <>
+          <rect x="3" y="3" width="10" height="10" rx="1.2" />
+          <path d="M3 3h10v2.6H3z" fill="currentColor" />
+        </>
+      )}
+      {tipo === 'cerrar' && <path d="M4 4l8 8M12 4l-8 8" />}
+      {tipo === 'expandir' && <path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" />}
+      {tipo === 'contraer' && <path d="M13 6.5H9.5V3M9.5 6.5 14 2M3 9.5h3.5V13M6.5 9.5 2 14" />}
+    </svg>
+  );
+}

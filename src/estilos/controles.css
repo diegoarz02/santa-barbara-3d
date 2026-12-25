@@ -24,6 +24,7 @@ html {
 }
 
 .boton,
+.boton-ventana,
 .conmutador__op,
 .pestanas__tab,
 .selector select,
@@ -92,6 +93,27 @@ html {
   background: transparent;
   color: var(--apagado);
   cursor: not-allowed;
+}
+
+/* ---------- botón de ventana: minimizar, restaurar, quitar ---------- */
+.boton-ventana {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--alto-ctl);
+  height: var(--alto-ctl);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio-ctl);
+  background: transparent;
+  color: var(--texto-2);
+  cursor: pointer;
+}
+
+.boton-ventana:hover {
+  background: #ffffff14;
+  color: var(--texto);
 }
 
 /* un botón que ocupa todo el ancho y deja pasar el texto largo a otra línea */

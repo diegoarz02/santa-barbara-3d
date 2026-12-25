@@ -1,3 +1,4 @@
+import type { Ref } from 'react';
 import type { Agua, Analito, Labores, Medida, Metal, PuntoAgua, Sedimento } from '../../datos/tipos.ts';
 import { ANALITOS, NOMBRES_METAL, esNoDetectado } from '../../datos/tipos.ts';
 import type { ConjuntoPuntos } from '../../datos/puntos.ts';
@@ -11,7 +12,7 @@ import {
 } from '../../datos/puntos.ts';
 import type { Seleccion, TipoPunto } from '../../estado/almacen.ts';
 import { IconoPunto } from '../../ui/Iconos.tsx';
-import { Boton, Selector } from '../../ui/controles.tsx';
+import { BotonVentana, Selector } from '../../ui/controles.tsx';
 
 interface Props {
   seleccion: Seleccion | null;
@@ -21,6 +22,11 @@ interface Props {
   sedimento: Sedimento;
   metal: Metal;
   alElegir: (s: Seleccion | null) => void;
+  /** Minimizar el panel (solo escritorio). Sin esto, la ficha no muestra la raya. */
+  alMinimizar?: () => void;
+  refRaya?: Ref<HTMLButtonElement>;
+  /** Identificador del panel que contiene la ficha, para `aria-controls` de la raya. */
+  idPanel?: string;
 }
 
 export const fechaLarga = (iso: string) =>
@@ -90,7 +96,28 @@ function AguaCercana({ p, distancia, metal }: { p: PuntoAgua; distancia: number;
   );
 }
 
-export function FichaPunto({ seleccion, conjunto, agua, labores, sedimento, metal, alElegir }: Props) {
+export function FichaPunto({
+  seleccion,
+  conjunto,
+  agua,
+  labores,
+  sedimento,
+  metal,
+  alElegir,
+  alMinimizar,
+  refRaya,
+  idPanel,
+}: Props) {
+  const raya = alMinimizar && (
+    <BotonVentana
+      tipo="minimizar"
+      nombre="Minimizar panel"
+      onClick={alMinimizar}
+      ref={refRaya}
+      aria-expanded={true}
+      aria-controls={idPanel}
+    />
+  );
   const opciones = (tipo: TipoPunto) => conjunto.porTipo[tipo];
   const selector = (
     <Selector
@@ -114,7 +141,10 @@ export function FichaPunto({ seleccion, conjunto, agua, labores, sedimento, meta
   if (!seleccion) {
     return (
       <div className="ficha">
-        <h2>Ficha del punto</h2>
+        <div className="ficha__cab">
+          <h2>Ficha del punto</h2>
+          <div className="ficha__vent">{raya}</div>
+        </div>
         <p className="ficha__nota">Toca un punto en el mapa, o elígelo de la lista.</p>
         {selector}
       </div>
@@ -128,9 +158,10 @@ export function FichaPunto({ seleccion, conjunto, agua, labores, sedimento, meta
         <h2>{seleccion.tipo === 'suelo' ? `Punto ${nombre}` : nombre}</h2>
         <p className="ficha__tipo">{ROTULO_TIPO[seleccion.tipo]}</p>
       </div>
-      <Boton onClick={() => alElegir(null)} aria-label="Cerrar la ficha">
-        Cerrar
-      </Boton>
+      <div className="ficha__vent">
+        {raya}
+        <BotonVentana tipo="cerrar" nombre="Quitar el punto elegido" onClick={() => alElegir(null)} />
+      </div>
     </div>
   );
 

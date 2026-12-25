@@ -326,7 +326,7 @@
     display: none;
   }
 
-  .explorar[data-intro='true'] .aviso-relieve {
+  .explorar[data-intro='true'] .barra-mapa {
     display: none;
   }
 

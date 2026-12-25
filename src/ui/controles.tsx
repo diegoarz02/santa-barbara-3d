@@ -1,10 +1,12 @@
 /**
  * Controles de toda la web. Un solo estilo, igual en Chrome, Safari y Firefox:
- * `Boton`, `BotonEnlace`, `Conmutador`, `Deslizador`, `Selector` y `Casilla`.
+ * `Boton`, `BotonEnlace`, `BotonVentana`, `Conmutador`, `Deslizador`, `Selector` y `Casilla`.
  * Las pestañas están en `Pestanas.tsx`. El tamaño sale de `--alto-ctl` (34 px con ratón, 44 px al tacto).
  */
 import { useId } from 'react';
-import type { ButtonHTMLAttributes, ChangeEvent, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ChangeEvent, ReactNode, Ref } from 'react';
+import { IconoVentana } from './Iconos.tsx';
+import type { TipoVentana } from './Iconos.tsx';
 import { Link } from './enrutador.tsx';
 
 export type Variante = 'primario' | 'secundario' | 'discreto';
@@ -43,6 +45,31 @@ export function BotonEnlace({
     <Link to={to} rel={rel} className={`boton boton--${variante}`}>
       {children}
     </Link>
+  );
+}
+
+type PropsBotonVentana = Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'type' | 'aria-label' | 'title' | 'children'
+> & {
+  tipo: TipoVentana;
+  /** Nombre accesible y texto que aparece al apoyar el ratón. */
+  nombre: string;
+  ref?: Ref<HTMLButtonElement>;
+};
+
+/** Botón cuadrado con un icono de ventana (minimizar, restaurar, quitar). 34 px con ratón y 44 px al tacto. */
+export function BotonVentana({ tipo, nombre, className, ...resto }: PropsBotonVentana) {
+  return (
+    <button
+      type="button"
+      {...resto}
+      aria-label={nombre}
+      title={nombre}
+      className={`boton-ventana boton-ventana--${tipo}${className ? ` ${className}` : ''}`}
+    >
+      <IconoVentana tipo={tipo} />
+    </button>
   );
 }
 
