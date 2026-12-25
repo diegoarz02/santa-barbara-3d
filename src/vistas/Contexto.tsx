@@ -121,7 +121,7 @@ function Fuentes() {
             <a href="https://github.com/diegoarz02" target="_blank" rel="noopener noreferrer">
               Diego Araujo
             </a>
-            , estadístico (UNMSM, Lima).
+            , egresado de Estadística de la Universidad Nacional Mayor de San Marcos (Lima).
           </dd>
           <dt>El informe</dt>
           <dd>

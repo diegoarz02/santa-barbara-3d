@@ -1,2 +1,4 @@
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://santa-barbara-3d.diego-araujo1.workers.dev/sitemap.xml

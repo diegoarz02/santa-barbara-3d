@@ -2,6 +2,8 @@
 
 Web de portafolio, en español, sobre un estudio de geoestadística bayesiana con datos censurados: el suelo de la mina Santa Bárbara (Huancavelica, Perú). El visitante entra por un mapa 3D, recorre el método con laboratorios que corren en el navegador, ve los resultados frente a los métodos clásicos y encuentra el contexto del lugar.
 
+La web está publicada en https://santa-barbara-3d.diego-araujo1.workers.dev
+
 Las cifras no se recalculan aquí. Salen de resultados ya archivados del estudio, y la web solo reproduce en vivo algunos cálculos con parámetros fijos, siempre rotulados como ejercicio.
 
 ![Explorar, en escritorio](docs/capturas/explorar_escritorio.webp)
@@ -53,7 +55,9 @@ npm run build
 npx wrangler deploy
 ```
 
-El identificador que devuelve el primer comando va en `kv_namespaces` de `wrangler.jsonc`. Las cabeceras de seguridad están en `public/_headers`. Mientras no se decida lo contrario, la web pide que no la indexen los buscadores (`X-Robots-Tag` y `robots.txt`).
+El identificador que devuelve el primer comando va en `kv_namespaces` de `wrangler.jsonc`. Las cabeceras de seguridad están en `public/_headers`.
+
+Los buscadores pueden indexar la web: `public/robots.txt` lo permite y apunta al `sitemap.xml`. Al compilar, `vite.config.ts` publica el HTML de cada ruta con su propia dirección canónica (sin parámetros) y genera el sitemap con esas mismas rutas, tomadas de `src/ui/rutas.ts`. Una dirección que no existe lleva `noindex`. Solo `/api/contexto` conserva la cabecera `X-Robots-Tag: noindex`.
 
 ## Qué hay dentro
 

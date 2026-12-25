@@ -2,6 +2,8 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { readFile } from 'node:fs/promises';
 import type { Plugin } from 'vite';
+import { RUTAS_PUBLICAS } from './src/ui/rutas.ts';
+import { archivoDeRuta, paginaParaRuta, sitemap } from './scripts/paginas.ts';
 
 /** En desarrollo y en vista previa no hay Worker: /api/contexto responde con la copia de respaldo. */
 function apiContextoLocal(): Plugin {
@@ -28,8 +30,26 @@ function apiContextoLocal(): Plugin {
   };
 }
 
+/** Publica el HTML de cada ruta con su dirección canónica, y el sitemap con las mismas rutas. */
+function paginasPorRuta(): Plugin {
+  return {
+    name: 'paginas-por-ruta',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_opciones, paquete) {
+      const inicio = paquete['index.html'];
+      if (inicio?.type !== 'asset') throw new Error('No se encontró index.html en el paquete');
+      const html = String(inicio.source);
+      for (const ruta of RUTAS_PUBLICAS)
+        if (ruta !== '/')
+          this.emitFile({ type: 'asset', fileName: archivoDeRuta(ruta), source: paginaParaRuta(html, ruta) });
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap() });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), apiContextoLocal()],
+  plugins: [react(), apiContextoLocal(), paginasPorRuta()],
   build: {
     target: 'esnext',
     sourcemap: false,

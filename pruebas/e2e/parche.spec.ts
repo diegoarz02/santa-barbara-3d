@@ -170,7 +170,9 @@ test('Contexto > Informe: la fila «El autor» enlaza a GitHub y no muestra ning
   const fila = page.locator('dl.fuentes dt', { hasText: 'El autor' });
   await expect(fila).toHaveCount(1);
   const dd = fila.locator('xpath=following-sibling::dd[1]');
-  await expect(dd).toContainText('Diego Araujo, estadístico (UNMSM, Lima)');
+  await expect(dd).toContainText(
+    'Diego Araujo, egresado de Estadística de la Universidad Nacional Mayor de San Marcos (Lima)',
+  );
   const enlace = dd.getByRole('link', { name: 'Diego Araujo' });
   await expect(enlace).toHaveAttribute('href', 'https://github.com/diegoarz02');
   await expect(enlace).toHaveAttribute('rel', /noopener/);
