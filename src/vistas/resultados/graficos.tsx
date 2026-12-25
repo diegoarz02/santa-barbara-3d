@@ -304,6 +304,21 @@ export interface FilaIntervalo {
   destacar?: boolean;
 }
 
+/** Parte una etiqueta larga en dos líneas por palabras; solo recorta si ni así cabe. */
+function partirEtiqueta(texto: string, max: number): string[] {
+  if (texto.length <= max) return [texto];
+  const palabras = texto.split(' ');
+  let primera = '';
+  let i = 0;
+  while (i < palabras.length && (primera ? primera.length + 1 : 0) + palabras[i]!.length <= max) {
+    primera += (primera ? ' ' : '') + palabras[i];
+    i++;
+  }
+  if (!primera) return [`${texto.slice(0, max - 1)}…`];
+  const resto = palabras.slice(i).join(' ');
+  return [primera, resto.length > max ? `${resto.slice(0, max - 1)}…` : resto];
+}
+
 export function Intervalos({
   filas,
   ancho,
@@ -328,7 +343,9 @@ export function Intervalos({
   const w = Math.max(260, ancho);
   const etq = Math.min(ancho_etiqueta, Math.round(w * 0.44));
   const maxChars = Math.max(10, Math.floor(etq / 6.9));
-  const alto = filas.length * fila + 38;
+  const hayDosLineas = filas.some((f) => f.etiqueta.length > maxChars);
+  const paso = hayDosLineas ? Math.max(fila, 32) : fila;
+  const alto = filas.length * paso + 46;
   const x = scaleLinear()
     .domain(dominio)
     .range([etq, w - 22]);
@@ -336,8 +353,8 @@ export function Intervalos({
     <svg viewBox={`0 0 ${w} ${alto}`} width="100%" className="histo" role="img" aria-label={descripcion}>
       {x.ticks(w < 440 ? 3 : 5).map((t) => (
         <g key={t}>
-          <line x1={x(t)} x2={x(t)} y1={4} y2={alto - 24} stroke="#2b3036" />
-          <text x={x(t)} y={alto - 12} textAnchor="middle" fill="#b5b0a6" fontSize="12">
+          <line x1={x(t)} x2={x(t)} y1={4} y2={alto - 32} stroke="#2b3036" />
+          <text x={x(t)} y={alto - 20} textAnchor="middle" fill="#b5b0a6" fontSize="12">
             {formato(t)}
           </text>
         </g>
@@ -348,7 +365,7 @@ export function Intervalos({
             x1={x(referencia.v)}
             x2={x(referencia.v)}
             y1={4}
-            y2={alto - 24}
+            y2={alto - 32}
             stroke="#eae6df"
             strokeDasharray="3 3"
           />
@@ -361,18 +378,23 @@ export function Intervalos({
         {etiquetaX}
       </text>
       {filas.map((f, i) => {
-        const y = 22 + i * fila;
+        const y = 22 + i * paso;
+        const lineas = partirEtiqueta(f.etiqueta, maxChars);
         return (
           <g key={f.id}>
             <text
               x={etq - 8}
-              y={y + 3}
+              y={y + (lineas.length > 1 ? -3 : 3)}
               textAnchor="end"
               fill={f.destacar ? '#eae6df' : '#b5b0a6'}
               fontSize="12"
               fontWeight={f.destacar ? 600 : 400}
             >
-              {f.etiqueta.length > maxChars ? `${f.etiqueta.slice(0, maxChars - 1)}…` : f.etiqueta}
+              {lineas.map((l, k) => (
+                <tspan key={k} x={etq - 8} dy={k === 0 ? 0 : 13}>
+                  {l}
+                </tspan>
+              ))}
               <title>{f.etiqueta}</title>
             </text>
             <line x1={x(f.lo)} x2={x(f.hi)} y1={y} y2={y} stroke="#8a949e" strokeWidth="2" />
